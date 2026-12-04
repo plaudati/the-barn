@@ -1,4 +1,4 @@
-<div class="sub">A running plain-English log. Started Nov 17, 2026; sections 2, 4, 5 and 6 brought up to date Nov 20, 2026 (change 16 added Nov 21; change 21 added Nov 25; change 22 added Nov 30; change 23, from Nov 30, added Dec 1; changes 24 to 29 added Dec 2; changes 30 and 31 added Dec 3, section 4 lineups row updated; changes 32 to 44 added Dec 3, section 4 assists row and section 6 updated for change 34; changes 45 to 50 added Dec 4; sections 2, 4, 5 and 6 updated Dec 2 for changes 27 and 28). Lives in <code>nhl-refresh/</code> next to RUNBOOK.md. Add an entry every time the model or the pipeline around it changes.</div>
+<div class="sub">A running plain-English log. Started Nov 17, 2026; sections 2, 4, 5 and 6 brought up to date Nov 20, 2026 (change 16 added Nov 21; change 21 added Nov 25; change 22 added Nov 30; change 23, from Nov 30, added Dec 1; changes 24 to 29 added Dec 2; changes 30 and 31 added Dec 3, section 4 lineups row updated; changes 32 to 44 added Dec 3, section 4 assists row and section 6 updated for change 34; changes 45 to 51 added Dec 4; sections 2, 4, 5 and 6 updated Dec 2 for changes 27 and 28). Lives in <code>nhl-refresh/</code> next to RUNBOOK.md. Add an entry every time the model or the pipeline around it changes.</div>
 
 <div class="box"><b>The one-line version.</b> Each day the model plays every game 10,000 times on the computer (1,000 through Nov 18). It decides how many goals each team scores from the players in the lineup, then counts how often each team wins, who scores, and who gets assists. It compares those percentages to the sportsbook prices. When the model likes something more than the book does, that is an "edge". Since Dec 3 (change 28) every number starts from the book: the bet is judged on about a third of the model's gap to the book (the "shrunk edge").</div>
 
@@ -453,6 +453,34 @@ Old model: 0.90 per 60 (+31%). New model: 0.72 per 60 (+5%).</p>
 <p><b>What changed:</b> new <code>site_build.py</code>. <code>pull</code> saves the Barn's current page text and scripts (index.html, sim.js, sim.css, model.js, history.js, ppp.js) from this project's Claude transcripts into <code>barn_src/</code>, the way <code>sheetlib.py</code> finds Sheet reads (run a <code>db_list</code> on the Barn's <code>files</code> first if the page changed). <code>build D</code> makes the folder <code>site/</code>: the Barn's own page with a small stand-in for the board engine (<code>dash.js</code>), the day's 19 <code>out/</code> datasets in <code>data.js</code> (sim_odds = the board file with BetMGM), <code>history.html</code> from <code>barn_history.py</code>, d3 from a CDN, and a footer crediting MoneyPuck and the other sources with "for fun, not betting advice". Every build checks that the API key is in none of the files and stops if it is. <code>site/</code> is its own git repo, pushed to the <b>public</b> repo <code>the-barn</code> with GitHub Pages: <b>https://plaudati.github.io/the-barn/</b> (not indexed by search engines). Pushing it is publishing, so it needs the user's OK each time, like the board. The private repo ignores <code>site/</code>.</p>
 <p><b>Checks (Dec 4 board):</b> all 9 tabs drew with data and no console errors (4 games with goalies, team tiles, lines, DobberHockey lines and the prop board; player and goalie panels; 27 hot skaters; 203 skaters; 21 goalies; 47 cold-goalie rows; 4 sims; 357 prices and 80 PPP rows; model accuracy; 51 dated changes). The sim tab's goalie SV% / GSAx show "&mdash;" on the Barn too: the sim_games file has them blank today.</p>
 <p><b>Bets:</b> no change. Backups: <code>backups/*.pre_site_2026-12-04</code>.</p>
+</div>
+<div class="change"><h3><span class="date">Dec 4</span>: Change 51, a PPP test tab on the Barn, and power-play points in the model log (not model math)</h3>
+<p><b>Why (user):</b> first, "add notes about the PPP% markets to the model accuracy ... like the other props". Then: give the background PPP test (home x1.32, change 46) its own Barn tab with all its notes and bets, and put all the PPP test and accuracy notes there.</p>
+<p><b>What changed:</b> <code>model_log.py</code> scores 1+ PPP. <code>player_outcomes.csv</code> gets three new columns: <code>sim_ppp1_pct</code> (the sim's 1+ PPP %, change 42), <code>act_ppp</code> and <code>hit_ppp1</code>. They are blank before Dec 3, the first night the sim counted PPP. The actual PPP comes from NHL play-by-play, using the same rule as <code>ppp_results.py</code>: the scoring team has more skaters, the other goalie is in, and shootouts don't count. <code>score</code> fills them each morning. <code>ppp-fill D</code> added them to Dec 3 (423 players, 31 with a PPP), and a check showed no other column changed. The summary adds the following rows:</p>
+<ul>
+<li><code>calib_ppp</code>: live calibration.</li>
+<li><code>ppp_role</code>: PP1/PP2 forwards and D and no PP role, both live and in the replay.</li>
+<li><code>ppp_bt_calib</code>, <code>ppp_market</code> and <code>ppp_bets</code>: the 49-night replay from <code>research/ppp_backtest/rows_all.csv</code>. Every number matches PPP_BACKTEST_REPORT.md.</li>
+<li><code>ppp_note</code>: the write-up.</li>
+</ul>
+<p><b>New Barn tab, "PPP test"</b> (<code>ppptest.js</code>, page text, dataset <code>shadow_ppp</code>):</p>
+<ul>
+<li>The background test: what it is, why home players, how it was found, the catch (Nov 25), how it is tracked and when to decide.</li>
+<li>Tiles and the record: all, shadow only, also logged or dropped by the live tracker, home, road, and without the best night.</li>
+<li>Results by night and every shadow bet.</li>
+<li>"How the test was picked": all 11 versions tried on Dec 4, with their Brier scores and bets.</li>
+<li>"How accurate is the live sim on PPP?": the write-up, live calibration, by role, the replay, the book comparison and the replay bets.</li>
+</ul>
+<p>The data comes from <code>shadow.py ppp-json [D]</code>, which writes <code>out/nhl_shadow_ppp_&lt;D&gt;.json</code>. <code>ppp-pick</code>, <code>ppp-grade</code> and every run summary write it too. Model accuracy keeps only the "1+ power-play point (from Dec 3)" table in its "Are the probabilities honest?" grid, plus a line pointing to the tab. <code>site_build.py</code> includes the new script and dataset.</p>
+<p><b>What it says:</b></p>
+<ul>
+<li>The sim is a little low overall: 9.2% vs 10.5% happened.</li>
+<li>PP1 is too low: 20.3% vs 27.2% for forwards, and 19.5% vs 29.8% for D.</li>
+<li>PP2 is a bit high: 11.6% vs 9.2%.</li>
+<li>On priced players, BetMGM's fair price (26.7%) is close to the results (27.5%), and the sim (19.5%) is well under.</li>
+<li>Tracker-rule Overs at the BetMGM close: 81 bets, 26-55, +22.35u. That is about a 1-in-20 chance of being luck.</li>
+</ul>
+<p><b>Model and bets:</b> no change. Backups: <code>backups/*.pre_ppp_2026-12-04*</code>, <code>backups/*.pre_ppptab_2026-12-04*</code>.</p>
 </div>
 
 <h2>4. How the model works today (all changes in place)</h2>

@@ -207,6 +207,7 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
     <button class="nb-tab" role="tab" type="button" data-tab="tab-sim" aria-selected="false">Game sim</button>
     <button class="nb-tab" role="tab" type="button" data-tab="tab-edge" aria-selected="false">Sim vs books</button>
     <button class="nb-tab" role="tab" type="button" data-tab="tab-model" aria-selected="false">Model accuracy</button>
+    <button class="nb-tab" role="tab" type="button" data-tab="tab-ppp" aria-selected="false">PPP test</button>
     <button class="nb-tab" role="tab" type="button" data-tab="tab-history" aria-selected="false">Model history</button>
   </div>
 
@@ -517,6 +518,16 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
     </div></div>
   </section>
 
+  <section id="tab-ppp" hidden>
+    <div class="sv"><div class="sv-wrap">
+      <header>
+        <h1 class="sv-h1">PPP test</h1>
+        <p class="sv-lede">Everything on 1+ power-play point (PPP) bets: the home power-play boost (x1.32) running in the background, every bet it would have made and how they did, how it was picked, and how accurate the live sim is on PPP. The background test is never bet.</p>
+      </header>
+      <div id="ppp-test" data-draw="ppp-test" data-source="shadow_ppp"></div>
+    </div></div>
+  </section>
+
   <section id="tab-model" hidden>
     <div class="sv"><div class="sv-wrap">
       <header>
@@ -717,7 +728,7 @@ dash.calc('hot_view', {
   });
   const showTab = (id) => {
     document.querySelectorAll('.nb-tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === id ? 'true' : 'false'));
-    document.querySelectorAll('#tab-board, #tab-hot, #tab-sk, #tab-gk, #tab-cold, #tab-sim, #tab-edge, #tab-model, #tab-history').forEach((sec) => { sec.hidden = sec.id !== id; });
+    document.querySelectorAll('#tab-board, #tab-hot, #tab-sk, #tab-gk, #tab-cold, #tab-sim, #tab-edge, #tab-model, #tab-ppp, #tab-history').forEach((sec) => { sec.hidden = sec.id !== id; });
     dash.setLink(id);
     if (id === 'tab-hot') { dash.draw('hot'); dash.draw('hot-count'); dash.draw('hot-best'); }
     if (id === 'tab-sk') { dash.draw('sk-table'); dash.draw('sk-count'); }
@@ -725,11 +736,12 @@ dash.calc('hot_view', {
     if (id === 'tab-cold') { dash.draw('cold-table'); dash.draw('cold-count'); }
     if (id === 'tab-sim') { dash.draw('sim-games'); dash.draw('sim-n'); }
     if (id === 'tab-model') { dash.draw('model-summary'); }
+    if (id === 'tab-ppp') { dash.draw('ppp-test'); }
     if (id === 'tab-history' && window.loadHistory) window.loadHistory();
     if (id === 'tab-edge') { ['edge-game','edge-count','edge-5','edge-top','edge-ml','edge-table','ppp-table','ppp-count'].forEach((n) => dash.draw(n)); }
   };
   document.querySelectorAll('.nb-tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
-  if (['#tab-hot', '#tab-sk', '#tab-gk', '#tab-cold', '#tab-sim', '#tab-edge', '#tab-model', '#tab-history'].includes(location.hash)) showTab(location.hash.slice(1));
+  if (['#tab-hot', '#tab-sk', '#tab-gk', '#tab-cold', '#tab-sim', '#tab-edge', '#tab-model', '#tab-ppp', '#tab-history'].includes(location.hash)) showTab(location.hash.slice(1));
   const lowFirst = ['rank', 'name', 'team', 'opp', 'unit', 'opp_sv', 'opp_pk', 'flags'];
   document.querySelectorAll('#hot-table th[data-hsort]').forEach((th) => {
     th.addEventListener('click', () => {
@@ -1236,7 +1248,8 @@ dash.calc('hot_view', {
 <script src="model.js"></script>
 <script src="history.js"></script>
 <script src="ppp.js"></script>
+<script src="ppptest.js"></script>
 
-<footer class="barn-public"><b>The Barn</b> · built Dec 4, 2026, 6:20 PM (Eastern) for 2026-12-04. For fun among friends: <b>not betting advice</b>, no guarantees, and prices move after they are pulled. Data: <a href="https://moneypuck.com">MoneyPuck.com</a> (expected goals and season stats), ESPN, Hockey-Reference, DailyFaceoff (projected lines and goalies), DobberHockey (actual lines, hot skaters), DraftKings / FanDuel / BetMGM prices via The Odds API and BettingPros, NHL.com shift and play-by-play data.</footer>
+<footer class="barn-public"><b>The Barn</b> · built Dec 4, 2026, 6:37 PM (Eastern) for 2026-12-04. For fun among friends: <b>not betting advice</b>, no guarantees, and prices move after they are pulled. Data: <a href="https://moneypuck.com">MoneyPuck.com</a> (expected goals and season stats), ESPN, Hockey-Reference, DailyFaceoff (projected lines and goalies), DobberHockey (actual lines, hot skaters), DraftKings / FanDuel / BetMGM prices via The Odds API and BettingPros, NHL.com shift and play-by-play data.</footer>
 <script>dash._all();</script>
 </body></html>

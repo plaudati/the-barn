@@ -61,12 +61,15 @@
     if (nt.length) out.push(card('By night', 'Nights are tagged with the sim features in use, so changes to the model can be compared fairly.',
       tbl(['Night', 'Players', 'Sim miss', 'Season average', 'Last 4 games', 'Sim features'], nt.slice().reverse().map((r) => [td(r.label), td(String(r.n), 'n', r), td(fx(r.v1), 'v1', r), td(fx(r.v2), 'v2', r), td(fx(r.v3), 'v3', r), td(r.text || DASH, 'text', r)]))));
 
-    const cal = [['calib_goal', 'Anytime goal'], ['calib_point', '1+ point'], ['calib_assist', '1+ assist']].map(([s, name]) => [s, name, rows(R, s)]).filter((x) => x[2].length);
+    const cal = [['calib_goal', 'Anytime goal'], ['calib_point', '1+ point'], ['calib_assist', '1+ assist'], ['calib_ppp', '1+ power-play point (from Dec 3)']].map(([s, name]) => [s, name, rows(R, s)]).filter((x) => x[2].length);
     if (cal.length) {
       const grid = el('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px';
       cal.forEach(([s, name, rs]) => { const b = el('div'); const h = el('h3', null, name); h.style.cssText = 'margin:0 0 6px;font-size:1rem'; b.append(h, tbl(['Sim says', 'Players', 'Avg sim %', 'Happened'], rs.map((r) => [td(r.label), td(String(r.n), 'n', r), td(pc(r.v1), 'v1', r), td(pc(r.v2), 'v2', r)]))); grid.append(b); });
       out.push(card('Are the probabilities honest?', 'Players are grouped by the chance the sim gave them. If the sim is well calibrated, "Happened" is close to "Avg sim %". Small groups swing a lot, so wait for more nights.', grid));
     }
+
+    // Dec 4 (change 51): the PPP write-up, replay and background test live on the "PPP test" tab (ppptest.js); only the 1+ PPP grid table stays here
+    if (rows(R, 'calib_ppp').length) { const p = el('p', 'sv-meta', 'Power-play points: the full write-up, the 49-night replay and the home power-play test are on the PPP test tab.'); p.style.margin = '0'; out.push(p); }
 
     const kv = (title, intro, rs, fmt) => rs.length ? card(title, intro, tbl(['Measure', 'Value'], rs.map((r) => [td(r.label), td(fmt(r), 'v1', r)]))) : null;
     const g = rows(R, 'game');
