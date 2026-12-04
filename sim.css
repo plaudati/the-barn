@@ -1,0 +1,57 @@
+/* Sim + Sim vs Books tabs. Sim tab keeps the v1 review page's look: ice-white sheets, away blue / home red. */
+.sv { --sv-bg:#f3f6f9; --sv-panel:#ffffff; --sv-ink:#0f1a26; --sv-muted:#5b6b7c; --sv-rule:#d7e0e8; --sv-away:#1f5fbf; --sv-home:#c8323c; --sv-ot:#8a97a6; --sv-soft:#e8eef4;
+  --sv-disp:"Barlow Condensed","Arial Narrow","Helvetica Neue",system-ui,sans-serif; --sv-body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  background:var(--sv-bg); color:var(--sv-ink); font:14px/1.5 var(--sv-body); padding:24px 16px 40px; border-radius:10px; }
+.sv-wrap { max-width:1040px; margin:0 auto; display:grid; gap:28px; }
+.sv-h1 { font:700 2.4rem/1 var(--sv-disp); letter-spacing:.01em; margin:0; text-wrap:balance; }
+.sv-lede { color:var(--sv-muted); max-width:68ch; margin:.5rem 0 0; }
+.sv-games { display:grid; gap:28px; }
+.sv-sheet { background:var(--sv-panel); border:1px solid var(--sv-rule); border-radius:10px; overflow:hidden; }
+.sv-strip { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 24px; padding:16px 20px; border-bottom:3px solid var(--sv-home);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--sv-away) 10%,transparent),transparent 45%,transparent 55%,color-mix(in srgb,var(--sv-home) 10%,transparent)); }
+.sv-match { font:700 2rem/1 var(--sv-disp); display:flex; gap:.6rem; align-items:baseline; }
+.sv-a { color:var(--sv-away); } .sv-h { color:var(--sv-home); } .sv-at { font-size:1.1rem; color:var(--sv-muted); }
+.sv-meta { color:var(--sv-muted); font-size:.85rem; }
+.sv-goalies { display:flex; flex-wrap:wrap; gap:8px 18px; font-size:.85rem; }
+.sv-pill { display:inline-block; font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; padding:1px 7px; border-radius:99px; background:var(--sv-soft); color:var(--sv-muted); margin-left:4px; }
+.sv-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-bottom:1px solid var(--sv-rule); }
+.sv-cell { padding:16px 20px; min-width:0; border-right:1px solid var(--sv-rule); position:relative; } .sv-cell:last-child { border-right:0; }
+.sv-lab { font:600 .78rem/1.2 var(--sv-body); text-transform:uppercase; letter-spacing:.07em; color:var(--sv-muted); margin:0 0 10px; }
+.sv-big { font:700 2.6rem/1 var(--sv-disp); font-variant-numeric:tabular-nums; }
+.sv-wbar { display:flex; height:14px; border-radius:7px; overflow:hidden; margin:10px 0 6px; background:var(--sv-soft); }
+.sv-wbar span { display:block; height:100%; }
+.sv-legend { display:flex; justify-content:space-between; font-size:.8rem; color:var(--sv-muted); font-variant-numeric:tabular-nums; }
+.sv-kv { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; font-size:.85rem; margin:10px 0 0; font-variant-numeric:tabular-nums; }
+.sv-kv dt { color:var(--sv-muted); } .sv-kv dd { margin:0; text-align:right; }
+.sv svg { display:block; width:100%; height:auto; }
+.sv svg text { fill:var(--sv-muted); font:11px var(--sv-body); } .sv svg .sv-val { fill:var(--sv-ink); font-weight:600; }
+.sv-tip { position:absolute; pointer-events:none; background:var(--sv-ink); color:#fff; font-size:.75rem; padding:3px 7px; border-radius:4px; white-space:nowrap; transform:translate(-50%,-110%); }
+.sv-box { padding:16px 20px; min-width:0; border-bottom:1px solid var(--sv-rule); } .sv-box:last-child { border-bottom:0; }
+.sv-box-h { font:700 1.3rem/1 var(--sv-disp); margin:0 0 8px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; flex-wrap:wrap; }
+.sv-tw { overflow-x:auto; }
+.sv table { border-collapse:collapse; width:100%; font-size:.8rem; font-variant-numeric:tabular-nums; }
+.sv th { font-weight:600; color:var(--sv-muted); text-align:right; padding:4px 6px; border-bottom:1px solid var(--sv-rule); white-space:nowrap; cursor:pointer; user-select:none; background:var(--sv-panel); }
+.sv th:first-child, .sv td:first-child { text-align:left; }
+.sv td { padding:4px 6px; border-bottom:1px solid var(--sv-soft); text-align:right; white-space:nowrap; }
+.sv td .sv-u { color:var(--sv-muted); font-size:.72rem; margin-left:4px; }
+.sv td.sv-heat { position:relative; } .sv td.sv-heat i { position:absolute; inset:3px auto 3px 0; border-radius:3px; opacity:.18; pointer-events:none; }
+.sv th:focus-visible { outline:2px solid var(--sv-away); outline-offset:-2px; }
+.sv-notes { background:var(--sv-panel); border:1px solid var(--sv-rule); border-radius:10px; padding:16px 20px; }
+.sv-notes h2 { font:700 1.3rem/1 var(--sv-disp); margin:0 0 8px; }
+.sv-notes ul { margin:0; padding-left:1.1rem; color:var(--sv-muted); display:grid; gap:4px; max-width:85ch; }
+.sv-notes b { color:var(--sv-ink); }
+@media (max-width:820px) { .sv-grid { grid-template-columns:1fr; } .sv-cell { border-right:0; border-bottom:1px solid var(--sv-rule); } }
+/* Sim vs Books */
+.sv-bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; }
+.sv-ctrls { display:flex; gap:8px; flex-wrap:wrap; }
+.sv .dash-select { background:#fff; color:var(--sv-ink); border-color:var(--sv-rule); }
+.sv-tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; }
+.sv-tile { background:var(--sv-panel); border:1px solid var(--sv-rule); border-radius:10px; padding:12px 16px; }
+.sv-tile .sv-big { font-size:2rem; }
+.sv-edge-wrap { background:var(--sv-panel); border:1px solid var(--sv-rule); border-radius:10px; overflow:auto; max-height:75vh; }
+.sv-edge-wrap thead th { position:sticky; top:0; z-index:2; box-shadow:0 1px 0 var(--sv-rule); }
+.sv td.sv-pos { color:#137a3a; font-weight:600; } .sv td.sv-neg { color:#b3261e; }
+.sv tr.sv-hit td { background:color-mix(in srgb,#137a3a 9%,transparent); }
+.sv td.sv-best { font-weight:600; }
+.sv-tag { font-size:.7rem; color:var(--sv-muted); }
+#edge-table th:nth-child(-n+3), #edge-table td:nth-child(-n+3) { text-align:left; }

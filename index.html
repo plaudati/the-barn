@@ -1,0 +1,1242 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Barn · Fri Dec 4</title>
+<meta name="robots" content="noindex">
+<style>
+:root { --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-lg: 20px; --cds-gap-xl: 28px; --cds-pad-sm: 6px; --cds-pad-md: 12px; --cds-pad-lg: 20px;
+  --cds-radius: 8px; --cds-font-size-title: 30px; --cds-font-size-heading: 18px; --cds-font-size-body: 15px; --cds-font-size-caption: 13px;
+  --cds-font-weight-medium: 600; --font-anthropic-sans: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-anthropic-serif: Georgia, "Times New Roman", serif;
+  --color-bg: #ffffff; --color-panel: #ffffff; --color-fg: #111111; --color-fg-muted: #555555; --color-border-line: #d9d9d9;
+  --color-ok: #137a3a; --color-bad: #b3261e; --color-warn: #8a5a00; }
+html, body { margin: 0; background: #ffffff; }
+.dash-select { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid #d9d9d9; border-radius: 6px; background: #fff; color: #111; }
+.dash-skeleton { background: linear-gradient(90deg, #f1f1f1, #fafafa, #f1f1f1); border-radius: 8px; }
+.barn-public { font-family: var(--font-anthropic-sans); font-size: 12px; color: #555; background: #fff; border-top: 1px solid #d9d9d9;
+  padding: 14px 16px 24px; line-height: 1.5; }
+.barn-public b { color: #111; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="data.js"></script>
+<script src="dash.js"></script>
+</head><body>
+
+<link rel="stylesheet" href="sim.css">
+<style>
+.nb { font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+.nb-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-xs); }
+.nb-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0 0 var(--cds-gap-sm); }
+.nb-take { font-size: var(--cds-font-size-body); margin: 0 0 var(--cds-gap-lg); max-width: 70ch; }
+.nb-take b { font-variant-numeric: tabular-nums; }
+.nb-bar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; justify-content: space-between; margin-bottom: var(--cds-gap-sm); }
+.nb-h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.nb-h3 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: var(--cds-gap-lg) 0 var(--cds-gap-xs); }
+.nb-games { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: var(--cds-gap-sm); margin-bottom: var(--cds-gap-xl); min-height: 120px; }
+.nb-game { text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+.nb-game[aria-pressed="true"] { border-color: var(--color-fg); box-shadow: inset 0 0 0 1px var(--color-fg); }
+.nb-game-m { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+.nb-game-t { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.nb-kv { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--cds-gap-sm); font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.nb-kv span:nth-child(odd) { color: var(--color-fg-muted); }
+.nb-detail-h { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0 0 var(--cds-gap-sm); }
+.nb-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--cds-gap-lg); }
+.nb-side { min-width: 0; }
+.nb-team { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.nb-note { color: var(--color-warn); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; }
+.nb-goalies { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-sm); }
+.nb-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); }
+.nb-card-h { display: flex; justify-content: space-between; gap: var(--cds-gap-xs); align-items: baseline; margin-bottom: var(--cds-gap-xs); }
+.nb-gname { font-weight: var(--cds-font-weight-medium); }
+.nb-tag { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); white-space: nowrap; }
+.nb-tag-proj { color: var(--color-fg); }
+.nb-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+.nb-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: var(--cds-gap-xs); }
+.nb-stat { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); }
+.nb-stat-l { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.nb-stat-v { font-variant-numeric: tabular-nums; font-weight: var(--cds-font-weight-medium); }
+.nb-stat.nb-ranked { border-left: 4px solid var(--rk); background: color-mix(in srgb, var(--rk) 14%, var(--color-panel)); }
+.nb-rank { color: var(--color-fg-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.nb-legend { display: flex; align-items: center; gap: var(--cds-gap-xs); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; }
+.nb-legend-bar { width: 120px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--color-ok), color-mix(in srgb, var(--color-ok) 50%, var(--color-bad)), var(--color-bad)); }
+.nb-plink { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-border-line); text-underline-offset: 2px; text-align: inherit; }
+.nb-plink:hover, .nb-plink:focus-visible { text-decoration-color: var(--color-fg); }
+.nb { position: relative; }
+.nb-player { position: absolute; z-index: 50; top: 0; right: 16px; width: min(460px, calc(100% - 32px)); max-height: 80vh; overflow: auto; background: var(--color-bg, Canvas); background-image: linear-gradient(var(--color-panel), var(--color-panel)); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); box-shadow: 0 12px 40px rgba(0,0,0,.25); padding: var(--cds-pad-md); }
+.nb-player-top { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--cds-gap-sm); }
+.nb-player-x { font: inherit; font-size: var(--cds-font-size-heading); line-height: 1; background: none; border: 0; color: var(--color-fg-muted); cursor: pointer; padding: 2px 6px; }
+.nb-player .nb-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nb-bad { color: var(--color-bad); }
+.nb-start { color: var(--color-ok); font-weight: var(--cds-font-weight-medium); }
+.nb-reason { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--color-bad) 45%, transparent); color: var(--color-bad); margin: 1px 4px 1px 0; white-space: nowrap; }
+/* Light base: white page, black text, whatever the app theme */
+.nb { --color-bg: #ffffff; --color-panel: #ffffff; --color-fg: #111111; --color-fg-muted: #555555; --color-border-line: #d9d9d9; --color-ok: #137a3a; --color-bad: #b3261e; --color-warn: #8a5a00;
+  --nb-page: #ffffff; background: var(--nb-page); color: var(--color-fg); color-scheme: light; padding: var(--cds-pad-lg, 20px) 16px 32px; border-radius: 0; min-height: 100vh; box-sizing: border-box; }
+body:has(.nb) { background: #ffffff; }
+.nb .dash-select { background: #ffffff; color: #111111; border-color: var(--color-border-line); }
+.nb-hero { margin: 0 0 var(--cds-gap-lg); }
+.nb-empty { border: 1px dashed var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); text-align: center; color: var(--color-fg-muted); }
+.nb-back { font: inherit; font-size: var(--cds-font-size-caption); background: none; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 4px 12px; cursor: pointer; color: var(--color-fg); margin-bottom: var(--cds-gap-sm); }
+/* Team theme (home team) when a game is selected */
+.nb.nb-themed { --nb-page: color-mix(in srgb, var(--t1) 12%, #ffffff); --color-panel: color-mix(in srgb, var(--t1) 4%, #ffffff); --color-bg: #ffffff;
+  --color-border-line: color-mix(in srgb, var(--tink) 22%, #ffffff); --color-fg: #111111; --color-fg-muted: color-mix(in srgb, var(--tink) 55%, #555555); }
+.nb.nb-themed .nb-hero { background: var(--t1); color: var(--tfg); border-bottom: 6px solid var(--t2); border-radius: var(--cds-radius); padding: var(--cds-pad-lg) var(--cds-pad-lg) var(--cds-pad-md); }
+.nb.nb-themed .nb-hero .nb-sub, .nb.nb-themed .nb-hero .nb-take { color: color-mix(in srgb, var(--tfg) 85%, var(--t1)); }
+.nb.nb-themed .nb-h2, .nb.nb-themed .nb-h3, .nb.nb-themed .nb-team, .nb.nb-themed .nb-detail-h { color: var(--tink); }
+.nb.nb-themed .nb-tab[aria-selected="true"] { color: var(--tink); border-bottom-color: var(--tacc); }
+.nb.nb-themed .nb-game[aria-pressed="true"] { border-color: var(--tacc); box-shadow: inset 0 0 0 2px var(--tacc); background: #ffffff; }
+.nb.nb-themed .nb-table th { color: var(--tink); }
+.nb.nb-themed .nb-back { border-color: var(--tacc); color: var(--tink); }
+.nb.nb-theme-ANA { --t1: #FC4C02; --t2: #000000; --tfg: #FFFFFF; --tink: #000000; --tacc: #FC4C02; }
+body:has(.nb.nb-theme-ANA) { background: color-mix(in srgb, #FC4C02 12%, #ffffff); }
+.nb.nb-theme-BOS { --t1: #000000; --t2: #FFB81C; --tfg: #FFFFFF; --tink: #000000; --tacc: #FFB81C; }
+body:has(.nb.nb-theme-BOS) { background: color-mix(in srgb, #000000 12%, #ffffff); }
+.nb.nb-theme-BUF { --t1: #003087; --t2: #FFB81C; --tfg: #FFFFFF; --tink: #003087; --tacc: #FFB81C; }
+body:has(.nb.nb-theme-BUF) { background: color-mix(in srgb, #003087 12%, #ffffff); }
+.nb.nb-theme-CAR { --t1: #CE1126; --t2: #000000; --tfg: #FFFFFF; --tink: #000000; --tacc: #CE1126; }
+body:has(.nb.nb-theme-CAR) { background: color-mix(in srgb, #CE1126 12%, #ffffff); }
+.nb.nb-theme-CBJ { --t1: #002654; --t2: #CE1126; --tfg: #FFFFFF; --tink: #002654; --tacc: #CE1126; }
+body:has(.nb.nb-theme-CBJ) { background: color-mix(in srgb, #002654 12%, #ffffff); }
+.nb.nb-theme-CGY { --t1: #C8102E; --t2: #F1BE48; --tfg: #FFFFFF; --tink: #1a1a1a; --tacc: #F1BE48; }
+body:has(.nb.nb-theme-CGY) { background: color-mix(in srgb, #C8102E 12%, #ffffff); }
+.nb.nb-theme-CHI { --t1: #CF0A2C; --t2: #000000; --tfg: #FFFFFF; --tink: #000000; --tacc: #CF0A2C; }
+body:has(.nb.nb-theme-CHI) { background: color-mix(in srgb, #CF0A2C 12%, #ffffff); }
+.nb.nb-theme-COL { --t1: #6F263D; --t2: #236192; --tfg: #FFFFFF; --tink: #6F263D; --tacc: #6F263D; }
+body:has(.nb.nb-theme-COL) { background: color-mix(in srgb, #6F263D 12%, #ffffff); }
+.nb.nb-theme-DAL { --t1: #006847; --t2: #8F8F8C; --tfg: #FFFFFF; --tink: #006847; --tacc: #8F8F8C; }
+body:has(.nb.nb-theme-DAL) { background: color-mix(in srgb, #006847 12%, #ffffff); }
+.nb.nb-theme-DET { --t1: #CE1126; --t2: #FFFFFF; --tfg: #FFFFFF; --tink: #1a1a1a; --tacc: #CE1126; }
+body:has(.nb.nb-theme-DET) { background: color-mix(in srgb, #CE1126 12%, #ffffff); }
+.nb.nb-theme-EDM { --t1: #041E42; --t2: #FF4C00; --tfg: #FFFFFF; --tink: #041E42; --tacc: #FF4C00; }
+body:has(.nb.nb-theme-EDM) { background: color-mix(in srgb, #041E42 12%, #ffffff); }
+.nb.nb-theme-FLA { --t1: #C8102E; --t2: #B9975B; --tfg: #FFFFFF; --tink: #1a1a1a; --tacc: #B9975B; }
+body:has(.nb.nb-theme-FLA) { background: color-mix(in srgb, #C8102E 12%, #ffffff); }
+.nb.nb-theme-LAK { --t1: #111111; --t2: #A2AAAD; --tfg: #FFFFFF; --tink: #111111; --tacc: #A2AAAD; }
+body:has(.nb.nb-theme-LAK) { background: color-mix(in srgb, #111111 12%, #ffffff); }
+.nb.nb-theme-MIN { --t1: #154734; --t2: #A6192E; --tfg: #FFFFFF; --tink: #154734; --tacc: #154734; }
+body:has(.nb.nb-theme-MIN) { background: color-mix(in srgb, #154734 12%, #ffffff); }
+.nb.nb-theme-MTL { --t1: #AF1E2D; --t2: #192168; --tfg: #FFFFFF; --tink: #192168; --tacc: #AF1E2D; }
+body:has(.nb.nb-theme-MTL) { background: color-mix(in srgb, #AF1E2D 12%, #ffffff); }
+.nb.nb-theme-NJD { --t1: #CE1126; --t2: #000000; --tfg: #FFFFFF; --tink: #000000; --tacc: #CE1126; }
+body:has(.nb.nb-theme-NJD) { background: color-mix(in srgb, #CE1126 12%, #ffffff); }
+.nb.nb-theme-NSH { --t1: #FFB81C; --t2: #041E42; --tfg: #111111; --tink: #041E42; --tacc: #FFB81C; }
+body:has(.nb.nb-theme-NSH) { background: color-mix(in srgb, #FFB81C 12%, #ffffff); }
+.nb.nb-theme-NYI { --t1: #00539B; --t2: #F47D30; --tfg: #FFFFFF; --tink: #00539B; --tacc: #F47D30; }
+body:has(.nb.nb-theme-NYI) { background: color-mix(in srgb, #00539B 12%, #ffffff); }
+.nb.nb-theme-NYR { --t1: #0038A8; --t2: #CE1126; --tfg: #FFFFFF; --tink: #0038A8; --tacc: #CE1126; }
+body:has(.nb.nb-theme-NYR) { background: color-mix(in srgb, #0038A8 12%, #ffffff); }
+.nb.nb-theme-OTT { --t1: #C52032; --t2: #C2912C; --tfg: #FFFFFF; --tink: #1a1a1a; --tacc: #C2912C; }
+body:has(.nb.nb-theme-OTT) { background: color-mix(in srgb, #C52032 12%, #ffffff); }
+.nb.nb-theme-PHI { --t1: #F74902; --t2: #000000; --tfg: #FFFFFF; --tink: #000000; --tacc: #F74902; }
+body:has(.nb.nb-theme-PHI) { background: color-mix(in srgb, #F74902 12%, #ffffff); }
+.nb.nb-theme-PIT { --t1: #000000; --t2: #FCB514; --tfg: #FFFFFF; --tink: #000000; --tacc: #FCB514; }
+body:has(.nb.nb-theme-PIT) { background: color-mix(in srgb, #000000 12%, #ffffff); }
+.nb.nb-theme-SEA { --t1: #001628; --t2: #99D9D9; --tfg: #FFFFFF; --tink: #001628; --tacc: #001628; }
+body:has(.nb.nb-theme-SEA) { background: color-mix(in srgb, #001628 12%, #ffffff); }
+.nb.nb-theme-SJS { --t1: #006D75; --t2: #EA7200; --tfg: #FFFFFF; --tink: #1a1a1a; --tacc: #EA7200; }
+body:has(.nb.nb-theme-SJS) { background: color-mix(in srgb, #006D75 12%, #ffffff); }
+.nb.nb-theme-STL { --t1: #002F87; --t2: #FCB514; --tfg: #FFFFFF; --tink: #002F87; --tacc: #FCB514; }
+body:has(.nb.nb-theme-STL) { background: color-mix(in srgb, #002F87 12%, #ffffff); }
+.nb.nb-theme-TBL { --t1: #002868; --t2: #FFFFFF; --tfg: #FFFFFF; --tink: #002868; --tacc: #002868; }
+body:has(.nb.nb-theme-TBL) { background: color-mix(in srgb, #002868 12%, #ffffff); }
+.nb.nb-theme-TOR { --t1: #00205B; --t2: #FFFFFF; --tfg: #FFFFFF; --tink: #00205B; --tacc: #00205B; }
+body:has(.nb.nb-theme-TOR) { background: color-mix(in srgb, #00205B 12%, #ffffff); }
+.nb.nb-theme-UTA { --t1: #010101; --t2: #6CACE4; --tfg: #FFFFFF; --tink: #010101; --tacc: #6CACE4; }
+body:has(.nb.nb-theme-UTA) { background: color-mix(in srgb, #010101 12%, #ffffff); }
+.nb.nb-theme-VAN { --t1: #00205B; --t2: #00843D; --tfg: #FFFFFF; --tink: #00205B; --tacc: #00843D; }
+body:has(.nb.nb-theme-VAN) { background: color-mix(in srgb, #00205B 12%, #ffffff); }
+.nb.nb-theme-VGK { --t1: #B4975A; --t2: #333F42; --tfg: #FFFFFF; --tink: #333F42; --tacc: #333F42; }
+body:has(.nb.nb-theme-VGK) { background: color-mix(in srgb, #B4975A 12%, #ffffff); }
+.nb.nb-theme-WPG { --t1: #041E42; --t2: #AC162C; --tfg: #FFFFFF; --tink: #041E42; --tacc: #AC162C; }
+body:has(.nb.nb-theme-WPG) { background: color-mix(in srgb, #041E42 12%, #ffffff); }
+.nb.nb-theme-WSH { --t1: #C8102E; --t2: #041E42; --tfg: #FFFFFF; --tink: #041E42; --tacc: #C8102E; }
+body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff); }
+.nb-ok { color: var(--color-ok); }
+.nb-scroll { overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.nb-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.nb-table th, .nb-table td { padding: 6px 8px; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--color-border-line); }
+.nb-table th:nth-child(-n+3), .nb-table td:nth-child(-n+3) { text-align: left; }
+.nb-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); background: var(--color-panel); position: sticky; top: 0; }
+.nb-scroll-tall { max-height: 75vh; overflow: auto; }
+.nb-scroll-tall thead th { z-index: 3; box-shadow: 0 1px 0 var(--color-border-line); }
+.nb-table tr.nb-gap td { border-top: 2px solid var(--color-border-line); }
+.nb-sortable th { cursor: pointer; user-select: none; }
+.nb-sortable th.nb-on { color: var(--color-fg); }
+.nb-flag { display: inline-block; padding: 0 6px; margin-right: 3px; border-radius: 999px; border: 1px solid var(--color-border-line); font-size: 11px; }
+.nb-flag-hot { color: var(--color-ok); border-color: var(--color-ok); }
+.nb-flag-warn { color: var(--color-warn); border-color: var(--color-warn); }
+.nb-props-bar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; justify-content: space-between; margin: var(--cds-gap-xl) 0 var(--cds-gap-xs); }
+.nb-foot { margin-top: var(--cds-gap-xl); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.nb-foot summary { cursor: pointer; }
+.nb-foot li { margin: 4px 0; }
+[data-dash-source-state=refreshing] { opacity: .5; }
+.nb-table td.nb-wrap { white-space: normal; min-width: 220px; }
+.nb-match { color: var(--color-ok); }
+.nb-nomatch { color: var(--color-warn); }
+.nb-lgrid { display: grid; grid-template-columns: 34px repeat(3, minmax(0, 1fr)); gap: var(--cds-gap-xs); margin-bottom: var(--cds-gap-xs); }
+.nb-lgrid.nb-d { grid-template-columns: 34px repeat(2, minmax(0, 1fr)); }
+.nb-lgrid.nb-pp { grid-template-columns: 34px repeat(auto-fit, minmax(110px, 1fr)); }
+.nb-lhead span { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); text-align: center; }
+.nb-ulabel { display: flex; align-items: center; justify-content: center; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); }
+.nb-pcell { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 8px; min-width: 0; text-align: center; }
+.nb-pname { font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-caption); overflow-wrap: anywhere; }
+.nb-pstats { color: var(--color-fg-muted); font-size: 11px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.nb-pstats span { white-space: nowrap; }
+.nb-pcell .nb-flag { margin: 3px 2px 0 0; }
+.nb-lsub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-sm) 0 var(--cds-gap-xs); }
+.nb-dobhead { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; justify-content: space-between; margin: var(--cds-gap-lg) 0 var(--cds-gap-xs); }
+.nb-tabs { display: flex; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); margin-bottom: var(--cds-gap-lg); flex-wrap: wrap; }
+.nb-tab { font: inherit; color: var(--color-fg-muted); background: none; border: 0; border-bottom: 2px solid transparent; padding: var(--cds-pad-sm) var(--cds-pad-md); cursor: pointer; margin-bottom: -1px; }
+.nb-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.nb-dobbar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; justify-content: space-between; margin: var(--cds-gap-xl) 0 0; padding: var(--cds-pad-md); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+</style>
+
+<div class="nb">
+  <header class="nb-hero" id="hero">
+  <h1 class="nb-title" id="title">The Barn · Fri Dec 4</h1>
+  <p class="nb-sub">Projected goalies and lines from DailyFaceoff — <b>3 of 8 goalies confirmed</b> (Varlamov, Hofer, Dostal); Commesso, Ellis (BUF, replaces Lyon), Merilainen and Daccord likely, Askarov unconfirmed, as of the 4:09 PM ET evening refresh. Actual lines and hot skaters from DobberHockey. Season stats from Hockey-Reference and ESPN through Dec 3; season xG from your MoneyPuck files (through Dec 3). <b>Evening refresh:</b> all 4 games re-simmed at about 4:10 PM ET with Leo Carlsson back in ANA's lineup (L1, PP1), Ellis in BUF's net and 7 skaters on new lines or PP units; Elias Nils Pettersson (VAN) still out. Props and game lines re-pulled about 4:10 to 4:22 PM ET; DraftKings power-play point prices for all 4 games.</p>
+  <p class="nb-take" id="takeaway">Highest blended scoring matchup: <b data-draw="take-game">—</b> at <b data-draw="take-total">—</b> goals per game. Weakest projected goalie on the slate: <b data-draw="take-goalie">—</b> (<b data-draw="take-sv">—</b> SV%).</p>
+  </header>
+
+  <div class="nb-tabs" role="tablist" id="tabs">
+    <button class="nb-tab" role="tab" type="button" data-tab="tab-board" aria-selected="true">Game breakdown</button>
+    <button class="nb-tab" role="tab" type="button" data-tab="tab-hot" aria-selected="false">Hot skaters playing Friday</button>
+    <button class="nb-tab" role="tab" type="button" data-tab="tab-sk" aria-selected="false">Skater season stats</button>
+    <button class="nb-tab" role="tab" type="button" data-tab="tab-gk" aria-selected="false">Goalie season stats</button>
+    <button class="nb-tab" role="tab" type="button" data-tab="tab-cold" aria-selected="false">Cold goalies</button>
+    <button class="nb-tab" role="tab" type="button" data-tab="tab-sim" aria-selected="false">Game sim</button>
+    <button class="nb-tab" role="tab" type="button" data-tab="tab-edge" aria-selected="false">Sim vs books</button>
+    <button class="nb-tab" role="tab" type="button" data-tab="tab-model" aria-selected="false">Model accuracy</button>
+    <button class="nb-tab" role="tab" type="button" data-tab="tab-history" aria-selected="false">Model history</button>
+  </div>
+
+  <section id="tab-board">
+  <div class="nb-bar">
+    <h2 class="nb-h2" id="games-h">Friday's games</h2>
+    <select class="dash-select" id="game-sort" aria-label="Sort games">
+      <option value="time">Sort: Puck drop</option>
+      <option value="total">Sort: Blended goals/game (high → low)</option>
+      <option value="sa">Sort: Combined shots allowed/game</option>
+      <option value="gap">Sort: Goalie SV% gap</option>
+      <option value="weakg">Sort: Weakest projected goalie</option>
+    </select>
+  </div>
+  <div class="nb-games" id="games" data-draw="games" data-source="game_board"></div>
+
+  <p class="nb-empty" id="detail-empty">Select a game above to see projected goalies, lines, team stats and the prop board. The dashboard takes on the home team's colours.</p>
+  <section id="detail" hidden>
+    <button type="button" class="nb-back" id="detail-back">← All games</button>
+    <h2 class="nb-detail-h" data-draw="detail-h">—</h2>
+    <div class="nb-sides">
+      <div class="nb-side" id="side-away">
+        <h3 class="nb-team" data-draw="team-name" data-side="away">—</h3>
+        <div data-draw="team-note" data-side="away"></div>
+        <h4 class="nb-h3">Goaltending</h4>
+        <div class="nb-goalies" data-draw="goalies" data-side="away"></div>
+        <h4 class="nb-h3">Team offense, defense &amp; special teams</h4>
+        <div class="nb-stats" data-draw="team-stats" data-side="away"></div>
+        <div class="nb-legend"><span>Best in NHL</span><span class="nb-legend-bar"></span><span>Worst of 32</span><span>· 5v5 &amp; last-5 tiles not ranked</span></div>
+        <h4 class="nb-h3">Projected lines</h4>
+        <div class="nb-lsub">Forwards</div>
+        <div class="nb-lgrid nb-lhead"><span></span><span>LW</span><span>C</span><span>RW</span></div>
+        <div data-draw="lines-f" data-side="away" data-source="skater_rates"></div>
+        <div class="nb-lsub">Defense</div>
+        <div class="nb-lgrid nb-d nb-lhead"><span></span><span>LD</span><span>RD</span></div>
+        <div data-draw="lines-d" data-side="away" data-source="skater_rates"></div>
+        <div class="nb-lsub">Power play</div>
+        <div data-draw="lines-pp" data-side="away" data-source="skater_rates"></div>
+        <p class="nb-sub">Each cell: goals · SOG/GP · on-ice xGF/GP · TOI.</p>
+        <div class="nb-dobhead">
+          <h4 class="nb-h3" style="margin:0">Actual lines · DobberHockey</h4>
+          <select class="dash-select nb-linewin" aria-label="DobberHockey line window" id="line-window-away">
+            <option value="last1">Last game</option>
+            <option value="last3">Last 3 games</option>
+          </select>
+        </div>
+        <div data-draw="lastgame-note" data-side="away"></div>
+        <div class="nb-scroll"><table class="nb-table" data-source="lastgame_check" data-row-key="key">
+          <thead><tr><th data-field="situation">Unit</th><th data-field="players">Players</th><th data-field="dfo_match">vs DailyFaceoff</th><th data-field="toi">TOI</th><th data-field="pct">Share</th><th data-field="gf">GF</th><th data-field="ga">GA</th><th data-field="plus_minus">+/-</th><th data-field="sf">SF</th><th data-field="sa">SA</th><th data-field="sf_pct">SF%</th><th data-field="cf">CF</th><th data-field="ca">CA</th><th data-field="cf_pct">CF%</th></tr></thead>
+          <tbody data-draw="lastgame" data-side="away"></tbody>
+        </table></div>
+      </div>
+      <div class="nb-side" id="side-home">
+        <h3 class="nb-team" data-draw="team-name" data-side="home">—</h3>
+        <div data-draw="team-note" data-side="home"></div>
+        <h4 class="nb-h3">Goaltending</h4>
+        <div class="nb-goalies" data-draw="goalies" data-side="home"></div>
+        <h4 class="nb-h3">Team offense, defense &amp; special teams</h4>
+        <div class="nb-stats" data-draw="team-stats" data-side="home"></div>
+        <div class="nb-legend"><span>Best in NHL</span><span class="nb-legend-bar"></span><span>Worst of 32</span><span>· 5v5 &amp; last-5 tiles not ranked</span></div>
+        <h4 class="nb-h3">Projected lines</h4>
+        <div class="nb-lsub">Forwards</div>
+        <div class="nb-lgrid nb-lhead"><span></span><span>LW</span><span>C</span><span>RW</span></div>
+        <div data-draw="lines-f" data-side="home" data-source="skater_rates"></div>
+        <div class="nb-lsub">Defense</div>
+        <div class="nb-lgrid nb-d nb-lhead"><span></span><span>LD</span><span>RD</span></div>
+        <div data-draw="lines-d" data-side="home" data-source="skater_rates"></div>
+        <div class="nb-lsub">Power play</div>
+        <div data-draw="lines-pp" data-side="home" data-source="skater_rates"></div>
+        <p class="nb-sub">Each cell: goals · SOG/GP · on-ice xGF/GP · TOI.</p>
+        <div class="nb-dobhead">
+          <h4 class="nb-h3" style="margin:0">Actual lines · DobberHockey</h4>
+          <select class="dash-select nb-linewin" aria-label="DobberHockey line window" id="line-window-home">
+            <option value="last1">Last game</option>
+            <option value="last3">Last 3 games</option>
+          </select>
+        </div>
+        <div data-draw="lastgame-note" data-side="home"></div>
+        <div class="nb-scroll"><table class="nb-table" data-source="lastgame_check" data-row-key="key">
+          <thead><tr><th data-field="situation">Unit</th><th data-field="players">Players</th><th data-field="dfo_match">vs DailyFaceoff</th><th data-field="toi">TOI</th><th data-field="pct">Share</th><th data-field="gf">GF</th><th data-field="ga">GA</th><th data-field="plus_minus">+/-</th><th data-field="sf">SF</th><th data-field="sa">SA</th><th data-field="sf_pct">SF%</th><th data-field="cf">CF</th><th data-field="ca">CA</th><th data-field="cf_pct">CF%</th></tr></thead>
+          <tbody data-draw="lastgame" data-side="home"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="nb-props-bar">
+      <h3 class="nb-h2" id="props-h">Prop board · every skater in this game</h3>
+      <span class="nb-sub">Click a column to sort</span>
+    </div>
+    <div class="nb-scroll"><table class="nb-table nb-sortable" id="props" data-source="skater_rates" data-row-key="key">
+      <thead><tr>
+        <th data-sort="name" data-field="name">Player</th>
+        <th data-sort="team" data-field="team">Team</th>
+        <th data-sort="line" data-field="line">Unit</th>
+        <th data-sort="gp" data-field="gp">Games</th>
+        <th data-sort="g" data-field="g">G</th>
+        <th data-sort="a" data-field="a">A</th>
+        <th data-sort="g_pg" data-field="g_pg">G/GP</th>
+        <th data-sort="sog_pg" data-field="sog_pg">SOG/GP</th>
+        <th data-sort="tsa_pg" data-field="tsa_pg">Shots/GP</th>
+        <th data-sort="ixg_pg" data-field="ixg_pg">ixG/GP</th>
+        <th data-sort="xgf_pg" data-field="xgf_pg">xGF/GP</th>
+        <th data-sort="xga_pg" data-field="xga_pg">xGA/GP</th>
+        <th data-sort="opp_sv" data-field="opp_sv">Opp G SV%</th>
+        <th data-sort="opp_pk" data-field="opp_pk">Opp PK%</th>
+        <th data-sort="flags" data-field="flags">Flags</th>
+      </tr></thead>
+      <tbody data-draw="props"></tbody>
+    </table></div>
+  </section>
+  </section>
+
+  <section id="tab-hot" hidden>
+    <h2 class="nb-h2">Hot skaters playing Friday</h2>
+    <p class="nb-sub">DobberHockey's Hot report (all teams) filtered to Friday's 8 teams, ranked by Dobber's hot formula (3+ GP to qualify). GP and the scoring columns cover each player's hot stretch. Season shot rates and tonight's matchup come from the rest of this board.</p>
+    <p class="nb-take"><b data-draw="hot-count">—</b> hot skaters are in action tonight. Best matchup: <b data-draw="hot-best">—</b>.</p>
+    <div class="nb-scroll nb-scroll-tall"><table class="nb-table nb-sortable" id="hot-table" data-source="hot_view" data-row-key="key">
+      <thead><tr>
+        <th data-hsort="rank" data-field="rank">#</th>
+        <th data-hsort="name" data-field="name">Player</th>
+        <th data-hsort="team" data-field="team">Team</th>
+        <th data-hsort="opp" data-field="opp">Opp</th>
+        <th data-hsort="unit" data-field="unit">Unit</th>
+        <th data-hsort="gp" data-field="gp">Hot GP</th>
+        <th data-hsort="g" data-field="g">G</th>
+        <th data-hsort="a" data-field="a">A</th>
+        <th data-hsort="pts" data-field="pts">PTS</th>
+        <th data-hsort="pts_pg" data-field="pts_pg">PTS/G</th>
+        <th data-hsort="ppp" data-field="ppp">PPP</th>
+        <th data-hsort="gp_with_pt_pct" data-field="gp_with_pt_pct">GP w/ Pt %</th>
+        <th data-hsort="multi_pt_pct" data-field="multi_pt_pct">Multi-Pt %</th>
+        <th data-hsort="toi" data-field="toi">TOI</th>
+        <th data-hsort="pp_toi" data-field="pp_toi">PP TOI</th>
+        <th data-hsort="sog_pg" data-field="sog_pg">Season SOG/GP</th>
+        <th data-hsort="xgf_pg" data-field="xgf_pg">xGF/GP</th>
+        <th data-hsort="opp_sv" data-field="opp_sv">Opp G SV%</th>
+        <th data-hsort="opp_pk" data-field="opp_pk">Opp PK%</th>
+        <th data-hsort="flags" data-field="flags">Flags</th>
+      </tr></thead>
+      <tbody data-draw="hot"></tbody>
+    </table></div>
+    <p class="nb-sub" style="margin-top:var(--cds-gap-sm)">Click a column to sort.</p>
+  </section>
+
+  <section id="tab-sk" hidden>
+    <h2 class="nb-h2">Skater season stats · MoneyPuck</h2>
+    <p class="nb-sub">2026-27 regular season, all situations, from your MoneyPuck skaters file. ixG = the player's own expected goals; xGF/xGA = expected goals for/against while he's on the ice. Click a column to sort; names in Friday's projected lines open the player panel.</p>
+    <div class="nb-bar">
+      <span class="nb-sub" style="margin:0"><b data-draw="sk-count">—</b> skaters shown</span>
+      <span style="display:flex;gap:var(--cds-gap-xs);flex-wrap:wrap">
+        <select class="dash-select" id="sk-team" aria-label="Filter skaters by team"><option value="tue">Friday's teams</option><option value="all">All teams</option><option value="ANA">ANA</option><option value="BOS">BOS</option><option value="BUF">BUF</option><option value="CAR">CAR</option><option value="CBJ">CBJ</option><option value="CGY">CGY</option><option value="CHI">CHI</option><option value="COL">COL</option><option value="DAL">DAL</option><option value="DET">DET</option><option value="EDM">EDM</option><option value="FLA">FLA</option><option value="LAK">LAK</option><option value="MIN">MIN</option><option value="MTL">MTL</option><option value="NJD">NJD</option><option value="NSH">NSH</option><option value="NYI">NYI</option><option value="NYR">NYR</option><option value="OTT">OTT</option><option value="PHI">PHI</option><option value="PIT">PIT</option><option value="SEA">SEA</option><option value="SJS">SJS</option><option value="STL">STL</option><option value="TBL">TBL</option><option value="TOR">TOR</option><option value="UTA">UTA</option><option value="VAN">VAN</option><option value="VGK">VGK</option><option value="WPG">WPG</option><option value="WSH">WSH</option></select>
+        <select class="dash-select" id="sk-pos" aria-label="Filter skaters by position"><option value="all">All positions</option><option value="F">Forwards</option><option value="D">Defense</option></select>
+        <select class="dash-select" id="sk-min" aria-label="Minimum games played"><option value="1">Min 1 GP</option><option value="5">Min 5 GP</option><option value="10">Min 10 GP</option></select>
+      </span>
+    </div>
+    <div class="nb-scroll nb-scroll-tall"><table class="nb-table nb-sortable" id="sk-table" data-source="mp_skaters" data-row-key="key">
+      <thead><tr>
+        <th data-ssort="name" data-field="name">Player</th><th data-ssort="team" data-field="team">Team</th><th data-ssort="pos" data-field="pos">Pos</th>
+        <th data-ssort="gp" data-field="gp">GP</th><th data-ssort="toi_pg" data-field="toi_pg">TOI/GP</th>
+        <th data-ssort="g" data-field="g">G</th><th data-ssort="a" data-field="a">A</th><th data-ssort="p" data-field="p">P</th><th data-ssort="ppp" data-field="ppp">PPP</th>
+        <th data-ssort="sog" data-field="sog">SOG</th><th data-ssort="sog_pg" data-field="sog_pg">SOG/GP</th><th data-ssort="att_pg" data-field="att_pg">Att/GP</th>
+        <th data-ssort="ixg" data-field="ixg">ixG</th><th data-ssort="ixg_pg" data-field="ixg_pg">ixG/GP</th><th data-ssort="g_minus_xg" data-field="g_minus_xg">G − ixG</th>
+        <th data-ssort="hd_shots" data-field="hd_shots">HD shots</th><th data-ssort="xgf_pg" data-field="xgf_pg">xGF/GP</th><th data-ssort="xga_pg" data-field="xga_pg">xGA/GP</th><th data-ssort="xgf_pct" data-field="xgf_pct">xGF%</th>
+      </tr></thead>
+      <tbody data-draw="sk-table"></tbody>
+    </table></div>
+  </section>
+
+  <section id="tab-cold" hidden>
+    <h2 class="nb-h2">Cold goalies · last 5 appearances</h2>
+    <p class="nb-sub">Every NHL goalie's last five games from ESPN game logs (through Dec 3). A goalie is <b>cold</b> if any of these hold over his last 5: allowed <b>3+ goals in at least 3 games</b>, <b>GAA of 2.99 or higher</b>, or <b>save % below .865</b>. Names in <span class="nb-start">green</span> are starting today. GA by game reads most recent first.</p>
+    <p class="nb-take"><b data-draw="cold-count">—</b></p>
+    <div class="nb-bar">
+      <span></span>
+      <span style="display:flex;gap:var(--cds-gap-xs);flex-wrap:wrap">
+        <select class="dash-select" id="cold-show" aria-label="Which goalies to show"><option value="cold">Cold goalies only</option><option value="all">All goalies</option></select>
+        <select class="dash-select" id="cold-team" aria-label="Filter by team"><option value="all">All teams</option><option value="tue">Starting today</option></select>
+      </span>
+    </div>
+    <div class="nb-scroll nb-scroll-tall"><table class="nb-table nb-sortable" id="cold-table" data-source="cold_goalies" data-row-key="key">
+      <thead><tr>
+        <th data-csort="name" data-field="name">Goalie</th><th data-csort="team" data-field="team">Team</th><th data-csort="tonight" data-field="tonight">Today</th>
+        <th data-csort="gp" data-field="gp">GP</th><th data-csort="gs" data-field="gs">GS</th><th data-csort="w" data-field="record">W-L-OTL</th><th data-csort="ga" data-field="ga">GA</th><th data-csort="sa" data-field="sa">SA</th><th data-csort="sa_pg" data-field="sa_pg">Shots/GP</th>
+        <th data-csort="sv_pct" data-field="sv_pct">SV%</th><th data-csort="gaa" data-field="gaa">GAA</th><th data-csort="g3" data-field="g3">3+ GA games</th>
+        <th data-csort="ga_seq" data-field="ga_seq">GA by game</th><th data-csort="last_game" data-field="last_game">Last game</th><th data-csort="criteria" data-field="reasons">Why cold</th>
+      </tr></thead>
+      <tbody data-draw="cold-table"></tbody>
+    </table></div>
+  </section>
+
+  <section id="tab-gk" hidden>
+    <h2 class="nb-h2">Goalie season stats · MoneyPuck</h2>
+    <p class="nb-sub">2026-27 regular season from your MoneyPuck goalies file. GSAx = goals saved above expected (xGA − GA; positive is good). 5v5 and PK columns use those situations only. Reb +/− = rebounds allowed minus expected (negative is better control). Click a column to sort; Friday's goalies open the goalie panel.</p>
+    <div class="nb-bar">
+      <span class="nb-sub" style="margin:0"><b data-draw="gk-count">—</b> goalies shown</span>
+      <span style="display:flex;gap:var(--cds-gap-xs);flex-wrap:wrap">
+        <select class="dash-select" id="gk-team" aria-label="Filter goalies by team"><option value="tue">Friday's teams</option><option value="all">All teams</option><option value="ANA">ANA</option><option value="BOS">BOS</option><option value="BUF">BUF</option><option value="CAR">CAR</option><option value="CBJ">CBJ</option><option value="CGY">CGY</option><option value="CHI">CHI</option><option value="COL">COL</option><option value="DAL">DAL</option><option value="DET">DET</option><option value="EDM">EDM</option><option value="FLA">FLA</option><option value="LAK">LAK</option><option value="MIN">MIN</option><option value="MTL">MTL</option><option value="NJD">NJD</option><option value="NSH">NSH</option><option value="NYI">NYI</option><option value="NYR">NYR</option><option value="OTT">OTT</option><option value="PHI">PHI</option><option value="PIT">PIT</option><option value="SEA">SEA</option><option value="SJS">SJS</option><option value="STL">STL</option><option value="TBL">TBL</option><option value="TOR">TOR</option><option value="UTA">UTA</option><option value="VAN">VAN</option><option value="VGK">VGK</option><option value="WPG">WPG</option><option value="WSH">WSH</option></select>
+        <select class="dash-select" id="gk-min" aria-label="Minimum games played"><option value="1">Min 1 GP</option><option value="3">Min 3 GP</option><option value="8">Min 8 GP</option></select>
+      </span>
+    </div>
+    <div class="nb-scroll nb-scroll-tall"><table class="nb-table nb-sortable" id="gk-table" data-source="mp_goalies" data-row-key="key">
+      <thead><tr>
+        <th data-gsort="name" data-field="name">Goalie</th><th data-gsort="team" data-field="team">Team</th>
+        <th data-gsort="gp" data-field="gp">GP</th><th data-gsort="toi_pg" data-field="toi_pg">Min/GP</th>
+        <th data-gsort="sa" data-field="sa">SA</th><th data-gsort="ga" data-field="ga">GA</th><th data-gsort="sv_pct" data-field="sv_pct">SV%</th>
+        <th data-gsort="xga" data-field="xga">xGA</th><th data-gsort="gsax" data-field="gsax">GSAx</th><th data-gsort="gsax_60" data-field="gsax_60">GSAx/60</th>
+        <th data-gsort="hd_shots" data-field="hd_shots">HD shots</th><th data-gsort="hd_ga" data-field="hd_ga">HD GA</th><th data-gsort="hd_gsax" data-field="hd_gsax">HD GSAx</th>
+        <th data-gsort="ev_sv_pct" data-field="ev_sv_pct">5v5 SV%</th><th data-gsort="ev_gsax" data-field="ev_gsax">5v5 GSAx</th><th data-gsort="pk_gsax" data-field="pk_gsax">PK GSAx</th><th data-gsort="reb_diff" data-field="reb_diff">Reb +/−</th>
+      </tr></thead>
+      <tbody data-draw="gk-table"></tbody>
+    </table></div>
+  </section>
+
+  <section id="tab-sim" hidden>
+    <div class="sv"><div class="sv-wrap">
+      <header>
+        <h1 class="sv-h1">Game sim v1 · Friday Dec 4</h1>
+        <p class="sv-lede"><span data-draw="sim-n">—</span> simulated games per matchup. All 4 games were re-simmed at about 4:10 PM ET with the 4:09 PM DailyFaceoff goalies and lines (Carlsson back in, Ellis in goal for BUF), using the back-to-back and team-strength weights described below. Read it as probabilities, not picks: the most common exact score still lands only about one time in twenty.</p>
+      </header>
+      <div class="sv-games" id="sim-games" data-draw="sim-games" data-source="sim_games sim_box"></div>
+      <section class="sv-notes" id="sim-notes">
+        <h2>How v1 works, and what to take with salt</h2>
+        <ul>
+          <li><b>Scoring rate:</b> each skater's individual xG per 60 (MoneyPuck, through Dec 3), blended with his recent form from the snapshot log (decay-weighted, recent minutes count 1.5×) and a positional prior worth about 8 games. Times projected ice time (since Nov 19: half last-4-game minutes plus half season average, and a third of the line-slot change, at most 2 minutes, when a regular is out), summed per team, scaled to league scoring (3.1 goals per team-game).</li>
+          <li><b>Finishing</b> (goals ÷ xG) is shrunk hard toward average, so a hot shooting streak barely moves a player.</li>
+          <li><b>Opponent and team strength:</b> the opponent's 5v5 expected goals against per 60 vs league (MoneyPuck team table, shrunk toward average) replaces the old shots-allowed factor, and the team's own 5v5 expected goals for per 60 counts at half weight (player xG already carries offence). The projected goalie's GSAx per expected goal is shrunk toward average. Home ice is ±3%.</li>
+          <li><b>Special teams:</b> only the matchup is added on top of each player's own PP production: expected PP minutes (own PP time vs the opponent's shorthanded time) times the opponent's penalty-kill xGA per 60, applied to the share of the team's xG that comes on the power play. The combined team factor is capped at ±20%.</li>
+          <li><b>Back-to-backs:</b> a team that played last night scores 3% less and allows 3% more.</li>
+          <li><b>Game flow:</b> regulation goals are Poisson; ties go to 5-minute 3-on-3 OT, then a near coin-flip shootout. Each goal picks a scorer by share of expected goals and up to two assists by assist rate, with a boost for linemates and PP-unit mates.</li>
+          <li><b>The sim was run Friday at about 12:25 PM ET</b> and <b>re-run at about 4:10 PM ET</b> (evening refresh), at 10,000 sims, with the 4:09 PM DailyFaceoff goalies and lines. From Dec 3 each goal is drawn as a power-play or 5-on-5 goal: PP goals go mostly to the PP unit and 5-on-5 assists to linemates and the D on the ice, and players new to the power play are projected from tonight's PP role (changes 34 and 41 in the Model history tab). Assists use 0.91 / 0.74 per goal with the D pairing boost at half strength. Minutes use the blend; no minutes are set by hand. SJS, NYI, CHI, BUF and SEA played last night (back-to-back). <b>Lineup:</b> Elias Nils Pettersson (VAN, D2) is out (user). Leo Carlsson (ANA) was marked out this morning and is <b>now active</b> (user, evening): he is back on ANA's first line and PP1, so the morning move-up is undone (Granlund back to the second line, Killorn to PP2). SEA plays 11 forwards and 7 D and VAN 5 D, so their offence is a little understated. <b>Flags:</b> bets are logged on the shrunk edge (above +1.5, top 8 per game, no totals); 20 bets after the refresh. Mattias Samuelsson (BUF, D) 1+ point still shows +11.7 raw (+3.5 shrunk), a big edge for a depth defenceman. Ryker Evans (SEA) props may be stale (matched Justin Barron's page), so skip his bets; Tony DeAngelo (NYI) was not priced. Six of tonight's 8 starters are on the cold list.</li>
+          <li><b>Not modelled yet:</b> special teams as a separate game state (only the matchup factor above), penalties, score effects, empty-net goals (so late-game totals run a little low) and travel. The form log covers Nov 9–Dec 3 so far.</li>
+        </ul>
+      </section>
+    </div></div>
+  </section>
+
+  <section id="tab-edge" hidden>
+    <div class="sv"><div class="sv-wrap">
+      <header>
+        <h1 class="sv-h1">Sim vs the books · Friday Dec 4</h1>
+        <p class="sv-lede">Every FanDuel and DraftKings price we could match to the sim: moneylines, totals, anytime goal, 2+ goals, 1+/2+ points, 1+ assist and 1+ power-play point. Odds via BettingPros: props and game lines (moneyline and total) for all 4 games, re-pulled Friday about 4:10 to 4:22 PM ET in the evening refresh (131 players), plus DraftKings 1+ power-play point prices for all 4 games read off the DK app (one-sided, so the fair % is estimated like goal props). <b>BetMGM</b> 1+ power-play point prices (Over and Under, so a true no-vig %) for all 4 games, pulled about 4:10 PM ET from The Odds API: shown beside DK where both price a player (the edge stays DK's), and on their own rows (best book MGM) where only BetMGM does. BetMGM is shown for reference only; the tracker bets DK and FD. 3 of 8 goalies were confirmed at the pull. Check prices before betting. <b>Edge</b> = the shrunk edge we bet on: 30% of the gap between the sim % and the books' no-vig % (40% for goal props), in percentage points; rows above +1.5 (the betting bar) are shaded green.</p>
+      </header>
+      <div class="sv-tiles">
+        <div class="sv-tile"><p class="sv-lab">Bets over the +1.5 bar</p><div class="sv-big" data-draw="edge-5">—</div></div>
+        <div class="sv-tile"><p class="sv-lab">Biggest edge</p><div data-draw="edge-top">—</div></div>
+        <div class="sv-tile"><p class="sv-lab">Best game line</p><div data-draw="edge-ml">—</div></div>
+      </div>
+      <div class="sv-bar">
+        <span class="sv-meta"><b data-draw="edge-count">—</b> bets shown · click a column to sort</span>
+        <span class="sv-ctrls">
+          <select class="dash-select" id="edge-game" data-draw="edge-game" aria-label="Filter by game"></select>
+          <select class="dash-select" id="edge-mkt" aria-label="Filter by market"><option value="all">All markets</option><option value="Moneyline">Moneyline</option><option value="Total">Totals</option><option value="Goal">Goals</option><option value="Points">Points</option><option value="Assists">Assists</option><option value="PPP">Power-play points</option></select>
+          <select class="dash-select" id="edge-min" aria-label="Minimum edge"><option value="all">Any edge</option><option value="pos">Positive edge</option><option value="bar">Over +1.5 (bet bar)</option><option value="e3">+3 pts or better</option></select>
+        </span>
+      </div>
+      <div class="sv-edge-wrap"><table id="edge-table" data-source="sim_odds" data-row-key="key">
+        <thead><tr>
+          <th data-esort="selection" data-field="selection">Bet</th><th data-esort="game" data-field="game">Game</th><th data-esort="market" data-field="market">Market</th><th data-esort="line" data-field="line">Line</th>
+          <th data-esort="sim_pct" data-field="sim_pct">Sim %</th><th data-esort="sim_pct">Model odds</th>
+          <th data-esort="dk_odds" data-field="dk_odds">DK</th><th data-esort="dk_fair" data-field="dk_fair">DK no-vig</th>
+          <th data-esort="fd_odds" data-field="fd_odds">FD</th><th data-esort="fd_fair" data-field="fd_fair">FD no-vig</th>
+          <th data-esort="mgm_odds" data-field="mgm_odds">BetMGM</th><th data-esort="mgm_fair" data-field="mgm_fair">BetMGM no-vig</th>
+          <th data-esort="fair_pct" data-field="fair_pct">Book avg</th><th data-esort="final_pct" data-field="final_pct">Final %</th><th data-esort="edge" data-field="edge_adj">Edge (pts)</th>
+          <th data-esort="best_odds" data-field="best_odds">Best price</th><th data-esort="ev" data-field="ev">EV at best</th><th data-esort="no_vig" data-field="no_vig">Vig removed</th>
+        </tr></thead>
+        <tbody data-draw="edge-table"></tbody>
+      </table></div>
+      <h2 style="margin:28px 0 6px;font-size:18px">Power-play points (model only)</h2>
+      <p class="sv-lede">Each player's sim chance of at least 1 power-play point tonight (a goal or assist while his team has the extra skater) and the American odds that chance implies. DraftKings and BetMGM PPP prices, where posted, are in the table above (market: Power-play points); for anyone else, a book price better than the Model odds is a positive-edge bet. Follows the game filter above.</p>
+      <div class="sv-bar">
+        <span class="sv-meta"><b data-draw="ppp-count">—</b> players · click a column to sort</span>
+        <span class="sv-ctrls">
+          <select class="dash-select" id="ppp-min" aria-label="Minimum chance"><option value="5" selected>5% or more</option><option value="15">15% or more</option><option value="25">25% or more</option><option value="0">Everyone</option></select>
+        </span>
+      </div>
+      <div class="sv-edge-wrap"><table id="ppp-table" data-source="sim_box" data-row-key="key">
+        <thead><tr>
+          <th data-psort="name" data-field="name">Player</th><th data-psort="team" data-field="team">Team</th><th data-psort="game" data-field="game">Game</th><th data-psort="pp" data-field="pp">PP unit</th>
+          <th data-psort="ppp1" data-field="ppp1" class="nb-on">1+ PPP %</th><th data-psort="odds">Model odds</th><th data-psort="ppp" data-field="ppp">Avg PPP</th><th data-psort="p1" data-field="p1">1+ point %</th>
+        </tr></thead>
+        <tbody data-draw="ppp-table"></tbody>
+      </table></div>
+      <section class="sv-notes" id="edge-notes">
+        <h2>How to read it</h2>
+        <ul>
+          <li><b>No-vig %:</b> when a book posts both sides (moneylines, totals, some points and assists props), its two implied odds are scaled to add to 100%. Most goal props only show the Over, so the vig is <b>estimated</b>: implied % ÷ 1.07. Those rows say "est." in the last column.</li>
+          <li><b>Model odds</b> is the Sim % written as American odds: the price the sim says would break even (no vig). Over 50% shows as a favourite (e.g. 54.2% = -118), 50% or under as plus money (30.0% = +233). A book price better than the Model odds is a positive-edge bet.</li>
+          <li><b>Book avg</b> is the average no-vig % of whichever of DK and FD have the bet. <b>Final %</b> = Book avg + 30% of (Sim % − Book avg), 40% for goal props: the book is the starting point and the sim moves it part of the way (Dec 2). <b>Edge</b> = Final % − Book avg, the number the tracker bets on (above +1.5, top 8 per game, no totals). The raw sim edge runs about three times bigger and has been overstated.</li>
+          <li><b>EV at best</b> is the expected return per $1 at the better of the two prices, using the Final %. It isn't: v1 has no special-teams state, no empty-net goals and only four days of form data, so treat small edges as noise.</li>
+          <li><b>Lines differ by book:</b> where FD posts 2+ points and DK posts 1+ point for the same player, each shows on its own row with only that book's price.</li>
+          <li><b>Missing:</b> Most fourth-liners and third-pair defensemen aren't priced.</li>
+          <li>Totals use the sim's full goal distribution (shootout winner counts as a goal, like the books). Shots-on-goal props aren't compared yet.</li>
+          <li><b>Power-play points</b> (added Dec 3): since Dec 3 the sim marks each goal as a power-play or 5-on-5 goal and counts PP goals and assists per player. Tested on 16 past nights it was close overall (1+ PPP projected 10.2%, actual 9.8%; first-unit forwards 24.4% vs 24.4%), a little low on first-unit defencemen (24.5% vs 27.1%) and high on second-unit players (11% vs 9%). It uses each team's season share of goals on the power play, not tonight's opponent's penalty habits, which mattered in testing (+23% PP goals against the most penalised, weakest PK teams). Prices: DraftKings from the user's sheet (bets are logged on these), and BetMGM from The Odds API since Dec 4 (shown for reference, not logged).</li>
+        </ul>
+      </section>
+    </div></div>
+  </section>
+
+  <section id="tab-history" hidden>
+    <div class="sv"><div class="sv-wrap">
+      <header>
+        <h1 class="sv-h1">Model history</h1>
+        <p class="sv-lede">How the model works and every dated change, in plain English (the same text as MODEL_HISTORY.pdf). Type below to show only the changes that mention a word.</p>
+      </header>
+      <div class="mh-find"><input id="history-find" type="search" placeholder="Filter changes, e.g. assist, power play, Dec 3" aria-label="Filter the dated changes"></div>
+      <p id="history-msg" class="sv-lede">Loading…</p>
+      <div id="history-body" class="mh"></div>
+    </div></div>
+  </section>
+
+  <section id="tab-model" hidden>
+    <div class="sv"><div class="sv-wrap">
+      <header>
+        <h1 class="sv-h1">Model accuracy</h1>
+        <p class="sv-lede">How well the sim's projections matched what happened, logged every night: ice-time minutes, the goal/point/assist percentages, game results, lineup surprises and goalies. The log started Nov 15 and grows each day, so early numbers are rough. This is separate from bet results.</p>
+      </header>
+      <div id="model-summary" data-draw="model-summary" data-source="model_summary"></div>
+    </div></div>
+  </section>
+
+  <section class="nb-player" id="player-panel" hidden role="dialog" aria-label="Player stats" data-draw="player-panel"></section>
+  <section class="nb-player" id="goalie-panel" hidden role="dialog" aria-label="Goalie stats" data-draw="goalie-panel"></section>
+
+  <details class="nb-foot" id="notes">
+    <summary>What the numbers mean, and caveats</summary>
+    <ul>
+      <li><b>SOG/GP</b>: shots on goal per game. <b>Shots/GP</b>: all shot attempts per game (on goal + missed + blocked).</li>
+      <li><b>xGF/GP</b> and <b>xGA/GP</b>: expected goals for and against while the player is on the ice, per game, all situations (MoneyPuck, from your uploaded file). <b>ixG/GP</b> is the player's own expected goals per game — the better number for goal props.</li>
+      <li><b>GSAx</b> on goalie cards and the Goalie season stats tab = MoneyPuck expected goals against minus actual goals against. Positive means the goalie is stopping more than an average goalie would on the same shots.</li>
+      <li><b>Blended goals/game</b>: average of (away goals for + home goals against) and (home goals for + away goals against). A rough pace number, not a projection.</li>
+      <li><b>Player panel</b>: click any player name in the projected lines or prop board for his ESPN season line (games, goals, assists, points, shots on goal, +/-, ice time per game, power-play points) and his last four games.</li>
+      <li><b>Coloured tiles</b> are ranked against all 32 teams using ESPN team stats (through Dec 3): green is best in the league, red is worst. For goals against, shots allowed and penalty minutes, fewer is better. <b>Penalty min/gm</b> is the team’s own penalty minutes per game (more PIM = more PK time and more chances for the opponent’s power play). <b>PP chances/gm</b> is power-play opportunities drawn per game. Team SV% is ESPN’s all-situations figure, so it can differ slightly from Hockey-Reference. 5v5 xG, high-danger and last-5 tiles aren’t coloured because there’s no league-wide source for them in this version.</li>
+      <li><b>xGF / xGA 5v5</b> on team cards are per game at 5-on-5. <b>HD shots allowed</b>: high-danger chances allowed per game at 5-on-5.</li>
+      <li><b>Flags</b>: <i>Weak G</i> = opponent's projected goalie under .890 SV%; <i>PP vs weak PK</i> = on PP1 and opponent kills under 77%; <i>Volume</i> = 3+ SOG/GP; <i>Hot</i> = 0.45+ goals/GP.</li>
+      <li><b>Last game lines</b> come from DobberHockey's Frozen Tools "Last Game Lines" page: who actually played together last game, their time on ice together, share of ice time in that situation, goals for/against, shots on goal for/against (SF/SA) with shot share (SF%), and shot attempts for/against (CF/CA, Corsi) with attempt share (CF%). <b>vs DailyFaceoff</b> says whether that exact unit is one of tonight's projected units. Only the top two PP and PK units are shown. Switch to <b>Last 3 games</b> for a steadier read: it smooths one-game noise.</li>
+      <li><b>Hot skaters</b> come from DobberHockey's Hot/Cold report (Active Today). Dobber's formula needs 3+ GP. Yahoo/Fantrax rostered % are left out. PPP is power-play points in the hot stretch; GP w/ Pt % is the share of those games with a point.</li>
+      <li>"Last 5" is the team's last five results. Player last-5 splits aren't in this version.</li>
+      <li><b>Goalies (Friday about 4:09 PM ET):</b> confirmed: Varlamov (NYI), Hofer (STL) and Dostal (ANA); likely: Commesso (CHI), Ellis (BUF, replaces Lyon), Merilainen (VAN) and Daccord (SEA); unconfirmed: Askarov (SJS). Cold starters (6): Askarov (SJS), Varlamov (NYI), Hofer (STL), Ellis (BUF), Merilainen (VAN), Dostal (ANA).</li>
+      <li><b>Cold goalies</b> uses each goalie's last five appearances from ESPN, including relief outings, and flags him if he allowed 3+ goals in at least three of them, his GAA over that stretch is 2.99 or higher, or his save % is below .865. Shots/GP is shots faced per appearance. GAA is goals × 60 ÷ minutes played. The "Why cold" column lists which tests he failed.</li>
+      <li><b>Goalie panel</b>: click a goalie's name for his ESPN season line (games, starts, record, save %, GAA, shots faced, shutouts) and his last four appearances. "Relief" means he came in mid-game.</li>
+      <li>Hot skaters are Dobber's league-wide Hot list cut down to Friday's teams and re-ranked. Top of the list playing tonight: Solberg (ANA), Granlund (ANA), Celebrini (SJS), Sennecke (ANA) and Benson (BUF).</li>
+      <li><b>Friday slate:</b> 4 games (ET): SJS at NYI at 7:00 PM; CHI at STL at 8:00 PM; BUF at VAN at 9:00 PM; SEA at ANA at 10:00 PM.</li>
+      <li><b>Lineup notes:</b> Bigger absences to know: Bedard and Kane (CHI), Elias Pettersson, Demko and Chytil (VAN), Palmieri and Pulock (NYI), McCann (SEA). Game-time decisions marked by the user: Elias Nils Pettersson (VAN) out; Carlsson (ANA) out this morning, now active (evening refresh).</li>
+      
+      <li><b>Other outs:</b> every team's out/IR list is on its team card in the game breakdown.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+window.nb = Object.assign({ game: null, sort: 'time', propSort: 'sog_pg', propDir: -1, lineWin: 'last1', hotSort: 'rank', hotDir: 1, player: null, goalie: null, skSort: 'p', skDir: -1, skTeam: 'tue', skPos: 'all', skMin: '1', gkSort: 'gsax', gkDir: -1, gkTeam: 'tue', gkMin: '1', coldSort: 'criteria', coldDir: -1, coldShow: 'cold', coldTeam: 'all' }, window.nb || {});
+
+dash.calc('team_rates', {
+  title: 'Team per-game rates',
+  description: 'Shots for/against, 5v5 expected goals and last-5 goals turned into per-game rates.',
+  inputs: ['teams'],
+  fn: (teams) => teams.map((t) => ({
+    team: t.team,
+    sf_pg: Math.round(t.sf / t.gp * 10) / 10,
+    sa_pg: Math.round(t.sa / t.gp * 10) / 10,
+    xgf_5v5_pg: Math.round(t.xgf_5v5 / t.gp * 100) / 100,
+    xga_5v5_pg: Math.round(t.xga_5v5 / t.gp * 100) / 100,
+    hda_5v5_pg: Math.round(t.hda_5v5 / t.gp * 10) / 10,
+    l5_gf_pg: Math.round(t.l5_gf / 5 * 10) / 10,
+    l5_ga_pg: Math.round(t.l5_ga / 5 * 10) / 10
+  }))
+});
+
+const RANKED = [
+  ['gf_g', -1], ['ga_g', 1], ['sf_pg', -1], ['sa_pg', 1], ['pp_pct', -1], ['pk_pct', -1], ['sv_pct', -1], ['pim_pg', 1], ['ppo_pg', -1]
+];
+dash.calc('team_ranks', {
+  title: 'League ranks (ESPN, all 32 teams)',
+  description: 'Each team\u2019s rank 1\u201332 on goals, shots, special teams, save % and penalty minutes per game. Rank 1 is best: most goals/shots/PP%/PK%/SV%, fewest goals and shots against, fewest penalty minutes.',
+  inputs: ['league'],
+  fn: (league) => league.map((t) => {
+    const o = { team: t.team, gp: t.gp, gf_g: t.gf_g, ga_g: t.ga_g, sf_pg: t.sf_pg, sa_pg: t.sa_pg, pp_pct: t.pp_pct, pk_pct: t.pk_pct, sv_pct: t.sv_pct, pim_pg: t.pim_pg, ppo_pg: t.ppo_pg };
+    RANKED.forEach(([f, dir]) => { o[f + '_rk'] = 1 + league.filter((x) => (dir < 0 ? x[f] > t[f] : x[f] < t[f])).length; });
+    return o;
+  })
+});
+
+dash.calc('game_board', {
+  title: 'Game board',
+  description: 'Per game: blended goals/game, combined shots allowed per game, and the projected goalies’ save percentages.',
+  inputs: ['games', 'teams', 'goalies'],
+  fn: (games, teams, goalies) => games.map((g) => {
+    const a = teams.find((t) => t.team === g.away), h = teams.find((t) => t.team === g.home);
+    const ag = goalies.find((x) => x.team === g.away && x.role === 'Projected');
+    const hg = goalies.find((x) => x.team === g.home && x.role === 'Projected');
+    const blended = ((a.gf_g + h.ga_g) / 2) + ((h.gf_g + a.ga_g) / 2);
+    return {
+      game: g.game, away: g.away, home: g.home, start_utc: g.start_utc,
+      blended_total: Math.round(blended * 100) / 100,
+      comb_sa_pg: Math.round((a.sa / a.gp + h.sa / h.gp) * 10) / 10,
+      away_goalie: ag ? ag.name : '', home_goalie: hg ? hg.name : '',
+      away_sv: ag ? ag.sv_pct : null, home_sv: hg ? hg.sv_pct : null,
+      goalie_gap: ag && hg ? Math.round(Math.abs(ag.sv_pct - hg.sv_pct) * 1000) / 1000 : null,
+      min_sv: ag && hg ? Math.min(ag.sv_pct, hg.sv_pct) : null
+    };
+  })
+});
+
+dash.calc('skater_rates', {
+  title: 'Skater per-game rates and matchup flags',
+  description: 'Each projected skater’s per-game goals and shots, plus the opponent’s projected goalie SV% and PK%, with simple matchup flags.',
+  inputs: ['skaters', 'games', 'teams', 'goalies'],
+  fn: (skaters, games, teams, goalies) => skaters.map((s) => {
+    const game = games.find((g) => g.away === s.team || g.home === s.team);
+    const opp = game ? (game.away === s.team ? game.home : game.away) : null;
+    const oppTeam = teams.find((t) => t.team === opp);
+    const oppG = goalies.find((x) => x.team === opp && x.role === 'Projected');
+    const r2 = (v) => Math.round(v * 100) / 100;
+    const g_pg = s.gp ? r2(s.g / s.gp) : 0, sog_pg = s.gp ? r2(s.sog / s.gp) : 0;
+    const flags = [];
+    if (oppG && oppG.sv_pct < 0.890) flags.push('Weak G');
+    if (s.pp === 'PP1' && oppTeam && oppTeam.pk_pct < 77) flags.push('PP vs weak PK');
+    if (sog_pg >= 3) flags.push('Volume');
+    if (g_pg >= 0.45 && s.gp >= 5) flags.push('Hot');
+    return {
+      key: s.key, team: s.team, name: s.name, pos: s.pos, line: s.line, slot: s.slot, pp: s.pp,
+      gp: s.gp, g: s.g, a: s.a, pts: s.g + s.a, atoi: s.atoi, note: s.note,
+      g_pg, sog_pg, tsa_pg: s.tsa == null ? null : s.gp ? r2(s.tsa / s.gp) : 0, xgf_pg: s.xgf == null ? null : (s.mp_gp || s.gp) ? r2(s.xgf / (s.mp_gp || s.gp)) : 0,
+      xga_pg: s.xga == null ? null : (s.mp_gp || s.gp) ? r2(s.xga / (s.mp_gp || s.gp)) : 0, ixg_pg: s.ixg == null ? null : (s.mp_gp || s.gp) ? r2(s.ixg / (s.mp_gp || s.gp)) : 0,
+      opp, opp_goalie: oppG ? oppG.name : '', opp_sv: oppG ? oppG.sv_pct : null, opp_pk: oppTeam ? oppTeam.pk_pct : null,
+      flags: flags.join(', ')
+    };
+  })
+});
+
+dash.calc('lastgame_check', {
+  title: 'Last game lines vs projected lines',
+  description: 'DobberHockey last-game and last-3-game units with shot shares, and whether each unit matches one of tonight’s DailyFaceoff projected units.',
+  inputs: ['lastgame', 'last3', 'skaters'],
+  fn: (lastgame, last3, skaters) => {
+    const last = (n) => n.replace(/\(.*?\)/g, '').trim().split(/\s+/).pop().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const sig = (names) => names.map(last).sort().join('|');
+    const tagged = lastgame.map((r) => ({ ...r, window: 'last1', span: 'Last game: ' + r.last_game + ' vs ' + r.opponent }))
+      .concat(last3.map((r) => ({ ...r, window: 'last3', key: 'L3-' + r.key, span: 'Last 3 games: ' + r.games, data_note: '' })));
+    return tagged.map((r) => {
+      const names = r.players.split(', ');
+      const mine = sig(names);
+      const team = skaters.filter((s) => s.team === r.team);
+      let match = '';
+      if (r.situation === 'EV F' || r.situation === 'EV D') {
+        const units = [...new Set(team.map((s) => s.line))];
+        const hit = units.find((u) => sig(team.filter((s) => s.line === u).map((s) => s.name)) === mine);
+        match = hit ? 'Same as DFO ' + hit : 'Not a DFO unit';
+      } else if (r.situation === 'PP F') {
+        const hit = ['PP1', 'PP2'].find((u) => { const f = team.filter((s) => s.pp === u && (s.pos === 'F' || names.length === 5)).map((s) => s.name); return sig(f) === mine || sig(team.filter((s) => s.pp === u).map((s) => s.name)) === mine; });
+        match = hit ? 'Same as DFO ' + hit : 'Not a DFO unit';
+      }
+      return {
+        key: r.key, team: r.team, window: r.window, span: r.span, data_note: r.data_note || '',
+        situation: r.situation, num: r.num, players: r.players, toi: r.toi, pct: r.pct,
+        gf: r.gf, ga: r.ga, plus_minus: r.gf - r.ga, sf: r.sf, sa: r.sa, cf: r.cf, ca: r.ca,
+        sf_pct: r.sf + r.sa ? Math.round(r.sf / (r.sf + r.sa) * 1000) / 10 : null,
+        cf_pct: r.cf + r.ca ? Math.round(r.cf / (r.cf + r.ca) * 1000) / 10 : null,
+        dfo_match: match
+      };
+    });
+  }
+});
+
+dash.calc('hot_view', {
+  title: 'Hot skaters with tonight\u2019s matchup',
+  description: 'DobberHockey hot skaters active today, joined to their season shot rates, projected unit and tonight\u2019s opponent from this board.',
+  inputs: ['hot', 'skater_rates'],
+  fn: (hot, skaterRates) => {
+    const norm = (n) => n.replace(/\(.*?\)/g, '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    return hot.map((h) => {
+      const s = skaterRates.find((x) => x.team === h.team && norm(x.name) === norm(h.name));
+      return {
+        key: h.key, rank: h.rank, name: h.name, pos: h.pos, team: h.team,
+        gp: h.gp, g: h.g, a: h.a, pts: h.pts, ppp: h.ppp, pts_pg: h.pts_pg,
+        gp_with_pt_pct: h.gp_with_pt_pct, multi_pt_pct: h.multi_pt_pct, toi: h.toi, pp_toi: h.pp_toi,
+        unit: s ? s.line + (s.pp ? ' \u00b7 ' + s.pp : '') : '',
+        sog_pg: s ? s.sog_pg : null, xgf_pg: s ? s.xgf_pg : null,
+        opp: s ? s.opp : '', opp_goalie: s ? s.opp_goalie : '', opp_sv: s ? s.opp_sv : null, opp_pk: s ? s.opp_pk : null,
+        flags: s ? s.flags : '', note: s ? s.note : ''
+      };
+    });
+  }
+});
+
+(function () {
+  document.querySelectorAll('#game-sort').forEach((sel) => {
+    sel.addEventListener('change', () => { window.nb.sort = sel.value; dash.draw('games'); });
+  });
+  document.querySelectorAll('#props th[data-sort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.sort;
+      if (window.nb.propSort === k) window.nb.propDir *= -1;
+      else { window.nb.propSort = k; window.nb.propDir = (k === 'name' || k === 'team' || k === 'line' || k === 'opp_sv' || k === 'opp_pk' || k === 'xga_pg') ? 1 : -1; }
+      document.querySelectorAll('#props th[data-sort]').forEach((x) => x.classList.toggle('nb-on', x.dataset.sort === window.nb.propSort));
+      dash.draw('props');
+    });
+    th.classList.toggle('nb-on', th.dataset.sort === window.nb.propSort);
+  });
+  const lineSels = document.querySelectorAll('.nb-linewin');
+  lineSels.forEach((sel) => {
+    sel.value = window.nb.lineWin;
+    sel.addEventListener('change', () => {
+      window.nb.lineWin = sel.value;
+      lineSels.forEach((o) => { o.value = sel.value; });
+      dash.draw('lastgame-note'); dash.draw('lastgame');
+    });
+  });
+  const showTab = (id) => {
+    document.querySelectorAll('.nb-tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === id ? 'true' : 'false'));
+    document.querySelectorAll('#tab-board, #tab-hot, #tab-sk, #tab-gk, #tab-cold, #tab-sim, #tab-edge, #tab-model, #tab-history').forEach((sec) => { sec.hidden = sec.id !== id; });
+    dash.setLink(id);
+    if (id === 'tab-hot') { dash.draw('hot'); dash.draw('hot-count'); dash.draw('hot-best'); }
+    if (id === 'tab-sk') { dash.draw('sk-table'); dash.draw('sk-count'); }
+    if (id === 'tab-gk') { dash.draw('gk-table'); dash.draw('gk-count'); }
+    if (id === 'tab-cold') { dash.draw('cold-table'); dash.draw('cold-count'); }
+    if (id === 'tab-sim') { dash.draw('sim-games'); dash.draw('sim-n'); }
+    if (id === 'tab-model') { dash.draw('model-summary'); }
+    if (id === 'tab-history' && window.loadHistory) window.loadHistory();
+    if (id === 'tab-edge') { ['edge-game','edge-count','edge-5','edge-top','edge-ml','edge-table','ppp-table','ppp-count'].forEach((n) => dash.draw(n)); }
+  };
+  document.querySelectorAll('.nb-tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
+  if (['#tab-hot', '#tab-sk', '#tab-gk', '#tab-cold', '#tab-sim', '#tab-edge', '#tab-model', '#tab-history'].includes(location.hash)) showTab(location.hash.slice(1));
+  const lowFirst = ['rank', 'name', 'team', 'opp', 'unit', 'opp_sv', 'opp_pk', 'flags'];
+  document.querySelectorAll('#hot-table th[data-hsort]').forEach((th) => {
+    th.addEventListener('click', () => {
+      const k = th.dataset.hsort;
+      if (window.nb.hotSort === k) window.nb.hotDir *= -1;
+      else { window.nb.hotSort = k; window.nb.hotDir = lowFirst.includes(k) ? 1 : -1; }
+      document.querySelectorAll('#hot-table th[data-hsort]').forEach((x) => x.classList.toggle('nb-on', x.dataset.hsort === window.nb.hotSort));
+      dash.draw('hot');
+    });
+    th.classList.toggle('nb-on', th.dataset.hsort === window.nb.hotSort);
+  });
+  const wireSort = (sel, attr, sk, dk, low) => document.querySelectorAll(sel + ' th[' + attr + ']').forEach((th) => {
+    const k = th.getAttribute(attr);
+    th.addEventListener('click', () => {
+      if (window.nb[sk] === k) window.nb[dk] *= -1; else { window.nb[sk] = k; window.nb[dk] = low.includes(k) ? 1 : -1; }
+      document.querySelectorAll(sel + ' th[' + attr + ']').forEach((x) => x.classList.toggle('nb-on', x.getAttribute(attr) === window.nb[sk]));
+      dash.draw(sel === '#sk-table' ? 'sk-table' : sel === '#gk-table' ? 'gk-table' : 'cold-table');
+    });
+    th.classList.toggle('nb-on', k === window.nb[sk]);
+  });
+  wireSort('#sk-table', 'data-ssort', 'skSort', 'skDir', ['name', 'team', 'pos', 'xga_pg']);
+  wireSort('#gk-table', 'data-gsort', 'gkSort', 'gkDir', ['name', 'team', 'ga', 'hd_ga', 'reb_diff']);
+  wireSort('#cold-table', 'data-csort', 'coldSort', 'coldDir', ['name', 'team', 'tonight', 'sv_pct', 'w']);
+  [['sk-team', 'skTeam', 'sk'], ['sk-pos', 'skPos', 'sk'], ['sk-min', 'skMin', 'sk'], ['gk-team', 'gkTeam', 'gk'], ['gk-min', 'gkMin', 'gk'], ['cold-show', 'coldShow', 'cold'], ['cold-team', 'coldTeam', 'cold']].forEach(([id, st, t]) => {
+    const e = document.getElementById(id); e.value = String(window.nb[st]);
+    e.addEventListener('change', () => { window.nb[st] = e.value; dash.draw(t + '-table'); dash.draw(t + '-count'); });
+  });
+  const panel = document.getElementById('player-panel');
+  let opener = null;
+  const placePop = (b) => { const nb = document.querySelector('.nb').getBoundingClientRect(), r = b.getBoundingClientRect(); window.nb.popY = Math.max(0, Math.round(r.top - nb.top - 40)); };
+  const closePlayer = () => { panel.hidden = true; window.nb.player = null; if (opener) opener.focus({ preventScroll: true }); };
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('.nb-plink:not(.nb-glink)');
+    if (!b) return;
+    opener = b; window.nb.player = b.dataset.player; placePop(b); panel.hidden = false; document.getElementById('goalie-panel').hidden = true;
+    dash.draw('player-panel');
+    const pc = document.getElementById('player-close'); if (pc) pc.focus({ preventScroll: true });
+  });
+  document.addEventListener('click', (ev) => { if (ev.target.closest('#player-close')) closePlayer(); });
+  const gpanel = document.getElementById('goalie-panel');
+  let gopener = null;
+  const closeGoalie = () => { gpanel.hidden = true; window.nb.goalie = null; if (gopener) gopener.focus({ preventScroll: true }); };
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest('.nb-glink');
+    if (!b) return;
+    gopener = b; window.nb.goalie = b.dataset.goalie; placePop(b); gpanel.hidden = false; panel.hidden = true;
+    dash.draw('goalie-panel');
+    const gc = document.getElementById('goalie-close'); if (gc) gc.focus({ preventScroll: true });
+  });
+  document.addEventListener('click', (ev) => { if (ev.target.closest('#goalie-close')) closeGoalie(); });
+  document.addEventListener('keydown', (ev) => { if (ev.key !== 'Escape') return; if (!panel.hidden) closePlayer(); if (!gpanel.hidden) closeGoalie(); });
+})();
+</script>
+
+<script>
+(function () {
+  const f1 = d3.format('.1f'), f2raw = d3.format('.2f'), f2 = (v) => v == null ? '—' : f2raw(v), fsv = (v) => v == null ? '—' : d3.format('.3f')(v).replace(/^0/, '');
+  const enc = (v) => String(v).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+  const DASH = '—';
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const mark = (e, src, field, where) => { e.setAttribute('data-source', src); e.setAttribute('data-field', field); if (where) e.setAttribute('data-where', where); return e; };
+  const localTime = (iso) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+  const etTime = (iso) => new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET';
+
+  function board() { const b = dash.data('game_board'); return b.status === 'ok' && Array.isArray(b.data) ? b.data : null; }
+  function current() {
+    const rows = board(); if (!rows || !rows.length) return null;
+    return rows.find((r) => r.game === window.nb.game) || null;
+  }
+  function sorted(rows) {
+    const s = window.nb.sort, r = rows.slice();
+    if (s === 'total') r.sort((a, b) => b.blended_total - a.blended_total);
+    else if (s === 'sa') r.sort((a, b) => b.comb_sa_pg - a.comb_sa_pg);
+    else if (s === 'gap') r.sort((a, b) => b.goalie_gap - a.goalie_gap);
+    else if (s === 'weakg') r.sort((a, b) => a.min_sv - b.min_sv);
+    else r.sort((a, b) => a.start_utc.localeCompare(b.start_utc));
+    return r;
+  }
+  function applyTheme() {
+    const root = document.querySelector('.nb'), g = window.nb.game;
+    [...root.classList].filter((c) => c.startsWith('nb-theme-')).forEach((c) => root.classList.remove(c));
+    root.classList.toggle('nb-themed', !!g);
+    if (g) root.classList.add('nb-theme-' + g.split('@')[1]);
+    document.getElementById('detail').hidden = !g;
+    document.getElementById('detail-empty').hidden = !!g;
+  }
+  document.getElementById('detail-back').addEventListener('click', () => select(null));
+  applyTheme();
+  function select(game) { if (game && window.nb.game === game) game = null; window.nb.game = game; applyTheme(); ['games', 'detail-h', 'team-name', 'team-note', 'goalies', 'team-stats', 'lines-f', 'lines-d', 'lines-pp', 'lastgame-note', 'lastgame', 'props'].forEach((n) => dash.draw(n)); }
+  function sideTeam(side) { const g = current(); return g ? g[side] : null; }
+
+  dash.draw('take-game', (e) => { const r = board(); if (!r) { e.textContent = DASH; return; } const top = r.slice().sort((a, b) => b.blended_total - a.blended_total)[0]; e.textContent = top.game; });
+  dash.draw('take-total', (e) => { const r = board(); if (!r) { e.textContent = DASH; return; } const top = r.slice().sort((a, b) => b.blended_total - a.blended_total)[0]; e.textContent = f2(top.blended_total); mark(e, 'game_board', 'blended_total', 'game=' + enc(top.game)); });
+  function weakest() {
+    const g = dash.data('goalies'); if (g.status !== 'ok') return null;
+    return g.data.filter((x) => x.role === 'Projected').sort((a, b) => a.sv_pct - b.sv_pct)[0];
+  }
+  dash.draw('take-goalie', (e) => { const w = weakest(); e.textContent = w ? w.name + ' (' + w.team + ')' : DASH; });
+  dash.draw('take-sv', (e) => { const w = weakest(); if (!w) { e.textContent = DASH; return; } e.textContent = fsv(w.sv_pct); mark(e, 'goalies', 'sv_pct', 'key=' + enc(w.key)); });
+
+  dash.draw('games', (box) => {
+    const b = dash.data('game_board');
+    if (b.status === 'loading') { box.replaceChildren(); box.classList.add('dash-skeleton'); return; }
+    box.classList.remove('dash-skeleton');
+    if (b.status !== 'ok') { box.replaceChildren(el('p', 'nb-sub', b.status === 'error' ? 'Failed to load' : DASH)); return; }
+    const cur = current();
+    box.replaceChildren(...sorted(b.data).map((g) => {
+      const btn = el('button', 'nb-game');
+      btn.type = 'button';
+      btn.id = 'game-' + g.game.replace('@', '-at-');
+      btn.setAttribute('aria-pressed', cur && cur.game === g.game ? 'true' : 'false');
+      btn.append(el('span', 'nb-game-m', g.away + ' @ ' + g.home), el('span', 'nb-game-t', localTime(g.start_utc) + ' · ' + etTime(g.start_utc)));
+      const kv = el('div', 'nb-kv');
+      const w = 'game=' + enc(g.game);
+      kv.append(el('span', null, 'Blended goals/gm'), mark(el('span', null, f2(g.blended_total)), 'game_board', 'blended_total', w));
+      kv.append(el('span', null, 'Combined SA/gm'), mark(el('span', null, f1(g.comb_sa_pg)), 'game_board', 'comb_sa_pg', w));
+      kv.append(el('span', null, g.away_goalie || 'Away G'), mark(el('span', null, fsv(g.away_sv)), 'game_board', 'away_sv', w));
+      kv.append(el('span', null, g.home_goalie || 'Home G'), mark(el('span', null, fsv(g.home_sv)), 'game_board', 'home_sv', w));
+      btn.append(kv);
+      btn.onclick = () => select(g.game);
+      return btn;
+    }));
+  });
+
+  dash.draw('detail-h', (e) => { const g = current(); e.textContent = g ? g.away + ' @ ' + g.home + ' · ' + localTime(g.start_utc) : DASH; });
+
+  dash.draw('team-name', (e) => {
+    const t = sideTeam(e.dataset.side), tm = dash.data('teams');
+    if (!t || tm.status !== 'ok') { e.textContent = DASH; return; }
+    const row = tm.data.find((x) => x.team === t);
+    e.replaceChildren(document.createTextNode((e.dataset.side === 'away' ? 'Away · ' : 'Home · ') + row.name + ' '), mark(el('span', 'nb-tag', '(' + row.record + ')'), 'teams', 'record', 'team=' + t));
+  });
+
+  dash.draw('team-note', (e) => {
+    const t = sideTeam(e.dataset.side), tm = dash.data('teams');
+    if (!t || tm.status !== 'ok') { e.replaceChildren(); return; }
+    const row = tm.data.find((x) => x.team === t);
+    const kids = [];
+    if (row.note) kids.push(mark(el('p', 'nb-note', row.note), 'teams', 'note', 'team=' + t));
+    kids.push(mark(el('p', 'nb-sub', 'Stats through ' + row.stats_through), 'teams', 'stats_through', 'team=' + t));
+    e.replaceChildren(...kids);
+  });
+
+  dash.draw('goalies', (box) => {
+    const t = sideTeam(box.dataset.side), g = dash.data('goalies');
+    if (!t || g.status !== 'ok') { box.replaceChildren(); if (g.status === 'loading') box.classList.add('dash-skeleton'); return; }
+    box.classList.remove('dash-skeleton');
+    const rows = g.data.filter((x) => x.team === t).sort((a, b) => (a.role === 'Projected' ? -1 : 1));
+    box.replaceChildren(...rows.map((x) => {
+      const w = 'key=' + enc(x.key);
+      const c = el('div', 'nb-card');
+      c.id = 'goalie-' + x.key.replace(/[^A-Za-z0-9]+/g, '-');
+      const h = el('div', 'nb-card-h');
+      const gb = mark(el('button', 'nb-plink nb-glink nb-gname', x.name), 'goalies', 'name', w); gb.type = 'button'; gb.dataset.goalie = x.key; gb.setAttribute('aria-haspopup', 'dialog');
+      h.append(gb, el('span', 'nb-tag' + (x.role === 'Projected' ? ' nb-tag-proj' : ''), x.role === 'Projected' ? 'Projected · ' + (x.status || 'Unconfirmed') : 'Backup'));
+      const sv = mark(el('div', 'nb-big' + (x.sv_pct < 0.890 ? ' nb-bad' : x.sv_pct >= 0.905 ? ' nb-ok' : ''), fsv(x.sv_pct)), 'goalies', 'sv_pct', w);
+      const kv = el('div', 'nb-kv');
+      kv.append(el('span', null, 'Record'), el('span', null, x.w + '-' + x.l + '-' + x.ot));
+      kv.append(el('span', null, 'GAA'), mark(el('span', null, f2(x.gaa)), 'goalies', 'gaa', w));
+      kv.append(el('span', null, 'GSAA'), mark(el('span', null, d3.format('+.1f')(x.gsaa)), 'goalies', 'gsaa', w));
+      if (x.gsax != null) kv.append(el('span', null, 'GSAx (MoneyPuck)'), mark(el('span', x.gsax < 0 ? 'nb-bad' : x.gsax > 3 ? 'nb-ok' : null, d3.format('+.1f')(x.gsax)), 'goalies', 'gsax', w));
+      kv.append(el('span', null, 'Quality start %'), mark(el('span', null, fsv(x.qs_pct)), 'goalies', 'qs_pct', w));
+      kv.append(el('span', null, 'Starts'), mark(el('span', null, String(x.gs)), 'goalies', 'gs', w));
+      c.append(h, sv, el('div', 'nb-stat-l', 'Save %'), kv);
+      if (x.note) c.append(mark(el('p', 'nb-note', x.note), 'goalies', 'note', w));
+      return c;
+    }));
+  });
+
+  const ordinal = (n) => n + ({ 1: 'st', 2: 'nd', 3: 'rd' }[(n % 100 > 10 && n % 100 < 14) ? 0 : n % 10] || 'th');
+  dash.draw('team-stats', (box) => {
+    const t = sideTeam(box.dataset.side), tm = dash.data('teams'), tr = dash.data('team_rates'), rk = dash.data('team_ranks');
+    if (!t || tm.status !== 'ok' || tr.status !== 'ok' || rk.status !== 'ok') { box.replaceChildren(); return; }
+    const row = tm.data.find((x) => x.team === t), rt = tr.data.find((x) => x.team === t), lg = rk.data.find((x) => x.team === t), w = 'team=' + t;
+    const n = rk.data.length;
+    const stat = (label, val, src, field, cls) => { const s = el('div', 'nb-stat'); s.append(el('div', 'nb-stat-l', label), mark(el('div', 'nb-stat-v' + (cls ? ' ' + cls : ''), val), src, field, w)); return s; };
+    const ranked = (label, field, fmt) => {
+      const s = stat(label, fmt(lg[field]), 'team_ranks', field);
+      const r = lg[field + '_rk'], pct = Math.round((n - r) / (n - 1) * 100);
+      s.classList.add('nb-ranked');
+      s.style.setProperty('--rk', 'color-mix(in srgb, var(--color-ok) ' + pct + '%, var(--color-bad))');
+      s.append(mark(el('div', 'nb-rank', ordinal(r) + ' of ' + n), 'team_ranks', field + '_rk', w));
+      return s;
+    };
+    const pc = (v) => f1(v) + '%';
+    box.replaceChildren(
+      ranked('Goals for/gm', 'gf_g', f2),
+      ranked('Goals against/gm', 'ga_g', f2),
+      ranked('Shots for/gm', 'sf_pg', f1),
+      ranked('Shots allowed/gm', 'sa_pg', f1),
+      ranked('Power play %', 'pp_pct', pc),
+      ranked('Penalty kill %', 'pk_pct', pc),
+      ranked('Team SV%', 'sv_pct', fsv),
+      ranked('Penalty min/gm', 'pim_pg', f1),
+      ranked('PP chances/gm', 'ppo_pg', f2),
+      stat('xGF/gm (5v5)', f2(rt.xgf_5v5_pg), 'team_rates', 'xgf_5v5_pg'),
+      stat('xGA/gm (5v5)', f2(rt.xga_5v5_pg), 'team_rates', 'xga_5v5_pg'),
+      stat('HD shots allowed/gm', f1(rt.hda_5v5_pg), 'team_rates', 'hda_5v5_pg'),
+      stat('Last 5 record', row.l5_record, 'teams', 'l5_record'),
+      stat('Last 5 GF/gm', f1(rt.l5_gf_pg), 'team_rates', 'l5_gf_pg'),
+      stat('Last 5 GA/gm', f1(rt.l5_ga_pg), 'team_rates', 'l5_ga_pg')
+    );
+  });
+
+  function flagChips(td, s) {
+    td.replaceChildren(...(s.flags ? s.flags.split(', ') : []).map((f) => el('span', 'nb-flag ' + (f === 'Hot' || f === 'Volume' ? 'nb-flag-hot' : 'nb-flag-warn'), f)));
+    if (s.note) { td.append(el('span', 'nb-flag nb-flag-warn', '⚠ ' + s.note)); }
+  }
+  const unitOrder = ['L1', 'L2', 'L3', 'L4', 'D1', 'D2', 'D3'];
+  const slotOrder = { LW: 0, C: 1, RW: 2, LD: 0, RD: 1 };
+
+  function playerLink(s) {
+    const b = mark(el('button', 'nb-plink', s.name), 'skater_rates', 'name', 'key=' + enc(s.key));
+    b.type = 'button'; b.dataset.player = s.key; b.setAttribute('aria-haspopup', 'dialog');
+    return b;
+  }
+  const curGoalie = () => { const k = window.nb.goalie, gd = dash.data('gplayers'); if (!k || gd.status !== 'ok') return null; return gd.data.find((x) => x.key === k) || null; };
+  const gName = ((e) => { const p = curGoalie(); e.textContent = p ? p.name : DASH; if (p) mark(e, 'gplayers', 'name', 'key=' + enc(p.key)); });
+  const gSub = ((e) => {
+    const p = curGoalie(), g = dash.data('goalies');
+    if (!p) { e.textContent = ''; return; }
+    const x = g.status === 'ok' ? g.data.find((r) => r.key === p.key) : null;
+    const gm = (dash.data('games').data || []).find((r) => r.away === p.team || r.home === p.team);
+    const opp = gm ? (gm.away === p.team ? '@ ' + gm.home : 'vs ' + gm.away) : '';
+    e.textContent = p.team + (x ? ' · ' + (x.role === 'Projected' ? 'Projected starter · ' + (x.status || 'Unconfirmed') : 'Backup') : '') + (opp ? ' · Friday ' + opp : '');
+  });
+  const gSeason = ((box) => {
+    const p = curGoalie();
+    if (!p) { box.replaceChildren(); return; }
+    const w = 'key=' + enc(p.key);
+    const t = (label, val, field, cls) => { const d = el('div', 'nb-stat'); d.append(el('div', 'nb-stat-l', label), mark(el('div', 'nb-stat-v' + (cls ? ' ' + cls : ''), val), 'gplayers', field, w)); return d; };
+    box.replaceChildren(
+      t('Games', String(p.gp), 'gp'), t('Starts', String(p.gs), 'gs'), t('Record', p.w + '-' + p.l + '-' + p.otl, 'w'),
+      t('SV%', fsv(p.sv_pct), 'sv_pct', p.sv_pct < 0.890 ? 'nb-bad' : p.sv_pct >= 0.905 ? 'nb-ok' : ''),
+      t('GAA', f2(p.gaa), 'gaa'), t('Shots faced', String(p.sa), 'sa'), t('Shutouts', String(p.so), 'so'), t('TOI/GP', p.toi, 'toi')
+    );
+  });
+  const gLog = ((tb) => {
+    const k = window.nb.goalie, gl = dash.data('glogs');
+    if (!k || gl.status !== 'ok') { tb.replaceChildren(); return; }
+    const rows = gl.data.filter((r) => r.key === k).sort((a, b) => a.n - b.n);
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = el('tr'); tr.setAttribute('data-key', enc(r.logkey));
+      tr.append(el('td', null, r.date.replace('-', '/')), el('td', null, r.opp), el('td', r.result[0] === 'W' ? 'nb-ok' : 'nb-bad', r.result),
+        el('td', null, r.started), el('td', r.dec === 'W' ? 'nb-ok' : (r.dec === 'L' || r.dec === 'OTL') ? 'nb-bad' : null, r.dec),
+        el('td', null, String(r.sa)), el('td', null, String(r.sv)), el('td', null, String(r.ga)),
+        el('td', r.sv_pct < 0.890 ? 'nb-bad' : r.sv_pct >= 0.920 ? 'nb-ok' : null, fsv(r.sv_pct)), el('td', null, r.toi));
+      return tr;
+    }));
+    if (!rows.length) { const tr = el('tr'); const td = el('td', null, 'No appearances logged'); td.colSpan = 10; tr.append(td); tb.append(tr); }
+  });
+  const curPlayer = () => { const k = window.nb.player, pd = dash.data('players'); if (!k || pd.status !== 'ok') return null; return pd.data.find((x) => x.key === k) || null; };
+  const pName = ((e) => { const p = curPlayer(); e.textContent = p ? p.name : DASH; if (p) mark(e, 'players', 'name', 'key=' + enc(p.key)); });
+  const pSub = ((e) => {
+    const p = curPlayer(), sr = dash.data('skater_rates');
+    if (!p) { e.textContent = ''; return; }
+    const s = sr.status === 'ok' ? sr.data.find((x) => x.key === p.key) : null;
+    e.textContent = p.team + (s ? ' · ' + s.line + (s.pp ? ' · ' + s.pp : '') + (s.opp ? ' · Friday vs ' + s.opp : '') : '');
+  });
+  const pSeason = ((box) => {
+    const p = curPlayer();
+    if (!p) { box.replaceChildren(); return; }
+    const w = 'key=' + enc(p.key);
+    const t = (label, val, field) => { const d = el('div', 'nb-stat'); d.append(el('div', 'nb-stat-l', label), mark(el('div', 'nb-stat-v', val), 'players', field, w)); return d; };
+    const sg = (v) => (v > 0 ? '+' : '') + v;
+    box.replaceChildren(
+      t('Games', String(p.gp), 'gp'), t('Goals', String(p.g), 'g'), t('Assists', String(p.a), 'a'), t('Points', String(p.p), 'p'),
+      t('SOG', String(p.sog), 'sog'), t('+/-', sg(p.pm), 'pm'), t('TOI/GP', p.toi, 'toi'), t('PPP', String(p.ppp), 'ppp')
+    );
+  });
+  const pLog = ((tb) => {
+    const k = window.nb.player, gl = dash.data('gamelogs');
+    if (!k || gl.status !== 'ok') { tb.replaceChildren(); return; }
+    const rows = gl.data.filter((r) => r.key === k).sort((a, b) => a.n - b.n);
+    const sg = (v) => (v > 0 ? '+' : '') + v;
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = el('tr'); tr.setAttribute('data-key', enc(r.logkey));
+      tr.append(el('td', null, r.date.replace('-', '/')), el('td', null, r.opp), el('td', r.result[0] === 'W' ? 'nb-ok' : 'nb-bad', r.result),
+        el('td', null, String(r.g)), el('td', null, String(r.a)), el('td', null, String(r.p)), el('td', null, String(r.sog)),
+        el('td', r.pm > 0 ? 'nb-ok' : r.pm < 0 ? 'nb-bad' : null, sg(r.pm)), el('td', null, r.toi), el('td', null, String(r.ppp)), el('td', null, String(r.pim)));
+      return tr;
+    }));
+    if (!rows.length) { const tr = el('tr'); const td = el('td', null, 'No games logged'); td.colSpan = 11; tr.append(td); tb.append(tr); }
+  });
+
+  const buildPanel = (sec, o) => {
+    sec.style.top = (window.nb.popY || 0) + 'px';
+    const top = el('div', 'nb-player-top'), left = el('div'), h = el('h3', 'nb-team'), sub = el('div', 'nb-sub');
+    h.id = o.id + '-name'; sub.style.margin = '0'; o.name(h); o.sub(sub); left.append(h, sub);
+    const x = el('button', 'nb-player-x', '\u00d7'); x.type = 'button'; x.id = o.id + '-close'; x.setAttribute('aria-label', 'Close panel');
+    top.append(left, x);
+    const st = el('div', 'nb-stats'); o.season(st);
+    const wrap = el('div', 'nb-scroll'), tbl = el('table', 'nb-table'); tbl.setAttribute('data-source', o.src); tbl.setAttribute('data-row-key', 'logkey');
+    const thead = el('thead'), hr = el('tr'); o.cols.forEach(([f, l]) => { const th = el('th', null, l); th.setAttribute('data-field', f); hr.append(th); }); thead.append(hr);
+    const body = el('tbody'); o.log(body); tbl.append(thead, body); wrap.append(tbl);
+    const note = el('p', 'nb-sub', o.note); note.style.marginTop = 'var(--cds-gap-xs)';
+    sec.setAttribute('aria-labelledby', h.id);
+    sec.replaceChildren(top, el('h4', 'nb-h3', 'Season \u00b7 ESPN'), st, el('h4', 'nb-h3', o.logTitle), wrap, note);
+  };
+  dash.draw('player-panel', (sec) => buildPanel(sec, { id: 'player', name: pName, sub: pSub, season: pSeason, log: pLog, src: 'gamelogs', logTitle: 'Last 4 games',
+    cols: [['date', 'Date'], ['opp', 'Opp'], ['result', 'Result'], ['g', 'G'], ['a', 'A'], ['p', 'P'], ['sog', 'SOG'], ['pm', '+/-'], ['toi', 'TOI'], ['ppp', 'PPP'], ['pim', 'PIM']],
+    note: 'Regular season through Dec 3. PPP = power-play points. Dates are Eastern.' }));
+  dash.draw('goalie-panel', (sec) => buildPanel(sec, { id: 'goalie', name: gName, sub: gSub, season: gSeason, log: gLog, src: 'glogs', logTitle: 'Last 4 appearances',
+    cols: [['date', 'Date'], ['opp', 'Opp'], ['result', 'Result'], ['started', 'Start'], ['dec', 'Dec'], ['sa', 'SA'], ['sv', 'SV'], ['ga', 'GA'], ['sv_pct', 'SV%'], ['toi', 'TOI']],
+    note: 'Regular season through Dec 3. Dec = decision (W, L, OTL; \u2014 if none). Dates are Eastern.' }));
+  function playerCell(s) {
+    const w = 'key=' + enc(s.key);
+    const c = el('div', 'nb-pcell');
+    c.id = 'p-' + s.key.replace(/[^A-Za-z0-9]+/g, '-');
+    const nm = el('div', 'nb-pname'); nm.append(playerLink(s));
+    c.append(nm);
+    const st = el('div', 'nb-pstats');
+    st.append(
+      mark(el('span', null, String(s.g)), 'skater_rates', 'g', w), document.createTextNode(' G · '),
+      mark(el('span', null, f2(s.sog_pg)), 'skater_rates', 'sog_pg', w), document.createTextNode(' SOG · '),
+      mark(el('span', null, f2(s.xgf_pg)), 'skater_rates', 'xgf_pg', w), document.createTextNode(' xGF · '),
+      mark(el('span', null, s.atoi), 'skater_rates', 'atoi', w)
+    );
+    c.append(st);
+    const fl = el('div'); flagChips(fl, s);
+    if (fl.childNodes.length) c.append(fl);
+    return c;
+  }
+  function teamSkaters(side) {
+    const t = sideTeam(side), sr = dash.data('skater_rates');
+    return t && sr.status === 'ok' && Array.isArray(sr.data) ? sr.data.filter((s) => s.team === t) : null;
+  }
+  function unitRows(box, rows, units, slots, cls) {
+    box.replaceChildren(...units.map((u) => {
+      const g = el('div', 'nb-lgrid' + (cls ? ' ' + cls : ''));
+      g.append(el('div', 'nb-ulabel', u));
+      slots.forEach((sl) => {
+        const p = rows.find((s) => s.line === u && s.slot === sl);
+        g.append(p ? playerCell(p) : el('div', 'nb-pcell', DASH));
+      });
+      return g;
+    }));
+  }
+  dash.draw('lines-f', (box) => { const r = teamSkaters(box.dataset.side); if (!r) { box.replaceChildren(); return; } unitRows(box, r, ['L1', 'L2', 'L3', 'L4'], ['LW', 'C', 'RW'], ''); });
+  dash.draw('lines-d', (box) => { const r = teamSkaters(box.dataset.side); if (!r) { box.replaceChildren(); return; } unitRows(box, r, ['D1', 'D2', 'D3'], ['LD', 'RD'], 'nb-d'); });
+  dash.draw('lines-pp', (box) => {
+    const r = teamSkaters(box.dataset.side); if (!r) { box.replaceChildren(); return; }
+    const order = { LW: 0, C: 1, RW: 2, LD: 3, RD: 4 };
+    box.replaceChildren(...['PP1', 'PP2'].map((u) => {
+      const g = el('div', 'nb-lgrid nb-pp');
+      g.append(el('div', 'nb-ulabel', u));
+      r.filter((s) => s.pp === u).sort((a, b) => (a.pos === 'D') - (b.pos === 'D') || order[a.slot] - order[b.slot]).forEach((p) => g.append(playerCell(p)));
+      return g;
+    }));
+  });
+
+  dash.draw('lastgame-note', (e) => {
+    const t = sideTeam(e.dataset.side), lg = dash.data('lastgame_check');
+    if (!t || lg.status !== 'ok' || !Array.isArray(lg.data)) { e.replaceChildren(); return; }
+    const r = lg.data.find((x) => x.team === t && x.window === window.nb.lineWin);
+    if (!r) { e.replaceChildren(el('p', 'nb-sub', 'No DobberHockey lines for this team.')); return; }
+    const w = 'key=' + enc(r.key);
+    const kids = [mark(el('p', 'nb-sub', r.span), 'lastgame_check', 'span', w)];
+    if (r.data_note) kids.push(mark(el('p', 'nb-note', r.data_note), 'lastgame_check', 'data_note', w));
+    e.replaceChildren(...kids);
+  });
+
+  dash.draw('lastgame', (tb) => {
+    const t = sideTeam(tb.dataset.side), lg = dash.data('lastgame_check');
+    if (!t || lg.status !== 'ok' || !Array.isArray(lg.data)) { tb.replaceChildren(); return; }
+    const pctf = (v) => v == null ? DASH : f1(v) + '%';
+    let prev = null;
+    tb.replaceChildren(...lg.data.filter((r) => r.team === t && r.window === window.nb.lineWin).map((r) => {
+      const tr = el('tr', prev !== null && r.situation.slice(0, 2) !== prev ? 'nb-gap' : null);
+      prev = r.situation.slice(0, 2);
+      tr.setAttribute('data-key', enc(r.key));
+      tr.append(
+        el('td', null, r.situation + ' ' + r.num),
+        el('td', 'nb-wrap', r.players),
+        el('td', r.dfo_match.startsWith('Same') ? 'nb-match' : r.dfo_match ? 'nb-nomatch' : null, r.dfo_match),
+        el('td', null, r.toi), el('td', null, f1(r.pct) + '%'),
+        el('td', null, String(r.gf)), el('td', null, String(r.ga)),
+        el('td', r.plus_minus > 0 ? 'nb-ok' : r.plus_minus < 0 ? 'nb-bad' : null, (r.plus_minus > 0 ? '+' : '') + r.plus_minus),
+        el('td', null, String(r.sf)), el('td', null, String(r.sa)),
+        el('td', r.sf_pct != null && r.sf_pct < 40 ? 'nb-bad' : null, pctf(r.sf_pct)),
+        el('td', null, String(r.cf)), el('td', null, String(r.ca)),
+        el('td', r.cf_pct != null && r.cf_pct < 40 ? 'nb-bad' : null, pctf(r.cf_pct))
+      );
+      return tr;
+    }));
+  });
+
+  function hotRows() { const h = dash.data('hot_view'); return h.status === 'ok' && Array.isArray(h.data) ? h.data : null; }
+  dash.draw('hot-count', (e) => { const h = dash.data('hot'); e.textContent = h.status === 'ok' ? String(h.data.length) : DASH; });
+  dash.draw('hot-best', (e) => {
+    const r = hotRows(); if (!r || !r.length) { e.textContent = DASH; return; }
+    const scored = r.filter((x) => x.opp_sv != null).map((x) => ({ x, s: x.pts_pg * (1 + (0.905 - x.opp_sv) * 10) + (x.flags.includes('PP vs weak PK') ? 0.3 : 0) })).sort((a, b) => b.s - a.s);
+    const top = scored.length ? scored[0].x : r[0];
+    e.textContent = top.name + ' (' + top.team + ' vs ' + top.opp + (top.opp_goalie ? ', ' + top.opp_goalie : '') + ')';
+  });
+  const sortRows = (rows, k, d) => rows.slice().sort((a, b) => {
+    const x = a[k], y = b[k];
+    if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1;
+    if (typeof x === 'number' && typeof y === 'number') return (x - y) * d;
+    return String(x).localeCompare(String(y)) * d;
+  });
+  const skRows = () => { const r = dash.data('mp_skaters'); if (r.status !== 'ok') return null; const n = window.nb, min = +n.skMin;
+    return r.data.filter((x) => (n.skTeam === 'all' || (n.skTeam === 'tue' ? x.tue : x.team === n.skTeam)) && (n.skPos === 'all' || (n.skPos === 'D' ? x.pos === 'D' : x.pos !== 'D')) && x.gp >= min); };
+  const gkRows = () => { const r = dash.data('mp_goalies'); if (r.status !== 'ok') return null; const n = window.nb, min = +n.gkMin;
+    return r.data.filter((x) => (n.gkTeam === 'all' || (n.gkTeam === 'tue' ? x.tue : x.team === n.gkTeam)) && x.gp >= min); };
+  const coldRows = () => { const r = dash.data('cold_goalies'); if (r.status !== 'ok') return null; const n = window.nb;
+    return r.data.filter((x) => (n.coldShow === 'all' || x.cold) && (n.coldTeam === 'all' || x.starting)); };
+  dash.draw('cold-count', (e) => { const r = dash.data('cold_goalies'); if (r.status !== 'ok') { e.textContent = DASH; return; }
+    const c = r.data.filter((x) => x.cold), sc = c.filter((x) => x.starting);
+    e.textContent = c.length + ' of ' + r.data.length + ' goalies are cold. ' + sc.length + ' of today\u2019s ' + r.data.filter((x) => x.starting).length + ' starters are cold' + (sc.length ? ': ' + sc.sort((a, b) => b.criteria - a.criteria || b.gaa - a.gaa).map((x) => x.name + ' (' + x.team + ')').join(', ') + '.' : '.'); });
+  dash.draw('cold-table', (tb) => {
+    const r = coldRows(); if (!r) { tb.replaceChildren(); return; }
+    const k = window.nb.coldSort, d = window.nb.coldDir;
+    const rows = sortRows(r, k, d); if (k === 'criteria') rows.sort((a, b) => (a.criteria - b.criteria) * d || (b.gaa - a.gaa));
+    tb.replaceChildren(...rows.map((g) => {
+      const tr = el('tr'); tr.setAttribute('data-key', enc(g.key));
+      const nt = el('td');
+      if (g.panel) { const b = el('button', 'nb-plink nb-glink' + (g.starting ? ' nb-start' : ''), g.name); b.type = 'button'; b.dataset.goalie = g.key; b.setAttribute('aria-haspopup', 'dialog'); nt.append(b); }
+      else nt.append(el('span', g.starting ? 'nb-start' : null, g.name));
+      const why = el('td'); if (g.reasons) g.reasons.split(', ').forEach((x) => why.append(el('span', 'nb-reason', x))); else why.textContent = DASH;
+      tr.append(nt, el('td', null, g.team), el('td', g.starting ? 'nb-start' : null, g.starting ? g.tonight + (g.start_status === 'Confirmed' ? '' : ' (proj.)') : DASH),
+        el('td', null, String(g.gp)), el('td', null, String(g.gs)), el('td', null, g.record), el('td', null, String(g.ga)), el('td', null, String(g.sa)), el('td', null, g.sa_pg == null ? DASH : f1(g.sa_pg)),
+        el('td', g.sv_pct != null && g.sv_pct < 0.865 ? 'nb-bad' : null, fsv(g.sv_pct)), el('td', g.gaa >= 2.99 ? 'nb-bad' : null, f2(g.gaa)),
+        el('td', g.g3 >= 3 ? 'nb-bad' : null, String(g.g3)), el('td', null, g.ga_seq), el('td', null, g.last_game.replace('-', '/') + ' ' + g.last_opp), why);
+      return tr;
+    }));
+  });
+  dash.draw('sk-count', (e) => { const r = skRows(); e.textContent = r ? String(r.length) : DASH; });
+  dash.draw('gk-count', (e) => { const r = gkRows(); e.textContent = r ? String(r.length) : DASH; });
+  const sgn = (v) => v == null ? DASH : (v > 0 ? '+' : '') + f2(v);
+  dash.draw('sk-table', (tb) => {
+    const r = skRows(); if (!r) { tb.replaceChildren(); return; }
+    tb.replaceChildren(...sortRows(r, window.nb.skSort, window.nb.skDir).map((s) => {
+      const tr = el('tr'); tr.setAttribute('data-key', enc(s.key));
+      const nt = el('td'); if (s.panel) { const b = el('button', 'nb-plink', s.name); b.type = 'button'; b.dataset.player = s.key; b.setAttribute('aria-haspopup', 'dialog'); nt.append(b); } else nt.textContent = s.name;
+      tr.append(nt, el('td', null, s.team), el('td', null, s.pos), el('td', null, String(s.gp)), el('td', null, f2(s.toi_pg).replace(/\.(\d\d)$/, (m, c) => ':' + String(Math.round(+c * 0.6)).padStart(2, '0'))),
+        el('td', null, String(s.g)), el('td', null, String(s.a)), el('td', null, String(s.p)), el('td', null, String(s.ppp)),
+        el('td', null, String(s.sog)), el('td', null, f2(s.sog_pg)), el('td', null, f2(s.att_pg)),
+        el('td', null, f2(s.ixg)), el('td', null, f2(s.ixg_pg)), el('td', s.g_minus_xg >= 2 ? 'nb-ok' : s.g_minus_xg <= -2 ? 'nb-bad' : null, sgn(s.g_minus_xg)),
+        el('td', null, String(s.hd_shots)), el('td', null, f2(s.xgf_pg)), el('td', null, f2(s.xga_pg)), el('td', s.xgf_pct >= 55 ? 'nb-ok' : s.xgf_pct < 45 ? 'nb-bad' : null, f1(s.xgf_pct) + '%'));
+      return tr;
+    }));
+  });
+  dash.draw('gk-table', (tb) => {
+    const r = gkRows(); if (!r) { tb.replaceChildren(); return; }
+    const cls = (v) => v == null ? null : v > 0 ? 'nb-ok' : v < 0 ? 'nb-bad' : null;
+    tb.replaceChildren(...sortRows(r, window.nb.gkSort, window.nb.gkDir).map((g) => {
+      const tr = el('tr'); tr.setAttribute('data-key', enc(g.key));
+      const nt = el('td'); if (g.panel) { const b = el('button', 'nb-plink nb-glink', g.name); b.type = 'button'; b.dataset.goalie = g.key; b.setAttribute('aria-haspopup', 'dialog'); nt.append(b); } else nt.textContent = g.name;
+      tr.append(nt, el('td', null, g.team), el('td', null, String(g.gp)), el('td', null, f1(g.toi_pg)), el('td', null, String(g.sa)), el('td', null, String(g.ga)),
+        el('td', g.sv_pct != null && g.sv_pct < 0.890 ? 'nb-bad' : g.sv_pct >= 0.910 ? 'nb-ok' : null, fsv(g.sv_pct)), el('td', null, f2(g.xga)),
+        el('td', cls(g.gsax), sgn(g.gsax)), el('td', cls(g.gsax_60), sgn(g.gsax_60)), el('td', null, String(g.hd_shots)), el('td', null, String(g.hd_ga)), el('td', cls(g.hd_gsax), sgn(g.hd_gsax)),
+        el('td', null, fsv(g.ev_sv_pct)), el('td', cls(g.ev_gsax), sgn(g.ev_gsax)), el('td', cls(g.pk_gsax), sgn(g.pk_gsax)), el('td', g.reb_diff < 0 ? 'nb-ok' : g.reb_diff > 0 ? 'nb-bad' : null, (g.reb_diff > 0 ? '+' : '') + f1(g.reb_diff)));
+      return tr;
+    }));
+  });
+  dash.draw('hot', (tb) => {
+    const r = hotRows(); if (!r) { tb.replaceChildren(); return; }
+    const k = window.nb.hotSort, d = window.nb.hotDir;
+    const rows = r.slice().sort((a, b) => {
+      const x = a[k], y = b[k];
+      if (typeof x === 'number' && typeof y === 'number') return (x - y) * d;
+      if (x == null) return 1; if (y == null) return -1;
+      return String(x).localeCompare(String(y)) * d || a.rank - b.rank;
+    });
+    const pct = (v) => v == null ? DASH : String(v) + '%';
+    tb.replaceChildren(...rows.map((s) => {
+      const tr = el('tr'); tr.setAttribute('data-key', enc(s.key));
+      const fl = el('td'); flagChips(fl, s);
+      tr.append(
+        el('td', null, String(s.rank)), el('td', null, s.name), el('td', null, s.team), el('td', null, s.opp || DASH), el('td', null, s.unit || DASH),
+        el('td', null, String(s.gp)), el('td', null, String(s.g)), el('td', null, String(s.a)), el('td', null, String(s.pts)),
+        el('td', null, f2(s.pts_pg)), el('td', null, String(s.ppp)), el('td', null, pct(s.gp_with_pt_pct)), el('td', null, pct(s.multi_pt_pct)),
+        el('td', null, s.toi), el('td', null, s.pp_toi),
+        el('td', null, s.sog_pg == null ? DASH : f2(s.sog_pg)), el('td', null, s.xgf_pg == null ? DASH : f2(s.xgf_pg)),
+        el('td', s.opp_sv != null && s.opp_sv < 0.890 ? 'nb-bad' : null, fsv(s.opp_sv)),
+        el('td', s.opp_pk != null && s.opp_pk < 77 ? 'nb-bad' : null, s.opp_pk == null ? DASH : f1(s.opp_pk) + '%'),
+        fl
+      );
+      return tr;
+    }));
+  });
+
+  dash.draw('props', (tb) => {
+    const g = current(), sr = dash.data('skater_rates');
+    if (!g || sr.status !== 'ok') { tb.replaceChildren(); return; }
+    const k = window.nb.propSort, d = window.nb.propDir;
+    const rows = sr.data.filter((s) => s.team === g.away || s.team === g.home).sort((a, b) => {
+      const x = a[k], y = b[k];
+      if (typeof x === 'number' && typeof y === 'number') return (x - y) * d;
+      return String(x).localeCompare(String(y)) * d || b.sog_pg - a.sog_pg;
+    });
+    tb.replaceChildren(...rows.map((s) => {
+      const tr = el('tr'); tr.setAttribute('data-key', enc(s.key));
+      const fl = el('td'); flagChips(fl, s);
+      const nt = el('td'); nt.append(playerLink(s));
+      tr.append(nt, el('td', null, s.team), el('td', null, s.line + (s.pp ? ' · ' + s.pp : '')), el('td', null, String(s.gp)), el('td', null, String(s.g)), el('td', null, String(s.a)), el('td', null, f2(s.g_pg)), el('td', null, f2(s.sog_pg)), el('td', null, f2(s.tsa_pg)), el('td', null, f2(s.ixg_pg)), el('td', null, f2(s.xgf_pg)), el('td', null, f2(s.xga_pg)), el('td', s.opp_sv < 0.890 ? 'nb-bad' : null, fsv(s.opp_sv)), el('td', s.opp_pk < 77 ? 'nb-bad' : null, f1(s.opp_pk) + '%'), fl);
+      return tr;
+    }));
+  });
+})();
+</script>
+<script src="sim.js"></script>
+<script src="model.js"></script>
+<script src="history.js"></script>
+<script src="ppp.js"></script>
+
+<footer class="barn-public"><b>The Barn</b> · built Dec 4, 2026, 6:03 PM (Eastern) for 2026-12-04. For fun among friends: <b>not betting advice</b>, no guarantees, and prices move after they are pulled. Data: <a href="https://moneypuck.com">MoneyPuck.com</a> (expected goals and season stats), ESPN, Hockey-Reference, DailyFaceoff (projected lines and goalies), DobberHockey (actual lines, hot skaters), DraftKings / FanDuel / BetMGM prices via The Odds API and BettingPros, NHL.com shift and play-by-play data.</footer>
+<script>dash._all();</script>
+</body></html>
