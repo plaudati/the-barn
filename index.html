@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Barn · Fri Dec 4</title>
+<title>The Barn · Sat Dec 5</title>
 <meta name="robots" content="noindex">
 <style>
 :root { --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-lg: 20px; --cds-gap-xl: 28px; --cds-pad-sm: 6px; --cds-pad-md: 12px; --cds-pad-lg: 20px;
@@ -193,14 +193,14 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
 
 <div class="nb">
   <header class="nb-hero" id="hero">
-  <h1 class="nb-title" id="title">The Barn · Fri Dec 4</h1>
-  <p class="nb-sub">Projected goalies and lines from DailyFaceoff — <b>4 of 8 goalies confirmed</b> (Askarov, Varlamov, Hofer, Dostal); Commesso, Ellis (BUF, replaces Lyon), Merilainen and Daccord likely, as of the 6:09 PM ET last refresh. Actual lines and hot skaters from DobberHockey. Season stats from Hockey-Reference and ESPN through Dec 3; season xG from your MoneyPuck files (through Dec 3). <b>Last refresh:</b> all 4 games re-simmed at about 6:09 PM ET with Leo Carlsson in ANA's lineup (L1, PP1), Ellis in BUF's net and 4 more skaters on new lines or PP units since 4:09; Elias Nils Pettersson (VAN) still out. Props and game lines re-pulled about 6:09 PM ET; DraftKings power-play point prices for all 4 games updated at 6:10 PM.</p>
+  <h1 class="nb-title" id="title">The Barn · Sat Dec 5</h1>
+  <p class="nb-sub">Projected goalies and lines from DailyFaceoff — <b>5 of 24 goalies confirmed</b> (Gibson, Swayman, Schmid, Fowler, Cooley); Bussi (CAR) likely, the rest unconfirmed, as of about 11:00 AM ET. Actual lines and hot skaters from DobberHockey. Season stats from Hockey-Reference and ESPN through Dec 4; season xG from your MoneyPuck files (through Dec 4). <b>Morning run:</b> all 12 games simmed at about 11:10 AM ET with the lineup answers (Wallinder, DET, out; Pastrnak, Colton, Drury, McKenna and Fox playing). Props and game lines pulled about 11:02 AM ET. No power-play point prices yet (DraftKings has not posted them).</p>
   <p class="nb-take" id="takeaway">Highest blended scoring matchup: <b data-draw="take-game">—</b> at <b data-draw="take-total">—</b> goals per game. Weakest projected goalie on the slate: <b data-draw="take-goalie">—</b> (<b data-draw="take-sv">—</b> SV%).</p>
   </header>
 
   <div class="nb-tabs" role="tablist" id="tabs">
     <button class="nb-tab" role="tab" type="button" data-tab="tab-board" aria-selected="true">Game breakdown</button>
-    <button class="nb-tab" role="tab" type="button" data-tab="tab-hot" aria-selected="false">Hot skaters playing Friday</button>
+    <button class="nb-tab" role="tab" type="button" data-tab="tab-hot" aria-selected="false">Hot skaters playing Saturday</button>
     <button class="nb-tab" role="tab" type="button" data-tab="tab-sk" aria-selected="false">Skater season stats</button>
     <button class="nb-tab" role="tab" type="button" data-tab="tab-gk" aria-selected="false">Goalie season stats</button>
     <button class="nb-tab" role="tab" type="button" data-tab="tab-cold" aria-selected="false">Cold goalies</button>
@@ -213,7 +213,7 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
 
   <section id="tab-board">
   <div class="nb-bar">
-    <h2 class="nb-h2" id="games-h">Friday's games</h2>
+    <h2 class="nb-h2" id="games-h">Saturday's games</h2>
     <select class="dash-select" id="game-sort" aria-label="Sort games">
       <option value="time">Sort: Puck drop</option>
       <option value="total">Sort: Blended goals/game (high → low)</option>
@@ -321,8 +321,8 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
   </section>
 
   <section id="tab-hot" hidden>
-    <h2 class="nb-h2">Hot skaters playing Friday</h2>
-    <p class="nb-sub">DobberHockey's Hot report (all teams) filtered to Friday's 8 teams, ranked by Dobber's hot formula (3+ GP to qualify). GP and the scoring columns cover each player's hot stretch. Season shot rates and tonight's matchup come from the rest of this board.</p>
+    <h2 class="nb-h2">Hot skaters playing Saturday</h2>
+    <p class="nb-sub">DobberHockey's Hot report (all teams) filtered to Saturday's 24 teams, ranked by Dobber's hot formula (3+ GP to qualify). GP and the scoring columns cover each player's hot stretch. Season shot rates and tonight's matchup come from the rest of this board.</p>
     <p class="nb-take"><b data-draw="hot-count">—</b> hot skaters are in action tonight. Best matchup: <b data-draw="hot-best">—</b>.</p>
     <div class="nb-scroll nb-scroll-tall"><table class="nb-table nb-sortable" id="hot-table" data-source="hot_view" data-row-key="key">
       <thead><tr>
@@ -354,11 +354,11 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
 
   <section id="tab-sk" hidden>
     <h2 class="nb-h2">Skater season stats · MoneyPuck</h2>
-    <p class="nb-sub">2026-27 regular season, all situations, from your MoneyPuck skaters file. ixG = the player's own expected goals; xGF/xGA = expected goals for/against while he's on the ice. Click a column to sort; names in Friday's projected lines open the player panel.</p>
+    <p class="nb-sub">2026-27 regular season, all situations, from your MoneyPuck skaters file. ixG = the player's own expected goals; xGF/xGA = expected goals for/against while he's on the ice. Click a column to sort; names in Saturday's projected lines open the player panel.</p>
     <div class="nb-bar">
       <span class="nb-sub" style="margin:0"><b data-draw="sk-count">—</b> skaters shown</span>
       <span style="display:flex;gap:var(--cds-gap-xs);flex-wrap:wrap">
-        <select class="dash-select" id="sk-team" aria-label="Filter skaters by team"><option value="tue">Friday's teams</option><option value="all">All teams</option><option value="ANA">ANA</option><option value="BOS">BOS</option><option value="BUF">BUF</option><option value="CAR">CAR</option><option value="CBJ">CBJ</option><option value="CGY">CGY</option><option value="CHI">CHI</option><option value="COL">COL</option><option value="DAL">DAL</option><option value="DET">DET</option><option value="EDM">EDM</option><option value="FLA">FLA</option><option value="LAK">LAK</option><option value="MIN">MIN</option><option value="MTL">MTL</option><option value="NJD">NJD</option><option value="NSH">NSH</option><option value="NYI">NYI</option><option value="NYR">NYR</option><option value="OTT">OTT</option><option value="PHI">PHI</option><option value="PIT">PIT</option><option value="SEA">SEA</option><option value="SJS">SJS</option><option value="STL">STL</option><option value="TBL">TBL</option><option value="TOR">TOR</option><option value="UTA">UTA</option><option value="VAN">VAN</option><option value="VGK">VGK</option><option value="WPG">WPG</option><option value="WSH">WSH</option></select>
+        <select class="dash-select" id="sk-team" aria-label="Filter skaters by team"><option value="tue">Saturday's teams</option><option value="all">All teams</option><option value="ANA">ANA</option><option value="BOS">BOS</option><option value="BUF">BUF</option><option value="CAR">CAR</option><option value="CBJ">CBJ</option><option value="CGY">CGY</option><option value="CHI">CHI</option><option value="COL">COL</option><option value="DAL">DAL</option><option value="DET">DET</option><option value="EDM">EDM</option><option value="FLA">FLA</option><option value="LAK">LAK</option><option value="MIN">MIN</option><option value="MTL">MTL</option><option value="NJD">NJD</option><option value="NSH">NSH</option><option value="NYI">NYI</option><option value="NYR">NYR</option><option value="OTT">OTT</option><option value="PHI">PHI</option><option value="PIT">PIT</option><option value="SEA">SEA</option><option value="SJS">SJS</option><option value="STL">STL</option><option value="TBL">TBL</option><option value="TOR">TOR</option><option value="UTA">UTA</option><option value="VAN">VAN</option><option value="VGK">VGK</option><option value="WPG">WPG</option><option value="WSH">WSH</option></select>
         <select class="dash-select" id="sk-pos" aria-label="Filter skaters by position"><option value="all">All positions</option><option value="F">Forwards</option><option value="D">Defense</option></select>
         <select class="dash-select" id="sk-min" aria-label="Minimum games played"><option value="1">Min 1 GP</option><option value="5">Min 5 GP</option><option value="10">Min 10 GP</option></select>
       </span>
@@ -378,7 +378,7 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
 
   <section id="tab-cold" hidden>
     <h2 class="nb-h2">Cold goalies · last 5 appearances</h2>
-    <p class="nb-sub">Every NHL goalie's last five games from ESPN game logs (through Dec 3). A goalie is <b>cold</b> if any of these hold over his last 5: allowed <b>3+ goals in at least 3 games</b>, <b>GAA of 2.99 or higher</b>, or <b>save % below .865</b>. Names in <span class="nb-start">green</span> are starting today. GA by game reads most recent first.</p>
+    <p class="nb-sub">Every NHL goalie's last five games from ESPN game logs (through Dec 4). A goalie is <b>cold</b> if any of these hold over his last 5: allowed <b>3+ goals in at least 3 games</b>, <b>GAA of 2.99 or higher</b>, or <b>save % below .865</b>. Names in <span class="nb-start">green</span> are starting today. GA by game reads most recent first.</p>
     <p class="nb-take"><b data-draw="cold-count">—</b></p>
     <div class="nb-bar">
       <span></span>
@@ -400,11 +400,11 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
 
   <section id="tab-gk" hidden>
     <h2 class="nb-h2">Goalie season stats · MoneyPuck</h2>
-    <p class="nb-sub">2026-27 regular season from your MoneyPuck goalies file. GSAx = goals saved above expected (xGA − GA; positive is good). 5v5 and PK columns use those situations only. Reb +/− = rebounds allowed minus expected (negative is better control). Click a column to sort; Friday's goalies open the goalie panel.</p>
+    <p class="nb-sub">2026-27 regular season from your MoneyPuck goalies file. GSAx = goals saved above expected (xGA − GA; positive is good). 5v5 and PK columns use those situations only. Reb +/− = rebounds allowed minus expected (negative is better control). Click a column to sort; Saturday's goalies open the goalie panel.</p>
     <div class="nb-bar">
       <span class="nb-sub" style="margin:0"><b data-draw="gk-count">—</b> goalies shown</span>
       <span style="display:flex;gap:var(--cds-gap-xs);flex-wrap:wrap">
-        <select class="dash-select" id="gk-team" aria-label="Filter goalies by team"><option value="tue">Friday's teams</option><option value="all">All teams</option><option value="ANA">ANA</option><option value="BOS">BOS</option><option value="BUF">BUF</option><option value="CAR">CAR</option><option value="CBJ">CBJ</option><option value="CGY">CGY</option><option value="CHI">CHI</option><option value="COL">COL</option><option value="DAL">DAL</option><option value="DET">DET</option><option value="EDM">EDM</option><option value="FLA">FLA</option><option value="LAK">LAK</option><option value="MIN">MIN</option><option value="MTL">MTL</option><option value="NJD">NJD</option><option value="NSH">NSH</option><option value="NYI">NYI</option><option value="NYR">NYR</option><option value="OTT">OTT</option><option value="PHI">PHI</option><option value="PIT">PIT</option><option value="SEA">SEA</option><option value="SJS">SJS</option><option value="STL">STL</option><option value="TBL">TBL</option><option value="TOR">TOR</option><option value="UTA">UTA</option><option value="VAN">VAN</option><option value="VGK">VGK</option><option value="WPG">WPG</option><option value="WSH">WSH</option></select>
+        <select class="dash-select" id="gk-team" aria-label="Filter goalies by team"><option value="tue">Saturday's teams</option><option value="all">All teams</option><option value="ANA">ANA</option><option value="BOS">BOS</option><option value="BUF">BUF</option><option value="CAR">CAR</option><option value="CBJ">CBJ</option><option value="CGY">CGY</option><option value="CHI">CHI</option><option value="COL">COL</option><option value="DAL">DAL</option><option value="DET">DET</option><option value="EDM">EDM</option><option value="FLA">FLA</option><option value="LAK">LAK</option><option value="MIN">MIN</option><option value="MTL">MTL</option><option value="NJD">NJD</option><option value="NSH">NSH</option><option value="NYI">NYI</option><option value="NYR">NYR</option><option value="OTT">OTT</option><option value="PHI">PHI</option><option value="PIT">PIT</option><option value="SEA">SEA</option><option value="SJS">SJS</option><option value="STL">STL</option><option value="TBL">TBL</option><option value="TOR">TOR</option><option value="UTA">UTA</option><option value="VAN">VAN</option><option value="VGK">VGK</option><option value="WPG">WPG</option><option value="WSH">WSH</option></select>
         <select class="dash-select" id="gk-min" aria-label="Minimum games played"><option value="1">Min 1 GP</option><option value="3">Min 3 GP</option><option value="8">Min 8 GP</option></select>
       </span>
     </div>
@@ -424,21 +424,21 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
   <section id="tab-sim" hidden>
     <div class="sv"><div class="sv-wrap">
       <header>
-        <h1 class="sv-h1">Game sim v1 · Friday Dec 4</h1>
-        <p class="sv-lede"><span data-draw="sim-n">—</span> simulated games per matchup. All 4 games were re-simmed at about 6:09 PM ET with the 6:09 PM DailyFaceoff goalies and lines (Carlsson in, Ellis in goal for BUF), using the back-to-back and team-strength weights described below. Read it as probabilities, not picks: the most common exact score still lands only about one time in twenty.</p>
+        <h1 class="sv-h1">Game sim v1 · Saturday Dec 5</h1>
+        <p class="sv-lede"><span data-draw="sim-n">—</span> simulated games per matchup. All 12 games were simmed at about 11:10 AM ET with the 11:00 AM DailyFaceoff goalies and lines and the lineup answers (Wallinder out; Pastrnak, Colton, Drury, McKenna and Fox playing), using the back-to-back and team-strength weights described below. Read it as probabilities, not picks: the most common exact score still lands only about one time in twenty.</p>
       </header>
       <div class="sv-games" id="sim-games" data-draw="sim-games" data-source="sim_games sim_box"></div>
       <section class="sv-notes" id="sim-notes">
         <h2>How v1 works, and what to take with salt</h2>
         <ul>
-          <li><b>Scoring rate:</b> each skater's individual xG per 60 (MoneyPuck, through Dec 3), blended with his recent form from the snapshot log (decay-weighted, recent minutes count 1.5×) and a positional prior worth about 8 games. Times projected ice time (since Nov 19: half last-4-game minutes plus half season average, and a third of the line-slot change, at most 2 minutes, when a regular is out), summed per team, scaled to league scoring (3.1 goals per team-game).</li>
+          <li><b>Scoring rate:</b> each skater's individual xG per 60 (MoneyPuck, through Dec 4), blended with his recent form from the snapshot log (decay-weighted, recent minutes count 1.5×) and a positional prior worth about 8 games. Times projected ice time (since Nov 19: half last-4-game minutes plus half season average, and a third of the line-slot change, at most 2 minutes, when a regular is out), summed per team, scaled to league scoring (3.1 goals per team-game).</li>
           <li><b>Finishing</b> (goals ÷ xG) is shrunk hard toward average, so a hot shooting streak barely moves a player.</li>
           <li><b>Opponent and team strength:</b> the opponent's 5v5 expected goals against per 60 vs league (MoneyPuck team table, shrunk toward average) replaces the old shots-allowed factor, and the team's own 5v5 expected goals for per 60 counts at half weight (player xG already carries offence). The projected goalie's GSAx per expected goal is shrunk toward average. Home ice is ±3%.</li>
           <li><b>Special teams:</b> only the matchup is added on top of each player's own PP production: expected PP minutes (own PP time vs the opponent's shorthanded time) times the opponent's penalty-kill xGA per 60, applied to the share of the team's xG that comes on the power play. The combined team factor is capped at ±20%.</li>
           <li><b>Back-to-backs:</b> a team that played last night scores 3% less and allows 3% more.</li>
           <li><b>Game flow:</b> regulation goals are Poisson; ties go to 5-minute 3-on-3 OT, then a near coin-flip shootout. Each goal picks a scorer by share of expected goals and up to two assists by assist rate, with a boost for linemates and PP-unit mates.</li>
-          <li><b>The sim was run Friday at about 12:25 PM ET</b> and <b>re-run at about 4:10 PM and 6:09 PM ET</b> (evening refreshes), at 10,000 sims, with the 6:09 PM DailyFaceoff goalies and lines. From Dec 3 each goal is drawn as a power-play or 5-on-5 goal: PP goals go mostly to the PP unit and 5-on-5 assists to linemates and the D on the ice, and players new to the power play are projected from tonight's PP role (changes 34 and 41 in the Model history tab). Assists use 0.91 / 0.74 per goal with the D pairing boost at half strength. Minutes use the blend; no minutes are set by hand. SJS, NYI, CHI, BUF and SEA played last night (back-to-back). <b>Lineup:</b> Elias Nils Pettersson (VAN, D2) is out (user). Leo Carlsson (ANA) was marked out this morning and is <b>now active</b> (user, evening): he is back on ANA's first line and PP1, so the morning move-up is undone (Granlund back to the second line, Killorn to PP2). SEA plays 11 forwards and 7 D and VAN 5 D, so their offence is a little understated. <b>Flags:</b> bets are logged on the shrunk edge (above +1.5, top 8 per game, no totals); 23 bets after the 6:09 PM refresh. Mattias Samuelsson (BUF, D) 1+ point still shows +11.7 raw (+3.5 shrunk), a big edge for a depth defenceman. BUF@VAN carries 8 of the 23 bets, nearly all on Buffalo, so they win or lose together; VAN's 5 D understate its offence. Six of tonight's 8 starters are on the cold list.</li>
-          <li><b>Not modelled yet:</b> special teams as a separate game state (only the matchup factor above), penalties, score effects, empty-net goals (so late-game totals run a little low) and travel. The form log covers Nov 9–Dec 3 so far.</li>
+          <li><b>The sim was run Saturday at about 11:10 AM ET</b>, at 10,000 sims, with the 11:00 AM DailyFaceoff goalies and lines. From Dec 3 each goal is drawn as a power-play or 5-on-5 goal: PP goals go mostly to the PP unit and 5-on-5 assists to linemates and the D on the ice, and players new to the power play are projected from tonight's PP role (changes 34 and 41 in the Model history tab). Assists use 0.91 / 0.74 per goal with the D pairing boost at half strength. Minutes use the blend; no minutes are set by hand. Since Dec 5 (change 59) moneylines, goals and points use the 3-season goalie rating. No team is on a back-to-back. <b>Lineup:</b> game-time decisions answered by the user: William Wallinder (DET, D4) out; David Pastrnak (BOS), Ross Colton and Jack Drury (NSH), Gavin McKenna (TOR) and Adam Fox (NYR) playing. CGY and COL play 11 forwards and 7 D and DET 11 forwards and 6 D, so their offence is a little understated. <b>Flags:</b> bets are logged on the shrunk edge (above +1.5, top 8 per game, no totals); 32 bets. The biggest is Ross Colton (NSH) anytime goal at +4.1 (+10.1 raw): he was a game-time decision and his new PP2 role raises his goal chance x1.27. Connor Brown (NJD) and Seth Jones (FLA) 1+ point also show raw edges above +10 (+3.1 shrunk). 14 of the 24 projected starters are on the cold list.</li>
+          <li><b>Not modelled yet:</b> special teams as a separate game state (only the matchup factor above), penalties, score effects, empty-net goals (so late-game totals run a little low) and travel. The form log covers Nov 9–Dec 4 so far.</li>
         </ul>
       </section>
     </div></div>
@@ -447,8 +447,8 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
   <section id="tab-edge" hidden>
     <div class="sv"><div class="sv-wrap">
       <header>
-        <h1 class="sv-h1">Sim vs the books · Friday Dec 4</h1>
-        <p class="sv-lede">Every FanDuel and DraftKings price we could match to the sim: moneylines, totals, anytime goal, 2+ goals, 1+/2+ points, 1+ assist and 1+ power-play point. Odds via The Odds API: props and game lines (moneyline and total) for all 4 games, re-pulled Friday about 6:09 PM ET in the last refresh (130 players), plus DraftKings 1+ power-play point prices for all 4 games read off the DK app, updated at 6:10 PM (one-sided, so the fair % is estimated like goal props). <b>BetMGM</b> 1+ power-play point prices (Over and Under, so a true no-vig %) for all 4 games, pulled about 6:09 PM ET from The Odds API: shown beside DK where both price a player (the edge stays DK's), and on their own rows (best book MGM) where only BetMGM does. BetMGM is shown for reference only; the tracker bets DK and FD. 4 of 8 goalies were confirmed at the pull. Check prices before betting. <b>Edge</b> = the shrunk edge we bet on: 30% of the gap between the sim % and the books' no-vig % (40% for goal props), in percentage points; rows above +1.5 (the betting bar) are shaded green.</p>
+        <h1 class="sv-h1">Sim vs the books · Saturday Dec 5</h1>
+        <p class="sv-lede">Every FanDuel and DraftKings price we could match to the sim: moneylines, totals, anytime goal, 2+ goals, 1+/2+ points, 1+ assist and 1+ power-play point. Odds via The Odds API: props and game lines (moneyline and total) for all 12 games, pulled Saturday about 11:02 AM ET (130 players). <b>No 1+ power-play point prices yet:</b> DraftKings has not posted them and BetMGM had none at the pull; they will be added if DK posts them. BetMGM, when shown, is for reference only; the tracker bets DK and FD. 5 of 24 goalies were confirmed at the pull. Check prices before betting. <b>Edge</b> = the shrunk edge we bet on: 30% of the gap between the sim % and the books' no-vig % (40% for goal props), in percentage points; rows above +1.5 (the betting bar) are shaded green.</p>
       </header>
       <div class="sv-tiles">
         <div class="sv-tile"><p class="sv-lab">Bets over the +1.5 bar</p><div class="sv-big" data-draw="edge-5">—</div></div>
@@ -549,18 +549,18 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
       <li><b>GSAx</b> on goalie cards and the Goalie season stats tab = MoneyPuck expected goals against minus actual goals against. Positive means the goalie is stopping more than an average goalie would on the same shots.</li>
       <li><b>Blended goals/game</b>: average of (away goals for + home goals against) and (home goals for + away goals against). A rough pace number, not a projection.</li>
       <li><b>Player panel</b>: click any player name in the projected lines or prop board for his ESPN season line (games, goals, assists, points, shots on goal, +/-, ice time per game, power-play points) and his last four games.</li>
-      <li><b>Coloured tiles</b> are ranked against all 32 teams using ESPN team stats (through Dec 3): green is best in the league, red is worst. For goals against, shots allowed and penalty minutes, fewer is better. <b>Penalty min/gm</b> is the team’s own penalty minutes per game (more PIM = more PK time and more chances for the opponent’s power play). <b>PP chances/gm</b> is power-play opportunities drawn per game. Team SV% is ESPN’s all-situations figure, so it can differ slightly from Hockey-Reference. 5v5 xG, high-danger and last-5 tiles aren’t coloured because there’s no league-wide source for them in this version.</li>
+      <li><b>Coloured tiles</b> are ranked against all 32 teams using ESPN team stats (through Dec 4): green is best in the league, red is worst. For goals against, shots allowed and penalty minutes, fewer is better. <b>Penalty min/gm</b> is the team’s own penalty minutes per game (more PIM = more PK time and more chances for the opponent’s power play). <b>PP chances/gm</b> is power-play opportunities drawn per game. Team SV% is ESPN’s all-situations figure, so it can differ slightly from Hockey-Reference. 5v5 xG, high-danger and last-5 tiles aren’t coloured because there’s no league-wide source for them in this version.</li>
       <li><b>xGF / xGA 5v5</b> on team cards are per game at 5-on-5. <b>HD shots allowed</b>: high-danger chances allowed per game at 5-on-5.</li>
       <li><b>Flags</b>: <i>Weak G</i> = opponent's projected goalie under .890 SV%; <i>PP vs weak PK</i> = on PP1 and opponent kills under 77%; <i>Volume</i> = 3+ SOG/GP; <i>Hot</i> = 0.45+ goals/GP.</li>
       <li><b>Last game lines</b> come from DobberHockey's Frozen Tools "Last Game Lines" page: who actually played together last game, their time on ice together, share of ice time in that situation, goals for/against, shots on goal for/against (SF/SA) with shot share (SF%), and shot attempts for/against (CF/CA, Corsi) with attempt share (CF%). <b>vs DailyFaceoff</b> says whether that exact unit is one of tonight's projected units. Only the top two PP and PK units are shown. Switch to <b>Last 3 games</b> for a steadier read: it smooths one-game noise.</li>
       <li><b>Hot skaters</b> come from DobberHockey's Hot/Cold report (Active Today). Dobber's formula needs 3+ GP. Yahoo/Fantrax rostered % are left out. PPP is power-play points in the hot stretch; GP w/ Pt % is the share of those games with a point.</li>
       <li>"Last 5" is the team's last five results. Player last-5 splits aren't in this version.</li>
-      <li><b>Goalies (Friday about 6:09 PM ET):</b> confirmed: Askarov (SJS), Varlamov (NYI), Hofer (STL) and Dostal (ANA); likely: Commesso (CHI), Ellis (BUF, replaces Lyon), Merilainen (VAN) and Daccord (SEA). Cold starters (6): Askarov (SJS), Varlamov (NYI), Hofer (STL), Ellis (BUF), Merilainen (VAN), Dostal (ANA).</li>
+      <li><b>Goalies (Saturday about 11:00 AM ET):</b> confirmed: Gibson (DET), Swayman (BOS), Schmid (FLA), Fowler (MTL) and Cooley (CGY); likely: Bussi (CAR); the other 18 projected starters are unconfirmed. Cold starters (14): Swayman (BOS), Gibson (DET), Hart (VGK), Wallstedt (MIN), Vladar (PHI), Vejmelka (UTA), Kuemper (LAK), Lankinen (VAN), Thompson (WSH), Talbot (CBJ), Saros (NSH), Wedgewood (COL), Skinner (WPG), Fowler (MTL).</li>
       <li><b>Cold goalies</b> uses each goalie's last five appearances from ESPN, including relief outings, and flags him if he allowed 3+ goals in at least three of them, his GAA over that stretch is 2.99 or higher, or his save % is below .865. Shots/GP is shots faced per appearance. GAA is goals × 60 ÷ minutes played. The "Why cold" column lists which tests he failed.</li>
       <li><b>Goalie panel</b>: click a goalie's name for his ESPN season line (games, starts, record, save %, GAA, shots faced, shutouts) and his last four appearances. "Relief" means he came in mid-game.</li>
-      <li>Hot skaters are Dobber's league-wide Hot list cut down to Friday's teams and re-ranked. Top of the list playing tonight: Solberg (ANA), Granlund (ANA), Celebrini (SJS), Sennecke (ANA) and Benson (BUF).</li>
-      <li><b>Friday slate:</b> 4 games (ET): SJS at NYI at 7:00 PM; CHI at STL at 8:00 PM; BUF at VAN at 9:00 PM; SEA at ANA at 10:00 PM.</li>
-      <li><b>Lineup notes:</b> Bigger absences to know: Bedard and Kane (CHI), Elias Pettersson, Demko and Chytil (VAN), Palmieri and Pulock (NYI), McCann (SEA). Game-time decisions marked by the user: Elias Nils Pettersson (VAN) out; Carlsson (ANA) out this morning, now active (evening refresh).</li>
+      <li>Hot skaters are Dobber's league-wide Hot list cut down to Saturday's teams and re-ranked. Top of the list playing today: Robertson (DAL), Jack Hughes (NJD), Stamkos (NSH), Nelson (COL) and Hall (CAR).</li>
+      <li><b>Saturday slate:</b> 12 games (ET): DET at BOS and FLA at MTL at 1:00 PM; CBJ at NSH at 2:00 PM; NJD at PIT at 3:00 PM; WSH at CGY at 3:30 PM; TBL at OTT, COL at NYR, TOR at CAR and WPG at VGK at 7:00 PM; PHI at MIN at 8:00 PM; UTA at LAK and DAL at VAN at 10:00 PM.</li>
+      <li><b>Lineup notes:</b> Bigger absences to know: Kucherov, Hedman, Cirelli and Hagel (TBL), MacKinnon and Necas (COL), Shesterkin (NYR), Bratt (NJD), Elias Pettersson and Demko (VAN), Svechnikov and Ehlers (CAR), Huberdeau (CGY), Stone and Hanifin (VGK), Sergachev (UTA), Duchene (DAL), Kyrou and Chychrun (WSH). Game-time decisions marked by the user: Wallinder (DET) out; Pastrnak (BOS), Colton and Drury (NSH), McKenna (TOR) and Fox (NYR) playing.</li>
       
       <li><b>Other outs:</b> every team's out/IR list is on its team card in the game breakdown.</li>
     </ul>
@@ -966,7 +966,7 @@ dash.calc('hot_view', {
     const x = g.status === 'ok' ? g.data.find((r) => r.key === p.key) : null;
     const gm = (dash.data('games').data || []).find((r) => r.away === p.team || r.home === p.team);
     const opp = gm ? (gm.away === p.team ? '@ ' + gm.home : 'vs ' + gm.away) : '';
-    e.textContent = p.team + (x ? ' · ' + (x.role === 'Projected' ? 'Projected starter · ' + (x.status || 'Unconfirmed') : 'Backup') : '') + (opp ? ' · Friday ' + opp : '');
+    e.textContent = p.team + (x ? ' · ' + (x.role === 'Projected' ? 'Projected starter · ' + (x.status || 'Unconfirmed') : 'Backup') : '') + (opp ? ' · Saturday ' + opp : '');
   });
   const gSeason = ((box) => {
     const p = curGoalie();
@@ -999,7 +999,7 @@ dash.calc('hot_view', {
     const p = curPlayer(), sr = dash.data('skater_rates');
     if (!p) { e.textContent = ''; return; }
     const s = sr.status === 'ok' ? sr.data.find((x) => x.key === p.key) : null;
-    e.textContent = p.team + (s ? ' · ' + s.line + (s.pp ? ' · ' + s.pp : '') + (s.opp ? ' · Friday vs ' + s.opp : '') : '');
+    e.textContent = p.team + (s ? ' · ' + s.line + (s.pp ? ' · ' + s.pp : '') + (s.opp ? ' · Saturday vs ' + s.opp : '') : '');
   });
   const pSeason = ((box) => {
     const p = curPlayer();
@@ -1043,10 +1043,10 @@ dash.calc('hot_view', {
   };
   dash.draw('player-panel', (sec) => buildPanel(sec, { id: 'player', name: pName, sub: pSub, season: pSeason, log: pLog, src: 'gamelogs', logTitle: 'Last 4 games',
     cols: [['date', 'Date'], ['opp', 'Opp'], ['result', 'Result'], ['g', 'G'], ['a', 'A'], ['p', 'P'], ['sog', 'SOG'], ['pm', '+/-'], ['toi', 'TOI'], ['ppp', 'PPP'], ['pim', 'PIM']],
-    note: 'Regular season through Dec 3. PPP = power-play points. Dates are Eastern.' }));
+    note: 'Regular season through Dec 4. PPP = power-play points. Dates are Eastern.' }));
   dash.draw('goalie-panel', (sec) => buildPanel(sec, { id: 'goalie', name: gName, sub: gSub, season: gSeason, log: gLog, src: 'glogs', logTitle: 'Last 4 appearances',
     cols: [['date', 'Date'], ['opp', 'Opp'], ['result', 'Result'], ['started', 'Start'], ['dec', 'Dec'], ['sa', 'SA'], ['sv', 'SV'], ['ga', 'GA'], ['sv_pct', 'SV%'], ['toi', 'TOI']],
-    note: 'Regular season through Dec 3. Dec = decision (W, L, OTL; \u2014 if none). Dates are Eastern.' }));
+    note: 'Regular season through Dec 4. Dec = decision (W, L, OTL; \u2014 if none). Dates are Eastern.' }));
   function playerCell(s) {
     const w = 'key=' + enc(s.key);
     const c = el('div', 'nb-pcell');
@@ -1250,6 +1250,6 @@ dash.calc('hot_view', {
 <script src="ppp.js"></script>
 <script src="ppptest.js"></script>
 
-<footer class="barn-public"><b>The Barn</b> · built Dec 5, 2026, 12:31 AM (Eastern) for 2026-12-04. For fun among friends: <b>not betting advice</b>, no guarantees, and prices move after they are pulled. Data: <a href="https://moneypuck.com">MoneyPuck.com</a> (expected goals and season stats), ESPN, Hockey-Reference, DailyFaceoff (projected lines and goalies), DobberHockey (actual lines, hot skaters), DraftKings / FanDuel / BetMGM prices via The Odds API and BettingPros, NHL.com shift and play-by-play data.</footer>
+<footer class="barn-public"><b>The Barn</b> · built Dec 5, 2026, 11:23 AM (Eastern) for 2026-12-05. For fun among friends: <b>not betting advice</b>, no guarantees, and prices move after they are pulled. Data: <a href="https://moneypuck.com">MoneyPuck.com</a> (expected goals and season stats), ESPN, Hockey-Reference, DailyFaceoff (projected lines and goalies), DobberHockey (actual lines, hot skaters), DraftKings / FanDuel / BetMGM prices via The Odds API and BettingPros, NHL.com shift and play-by-play data.</footer>
 <script>dash._all();</script>
 </body></html>
