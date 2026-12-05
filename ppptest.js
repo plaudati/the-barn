@@ -1,5 +1,5 @@
 // The notes at the bottom of the "Power play" tab (change 63; first built as the "PPP test" tab, change 51). Records and picks are in power.js.
-// Background test (shadow.py, change 46: home PP1/PP2 x1.32; never bet) from the shadow_ppp dataset (out/nhl_shadow_ppp_<D>.json),
+// Background test (shadow.py, change 46: home PP1/PP2 boost; never bet) from the shadow_ppp dataset (out/nhl_shadow_ppp_<D>.json),
 // then PPP accuracy (live nights + the 49-night replay) from the model_summary dataset's ppp_* / calib_ppp rows (model_log.py).
 (function () {
   const DASH = '—';
@@ -24,7 +24,7 @@
   const bullets = (rs) => { const ul = el('ul'); ul.style.cssText = 'margin:0 0 6px;padding-left:20px;max-width:95ch;line-height:1.5'; rs.forEach((r) => ul.append(el('li', null, r.text))); return ul; };
   function shadowPart(S) {
     const notes = S.filter((r) => r.section === 'note'), tests = S.filter((r) => r.section === 'test');
-    const out = [card('The home power-play boost (x1.32): how it works', 'A test version of the sim that gives home power-play players a bigger chance of a power-play point. Nothing is staked on it.', bullets(notes))];
+    const out = [card('The home power-play boost: how it works', 'A test version of the sim that gives home power-play players a bigger chance of a power-play point. Nothing is staked on it.', bullets(notes))];
     if (tests.length) out.push(card('How the test was picked', 'Every PPP idea tried on Dec 4. Each was fitted on Oct 14 to Nov 15 and scored on Nov 16 to Dec 3, nights it never saw. Brier: lower is more accurate (all players; priced = players BetMGM priced, where the book scored .18294). Bets: tracker rule at the BetMGM close, 1u each.',
       tbl(['Version', 'Brier', 'Brier, priced', 'Bets', 'Units', 'Without best night', 'Verdict'], tests.map((r) => [td(r.label), td(r.brier), td(r.brier_priced), td(r.bets), td(r.units), td(r.no_best), td(r.note || '')]))));
     return out;

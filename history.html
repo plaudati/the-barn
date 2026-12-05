@@ -455,7 +455,7 @@ Old model: 0.90 per 60 (+31%). New model: 0.72 per 60 (+5%).</p>
 <p><b>Bets:</b> no change. Backups: <code>backups/*.pre_site_2026-12-04</code>.</p>
 </div>
 <div class="change"><h3><span class="date">Dec 4</span>: Change 51, a PPP test tab on the Barn, and power-play points in the model log (not model math)</h3>
-<p><b>Why (user):</b> first, "add notes about the PPP% markets to the model accuracy ... like the other props". Then: give the background PPP test (home x1.32, change 46) its own Barn tab with all its notes and bets, and put all the PPP test and accuracy notes there.</p>
+<p><b>Why (user):</b> first, "add notes about the PPP% markets to the model accuracy ... like the other props". Then: give the background PPP test (home boost, change 46) its own Barn tab with all its notes and bets, and put all the PPP test and accuracy notes there.</p>
 <p><b>What changed:</b> <code>model_log.py</code> scores 1+ PPP. <code>player_outcomes.csv</code> gets three new columns: <code>sim_ppp1_pct</code> (the sim's 1+ PPP %, change 42), <code>act_ppp</code> and <code>hit_ppp1</code>. They are blank before Dec 3, the first night the sim counted PPP. The actual PPP comes from NHL play-by-play, using the same rule as <code>ppp_results.py</code>: the scoring team has more skaters, the other goalie is in, and shootouts don't count. <code>score</code> fills them each morning. <code>ppp-fill D</code> added them to Dec 3 (423 players, 31 with a PPP), and a check showed no other column changed. The summary adds the following rows:</p>
 <ul>
 <li><code>calib_ppp</code>: live calibration.</li>
@@ -483,9 +483,9 @@ Old model: 0.90 per 60 (+31%). New model: 0.72 per 60 (+5%).</p>
 <p><b>Model and bets:</b> no change. Backups: <code>backups/*.pre_ppp_2026-12-04*</code>, <code>backups/*.pre_ppptab_2026-12-04*</code>.</p>
 </div>
 
-<div class="change"><h3><span class="date">Dec 4</span>: Change 52, the PPP test's x1.32 % on the Sim vs books tab (board display, not model math)</h3>
-<p><b>Why (user):</b> the Sim vs books tab showed only the live sim's PPP %; the user asked to see the home x1.32 version (change 46) next to it.</p>
-<p><b>What changed:</b> the Barn's Sim vs books tab gets a <b>"PPP test x1.32 %"</b> column after Model odds (PPP rows only; "&mdash;" on other markets) and the "Power-play points (model only)" table gets an <b>"x1.32 %"</b> column. Both are worked out in the page (<code>sim.js</code>, <code>ppp.js</code>) from data already published: a home player on PP1 or PP2 gets 1 &minus; (1 &minus; sim %)<sup>1.32</sup>, the same formula as <code>shadow.py</code>; road and no-PP players show the live %. Side and PP unit come from the <code>sim_box</code> dataset. Both columns sort. No data file, script or dataset changed. <b>Same evening (user):</b> an <b>"x1.32 odds"</b> column next to each x1.32 % gives the American odds that % implies, like Model odds does for Sim % (Boeser +258 live, +185 at x1.32).</p>
+<div class="change"><h3><span class="date">Dec 4</span>: Change 52, the PPP test's home boost % on the Sim vs books tab (board display, not model math)</h3>
+<p><b>Why (user):</b> the Sim vs books tab showed only the live sim's PPP %; the user asked to see the home boost version (change 46) next to it.</p>
+<p><b>What changed:</b> the Barn's Sim vs books tab gets a <b>"Home boost %"</b> column after Model odds (PPP rows only; "&mdash;" on other markets) and the "Power-play points (model only)" table gets an <b>"Home boost %"</b> column. Both are worked out in the page (<code>sim.js</code>, <code>ppp.js</code>) from data already published: a home player on PP1 or PP2 gets 1 &minus; (1 &minus; sim %)<sup>1.32</sup>, the same formula as <code>shadow.py</code>; road and no-PP players show the live %. Side and PP unit come from the <code>sim_box</code> dataset. Both columns sort. No data file, script or dataset changed. <b>Same evening (user):</b> an <b>"home boost odds"</b> column next to each home boost % gives the American odds that % implies, like Model odds does for Sim % (Boeser +258 live, +185 with the home boost).</p>
 <p><b>Check (Dec 4 board, local build):</b> Boeser (VAN, home PP1) 27.9% &rarr; 35.1%, the same as <code>shadow_ppp_bets.csv</code>; Quinn (BUF, road) 35.2% both; no console errors.</p>
 <p><b>Bets:</b> no change. Edge, Final % and the tracker still use the live Sim %. Backups: <code>backups/pre_ppp132col_2026-12-04/</code>.</p>
 </div>
@@ -549,17 +549,17 @@ Old model: 0.90 per 60 (+31%). New model: 0.72 per 60 (+5%).</p>
 </div>
 
 <div class="change"><h3><span class="date">Dec 5</span>: Change 58, PPP backtest re-run with the 3-season goalie rating (test only, not model math)</h3>
-<div class="box"><b>In plain English.</b> Power-play points come out of a team's goals, so the new goalie rating moves them too, usually by 1 to 3 points on a 1+ PPP prop. Its percentages are slightly more accurate, but on the 49-night PPP replay the bets would have made less money: the live sim's PPP bets drop from +22.4 to +5.2 units, the home x1.32 version from +65.7 to +53.1. Most of the gap is a couple of dozen long-odds bets the new rating would have skipped that happened to win. That is probably luck, but it is the opposite of what goal and point bets showed, so the evidence for the goalie change on props is mixed.</div>
+<div class="box"><b>In plain English.</b> Power-play points come out of a team's goals, so the new goalie rating moves them too, usually by 1 to 3 points on a 1+ PPP prop. Its percentages are slightly more accurate, but on the 49-night PPP replay the bets would have made less money: the live sim's PPP bets drop from +22.4 to +5.2 units, the home boost version from +65.7 to +53.1. Most of the gap is a couple of dozen long-odds bets the new rating would have skipped that happened to win. That is probably luck, but it is the opposite of what goal and point bets showed, so the evidence for the goalie change on props is mixed.</div>
 <p><b>Why (user):</b> before switching on change 57, check what it does to the PPP work (Changes 43-46, 51-52).</p>
 <p><b>Script:</b> <code>research/ppp_backtest/ppp_goalie.py</code> (output <code>ppp_goalie.txt</code>). For each of the 12,740 player-games in <code>rows_all.csv</code>: the opposing goalie (the sim's on saved nights, the actual starter on rebuilt nights, as the rebuild did), its old factor (this season, pull 40, capped) and new factor (change 57), and the new 1+ PPP % = 1 &minus; (1 &minus; old %)<sup>new / old</sup>. 90 player-games had a goalie with no rating and were left as they were. Replaying the old numbers gives the original 81 bets, 26-55, +22.35u exactly.</p>
 <table>
 <tr><th>Tracker rule at the BetMGM Over, 1u</th><th>All 49 nights</th><th>Saved, Nov 16-Dec 3</th><th>Rebuilt, Oct 14-Nov 15</th></tr>
 <tr><td>Live sim, old goalies</td><td>81 bets, 26-55, +22.35u (+27.6%)</td><td>46, +15.25u</td><td>35, +7.10u</td></tr>
 <tr><td>Live sim, new goalies</td><td>69 bets, 19-50, +5.20u (+7.5%)</td><td>41, +8.35u</td><td>28, &minus;3.15u</td></tr>
-<tr><td>Home x1.32, old goalies</td><td>341 bets, 110-231, +65.69u (+19.3%)</td><td>169, +34.00u</td><td>172, +31.69u</td></tr>
-<tr><td>Home x1.32, new goalies</td><td>329 bets, 104-225, +53.08u (+16.1%)</td><td>171, +30.05u</td><td>158, +23.02u</td></tr>
+<tr><td>Home boost, old goalies</td><td>341 bets, 110-231, +65.69u (+19.3%)</td><td>169, +34.00u</td><td>172, +31.69u</td></tr>
+<tr><td>Home boost, new goalies</td><td>329 bets, 104-225, +53.08u (+16.1%)</td><td>171, +30.05u</td><td>158, +23.02u</td></tr>
 </table>
-<p>Live sim: 57 bets the same, the new rating drops 24 (+18.30u, long prices that won) and adds 12 (+1.15u). x1.32: 284 the same, drops 57 (+15.02u), adds 45 (+2.40u). Accuracy on the 3,459 priced props (log-loss): book 0.5688; live sim 0.5959 &rarr; 0.5942; x1.32 0.5850 &rarr; 0.5833 (both slightly better with the new goalies). The best home boost re-fit on 1,769 priced home PP players is x1.55 with either goalie rating (in-sample; x1.32 stays the tested setting).</p>
+<p>Live sim: 57 bets the same, the new rating drops 24 (+18.30u, long prices that won) and adds 12 (+1.15u). Home boost: 284 the same, drops 57 (+15.02u), adds 45 (+2.40u). Accuracy on the 3,459 priced props (log-loss): book 0.5688; live sim 0.5959 &rarr; 0.5942; Home boost 0.5850 &rarr; 0.5833 (both slightly better with the new goalies). The best home boost re-fit on 1,769 priced home PP players is x1.55 with either goalie rating (in-sample; 1.32 stays the tested setting).</p>
 <p><b>Reading:</b> the goalie change makes the percentages a little more accurate everywhere it was tested, and win % clearly better (change 57). Bet results are mixed: goal and point bets up, assists down (change 57), PPP down here. 24 dropped bets at about +300 swinging 18 units is within normal luck (one standard deviation is about 9 units), so this does not show the goalie change hurts PPP, but it does not show it helps either. Nothing switched on.</p>
 </div>
 
@@ -622,7 +622,7 @@ Old model: 0.90 per 60 (+31%). New model: 0.72 per 60 (+5%).</p>
 
 <div class="change"><h3><span class="date">Dec 5</span>: Change 63, a Power play tab on the Barn (not model math)</h3>
 <ul>
-<li><b>Power play tab</b> (replaces PPP test): the live model's power-play bets, the home x1.32 test and the trend rule side by side, each at 1 unit a pick, with a running-total chart, today's picks and every past pick.</li>
+<li><b>Power play tab</b> (replaces PPP test): the live model's power-play bets, the home boost test and the trend rule side by side, each at 1 unit a pick, with a running-total chart, today's picks and every past pick.</li>
 <li><b>Public site:</b> shows only finished power-play picks.</li>
 <li><b>Look:</b> the title and tabs stay in place on every tab and the colours fade from one to the next.</li>
 <li><b>Fix:</b> Game breakdown could show up empty after opening the site on another tab, until a refresh.</li>
@@ -632,7 +632,7 @@ Old model: 0.90 per 60 (+31%). New model: 0.72 per 60 (+5%).</p>
 
 <div class="change"><h3><span class="date">Dec 5</span>: Change 64, flip cards on the Power play tab (not model math)</h3>
 <ul>
-<li><b>One card per way</b> (model, x1.32, trend rule), with arrows to step through that way's picks for today only. They replace the long grid of today's cards.</li>
+<li><b>One card per way</b> (model, home boost, trend rule), with arrows to step through that way's picks for today only. They replace the long grid of today's cards.</li>
 <li><b>Public site:</b> no cards, since today's picks stay private; records and finished picks are unchanged.</li>
 <li><b>Undo:</b> REVERT_GUIDE #64.</li>
 </ul>
@@ -645,6 +645,16 @@ Old model: 0.90 per 60 (+31%). New model: 0.72 per 60 (+5%).</p>
 <li><b>Undo:</b> REVERT_GUIDE #65.</li>
 </ul>
 </div>
+<div class="change"><h3><span class="date">Dec 5</span>: Change 66, new tab order; the page opens on Tonight's bets (not model math)</h3>
+<ul>
+<li><b>What (user asked):</b> tabs are now Tonight's bets, Power play, Tracker, Game sim, Sim vs books, Model accuracy, Model history, Game breakdown, Hot skaters, Skater season stats, Goalie season stats, Cold goalies. A plain link opens on Tonight's bets; a link that names a tab still opens that tab.</li>
+<li><b>Undo:</b> REVERT_GUIDE #66.</li>
+</ul></div>
+<div class="change"><h3><span class="date">Dec 5</span>: Change 67, the PPP test is now labelled &ldquo;Home boost&rdquo; (not model math)</h3>
+<ul>
+<li><b>What (user asked):</b> the multiplier no longer appears in the labels on the Barn and public site; the Power play card, the Sim vs books columns, the notes and this history say &ldquo;home boost&rdquo;. The test itself is unchanged (home PP1/PP2, 1.32).</li>
+<li><b>Undo:</b> REVERT_GUIDE #67.</li>
+</ul></div>
 
 <h2>4. How the model works today (all changes in place)</h2>
 <table>

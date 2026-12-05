@@ -1,10 +1,10 @@
 // Change 63 (Dec 5, 2026; user): the "Power play" tab. Three ways of picking 1+ power-play point bets side by side, all scored at
-// 1 unit a bet: the live model (the real tracker), the home x1.32 boost test and the trend rule. Dataset ppp_board (tracker_data.py).
+// 1 unit a bet: the live model (the real tracker), the home boost test and the trend rule. Dataset ppp_board (tracker_data.py).
 // The long notes and accuracy tables below it come from ppptest.js. Colours checked for colour-blind safety on the dark panel.
 (function () {
   const SETS = [
     { id: 'model', name: 'Model', color: '#3987e5', how: 'The normal sim. These are real tracker bets: edge over +1.5 after shrinking.' },
-    { id: 'boost', name: 'Home boost x1.32', color: '#d95926', how: 'Test: home power-play players get a bigger chance, then the same betting rule.' },
+    { id: 'boost', name: 'Home boost', color: '#d95926', how: 'Test: home power-play players get a bigger chance, then the same betting rule.' },
     { id: 'rule', name: 'Trend rule', color: '#199e70', how: 'Test: a top-3 team power-play scorer against one of the 8 weakest penalty kills (last 10 games).' }];
   const byId = Object.fromEntries(SETS.map((s) => [s.id, s]));
   const F = { set: '', date: '', result: '', key: 'date', dir: -1, shown: 100 };
