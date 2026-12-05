@@ -30,6 +30,17 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
   // sim % -> American odds the sim would post: over 50% is a favourite (negative), 50% or under is plus money
   const simOdds = (p) => { if (p == null || !(p > 0 && p < 100)) return DASH; return p > 50 ? '-' + Math.round(100 * p / (100 - p)) : '+' + Math.round(100 * (100 - p) / p); };
   const parse = (s) => { try { return JSON.parse(s); } catch (e) { return null; } };
+  // Dec 4, 2026 (user): the PPP background test's sim % next to the live Sim % on PPP rows. Display only: nothing bets on it.
+  // Home players on PP1/PP2 get 1 - (1 - p)^1.32 (shadow.py PPP_HOME, change 46); road and no-PP players keep the live %.
+  // Side and PP unit come from the sim_box dataset (matched by game + player).
+  const PPP_HOME = 1.32, boxIdx = new WeakMap();
+  const ppp132 = (x) => {
+    if (x.market !== 'PPP' || x.sim_pct == null) return null;
+    const d = dash.data('sim_box'); if (d.status !== 'ok' || !Array.isArray(d.data)) return null;
+    if (!boxIdx.has(d.data)) boxIdx.set(d.data, new Map(d.data.map((b) => [b.game + '|' + b.name, b])));
+    const b = boxIdx.get(d.data).get(x.game + '|' + x.player); if (!b) return null;
+    return b.side === 'home' && (b.pp === 'PP1' || b.pp === 'PP2') ? Math.round(1000 * (1 - Math.pow(1 - x.sim_pct / 100, PPP_HOME))) / 10 : x.sim_pct;
+  };
 
   // ---------- Sim tab ----------
   dash.draw('sim-n', (e) => { const g = ok('sim_games'); e.textContent = g && g.length ? Number(g[0].n).toLocaleString() : DASH; if (g && g.length) mark(e, 'sim_games', 'n', 'game=' + enc(g[0].game)); });
@@ -174,7 +185,8 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
   dash.draw('edge-table', (tb) => {
     const r = eRows(); if (!r) { tb.replaceChildren(); return; }
     const k = window.nbSim.eSort, d = window.nbSim.eDir;
-    const rows = r.slice().sort((a, b) => { const x = a[k], y = b[k]; if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * d; });
+    const v = (o) => (k === 'sim132' ? ppp132(o) : o[k]);
+    const rows = r.slice().sort((a, b) => { const x = v(a), y = v(b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * d; });
     tb.replaceChildren(...rows.map((x) => {
       const tr = el('tr', x.edge > 1.5 ? 'sv-hit' : null); tr.setAttribute('data-key', enc(x.key));
       // Dec 4 (user): bold the highest price shown among DK / FD / BetMGM (ties all bold); best_book stays the tracker's DK/FD pick.
@@ -182,7 +194,7 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
       const top = Math.max(...Object.values(px).map(dec));
       const best = (b) => (px[b] != null && dec(px[b]) === top ? 'sv-best' : null);
       tr.append(el('td', null, x.selection), el('td', null, x.game.replace('@', ' @ ')), el('td', null, x.market), el('td', null, x.line == null ? DASH : String(x.line)),
-        el('td', null, pct(x.sim_pct)), el('td', null, simOdds(x.sim_pct)),
+        el('td', null, pct(x.sim_pct)), el('td', null, simOdds(x.sim_pct)), el('td', null, x.market === 'PPP' ? pct(ppp132(x)) : DASH),
         el('td', best('DK'), odds(x.dk_odds)), el('td', null, pct(x.dk_fair)), el('td', best('FD'), odds(x.fd_odds)), el('td', null, pct(x.fd_fair)), el('td', best('MGM'), odds(x.mgm_odds)), el('td', null, pct(x.mgm_fair)),
         el('td', null, pct(x.fair_pct)), el('td', null, pct(x.final_pct)), el('td', x.edge > 1.5 ? 'sv-pos' : x.edge <= -1.5 ? 'sv-neg' : null, (x.edge > 0 ? '+' : '') + x.edge.toFixed(1)),
         el('td', null, x.best_book + ' ' + odds(x.best_odds)), el('td', x.ev > 0 ? 'sv-pos' : 'sv-neg', (x.ev > 0 ? '+' : '') + x.ev.toFixed(1) + '%'),

@@ -9,6 +9,8 @@ window.nbPpp = Object.assign({ sort: 'ppp1', dir: -1, min: 5 }, window.nbPpp || 
   const mark = (e, field, key) => { e.setAttribute('data-source', 'sim_box'); e.setAttribute('data-field', field); e.setAttribute('data-where', 'key=' + enc(key)); return e; };
   const pct = (x) => (x == null ? DASH : (+x).toFixed(1) + '%');
   const simOdds = (p) => { if (p == null || !(p > 0 && p < 100)) return DASH; return p > 50 ? '-' + Math.round(100 * p / (100 - p)) : '+' + Math.round(100 * (100 - p) / p); };
+  // Dec 4, 2026 (user): the PPP background test's % (home PP1/PP2 x1.32, shadow.py change 46); display only.
+  const p132 = (x) => (x.ppp1 == null ? null : x.side === 'home' && (x.pp === 'PP1' || x.pp === 'PP2') ? Math.round(1000 * (1 - Math.pow(1 - x.ppp1 / 100, 1.32))) / 10 : x.ppp1);
   const rows = () => {
     const d = dash.data('sim_box'); if (d.status !== 'ok' || !Array.isArray(d.data)) return null;
     const g = (window.nbSim && window.nbSim.eGame) || 'all';
@@ -18,12 +20,12 @@ window.nbPpp = Object.assign({ sort: 'ppp1', dir: -1, min: 5 }, window.nbPpp || 
   dash.draw('ppp-table', (tb) => {
     const r = rows(); if (!r) { tb.replaceChildren(); return; }
     const k = window.nbPpp.sort, s = window.nbPpp.dir;
-    const val = (x) => (k === 'odds' ? x.ppp1 : x[k]);
+    const val = (x) => (k === 'odds' ? x.ppp1 : k === 'ppp132' ? p132(x) : x[k]);
     r.sort((a, b) => { const x = val(a), y = val(b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * (k === 'odds' ? -s : s); });
     tb.replaceChildren(...r.map((x) => {
       const tr = el('tr'); tr.setAttribute('data-key', enc(x.key));
       tr.append(el('td', null, x.name), el('td', null, x.team), el('td', null, x.game.replace('@', ' @ ')), el('td', null, x.pp || 'none'),
-        mark(el('td', null, pct(x.ppp1)), 'ppp1', x.key), el('td', null, simOdds(x.ppp1)),
+        mark(el('td', null, pct(x.ppp1)), 'ppp1', x.key), el('td', null, simOdds(x.ppp1)), el('td', null, pct(p132(x))),
         mark(el('td', null, x.ppp == null ? DASH : (+x.ppp).toFixed(2)), 'ppp', x.key), el('td', null, pct(x.p1)));
       return tr;
     }));
