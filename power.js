@@ -61,30 +61,37 @@
       ends.map((e) => `<text x="${x(e.p.i) + 10}" y="${e.ly}" fill="#eef3fb" font-size="12" font-weight="700">${sg(e.p.c)}u</text>`).join('') + '</svg>';
   }
 
-  const why = (x) => {
-    if (x.set === 'model') return `Sim ${pc(x.sim)} vs book ${pc(x.fair)} · edge ${sg(x.edge, 1)}`;
-    if (x.set === 'boost') return `Boosted ${pc(x.boost)} (sim ${pc(x.sim)}) vs book ${pc(x.fair)} · edge ${sg(x.edge, 1)}`;
-    return `${x.team} scorer with ${x.team_ppp} PPP · ${x.opp} penalty kill #${x.opp_rank} weakest (${Number(x.opp_ppga).toFixed(1)} allowed a game)`;
-  };
+  // change 64 (user): one bet slip per way, today's picks only, with arrows to step through them (puck time order)
+  const at = { model: 0, boost: 0, rule: 0 };
+  const deck = (D, set) => D.filter((x) => x.set === set && x.today).sort((a, b) => String(a.start_utc).localeCompare(String(b.start_utc)) ||
+    (b.edge || 0) - (a.edge || 0) || String(a.player).localeCompare(String(b.player)));
   function slip(x, also) {
     const top = (k) => { const o = x[k], q = x[k === 'dk' ? 'mgm' : 'dk']; return o != null && (q == null || dec(o) >= dec(q)); };
-    const res = { W: '<span class="sl-won">✓ Won</span>', L: '<span class="sl-lost">✗ Lost</span>', Void: 'Void' }[x.result] || et(x.start_utc);
-    return `<article class="sl-slip r${x.result}"><header><span>${esc(x.game.replace('@', ' @ '))}${x.team ? ' · ' + esc(x.team) : ''}</span><span>${res}</span></header>
-      <div class="sl-who">${esc(x.player)}</div><div class="sl-what">1+ power-play point</div>
+    const res = { W: '<span class="sl-won">✓ Won</span>', L: '<span class="sl-lost">✗ Lost</span>', Void: 'Void' }[x.result] || 'Pending';
+    const note = x.set === 'rule' ? `${x.opp} penalty kill #${x.opp_rank} weakest` : `Edge ${sg(x.edge, 1)}`;
+    const end = x.result === 'Pending' ? `<span>${x.today && x.start_utc ? et(x.start_utc) : 'To play'}</span>` : `<span class="${x.units > 0 ? 'sl-won' : x.units < 0 ? 'sl-lost' : ''}">${sg(x.units)}u</span>`;
+    return `<article class="sl-slip r${x.result}"><header><span>${esc(x.game.replace('@', ' @ '))} · ${day(x.date)}</span><span>${res}</span></header>
+      <div class="sl-who">${esc(x.player)}</div><div class="sl-what">1+ PPP</div>
       <div class="sl-books">${[['dk', 'DraftKings'], ['mgm', 'BetMGM']].map(([k, n]) => `<div class="${top(k) ? 'top' : ''}">${n}<b>${am(x[k])}</b></div>`).join('')}</div>
-      <p class="pp-why">${esc(why(x))}</p>${also.length ? `<div class="pp-also">Also picked by ${also.map((s) => `<span>${dot(s)}${byId[s].name}</span>`).join('')}</div>` : ''}</article>`;
+      <div class="sl-foot"><span>${esc(note)}</span><span>Stake 1u</span>${end}</div>
+      <div class="pp-also">${also.length ? 'Also picked by ' + also.map((s) => `<span>${dot(s)}${byId[s].name}</span>`).join('') : 'Only this way picked it'}</div></article>`;
   }
-  function tonight(D) {
-    const T = D.filter((x) => x.today);
-    const sets = {}; T.forEach((x) => { (sets[x.player] = sets[x.player] || new Set()).add(x.set); });
-    const shared = Object.values(sets).filter((s) => s.size > 1).length;
-    return `<h2 class="pp-h">Today's picks${T.length ? ' · ' + day(T[0].date) : ''}</h2>
-      <p class="ar-note">${T.length ? `${Object.keys(sets).length} players; ${shared} picked by more than one way. The better price is highlighted.` : 'No picks posted yet today.'}</p>` +
-      SETS.map((s) => {
-        const r = T.filter((x) => x.set === s.id).sort((a, b) => String(a.start_utc).localeCompare(String(b.start_utc)) || (b.edge || 0) - (a.edge || 0));
-        return `<h3 class="pp-set">${dot(s.id)}${s.name}<span class="ar-mut">${r.length} pick${r.length === 1 ? '' : 's'}</span></h3>
-          <div class="sl-grid pp-slips">${r.map((x) => slip(x, [...sets[x.player]].filter((k) => k !== s.id))).join('') || '<p class="ar-mut">None today.</p>'}</div>`;
-      }).join('');
+  function holder(D, s) {
+    const r = deck(D, s.id), n = r.length;
+    at[s.id] = n ? ((at[s.id] % n) + n) % n : 0;
+    const x = r[at[s.id]];
+    const also = x ? SETS.map((o) => o.id).filter((id) => id !== s.id && D.some((y) => y.set === id && y.date === x.date && y.player === x.player)) : [];
+    const arrow = (step, glyph, label) => `<button type="button" class="pp-arrow" data-pstep="${step}" data-pway="${s.id}" aria-label="${label} ${s.name} pick" ${n < 2 ? 'disabled' : ''}>${glyph}</button>`;
+    return `<h3 class="pp-set">${dot(s.id)}${s.name}</h3>
+      ${x ? slip(x, also) : '<article class="sl-slip pp-empty">' + 'No picks today.' + '</article>'}
+      <div class="pp-nav">${arrow(-1, '‹', 'Previous')}<span class="ar-mut" aria-live="polite">${n ? at[s.id] + 1 : 0} of ${n}</span>${arrow(1, '›', 'Next')}</div>`;
+  }
+  function decks(D) {
+    if (pub()) return '';   // today's picks stay off the public page
+    const T = D.filter((x) => x.today), players = new Set(T.map((x) => x.player)).size;
+    const head = T.length ? `Today's picks \u00b7 ${players} players (${day(T[0].date)})` : "Today's picks";
+    return `<h2 class="pp-h">${head}</h2><p class="ar-note">Use the arrows to move through each way's picks for today. The better price is highlighted.</p>
+      <div class="pp-decks">${SETS.map((s) => `<div class="pp-deck" data-pdeck="${s.id}">${holder(D, s)}</div>`).join('')}</div>`;
   }
 
   const sel = (k, label, opts, f) => `<select class="dash-select" data-pf="${k}" aria-label="${label}"><option value="">${label}: all</option>` +
@@ -114,7 +121,7 @@
     const D = d.data;
     e.innerHTML = `<div class="pp-scores">${SETS.map((s) => scoreCard(s, D.filter((x) => x.set === s.id))).join('')}</div>
       <div class="ar-card"><div class="ar-lab">Running total, 1u a pick</div>${race(D)}</div>
-      ${pub() ? '<p class="ar-note">Only finished picks are shown on this page.</p>' : tonight(D)}
+      ${decks(D)}
       <div data-ppp-history>${history(D)}</div>`;
   });
   const redraw = () => { const h = document.querySelector('[data-ppp-history]'), d = dash.data('ppp_board'); if (h && d.status === 'ok') h.innerHTML = history(d.data); };
@@ -122,6 +129,14 @@
     const s = ev.target.closest('[data-ps]');
     if (s) { const k = s.getAttribute('data-ps'); if (F.key === k) F.dir *= -1; else { F.key = k; F.dir = ['set', 'player', 'game'].includes(k) ? 1 : -1; } redraw(); }
     else if (ev.target.closest('[data-pmore]')) { F.shown += 200; redraw(); }
+    const a = ev.target.closest('[data-pstep]'), d = dash.data('ppp_board');
+    if (a && d.status === 'ok') {
+      const set = a.getAttribute('data-pway'), step = a.getAttribute('data-pstep');
+      at[set] += Number(step);
+      const box = document.querySelector(`[data-pdeck="${set}"]`);
+      box.innerHTML = holder(d.data, byId[set]);
+      box.querySelector(`[data-pstep="${step}"]`).focus({ preventScroll: true });
+    }
   });
   document.addEventListener('change', (ev) => {
     const k = ev.target.getAttribute && ev.target.getAttribute('data-pf');
