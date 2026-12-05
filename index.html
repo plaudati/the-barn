@@ -190,15 +190,16 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
 .nb-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
 .nb-dobbar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; justify-content: space-between; margin: var(--cds-gap-xl) 0 0; padding: var(--cds-pad-md); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
 </style>
+<link rel="stylesheet" href="ledger.css">
 
 <div class="nb">
   <header class="nb-hero" id="hero">
   <h1 class="nb-title" id="title">The Barn · Sat Dec 5</h1>
-  <p class="nb-sub">Projected goalies and lines from DailyFaceoff — <b>15 of 24 goalies confirmed</b> (Gibson, Swayman, Schmid, Fowler, Talbot, Saros, Allen, Silovs, Thompson, Cooley, Ullmark, Stolarz, Woll, Forsberg, Oettinger); Bussi (CAR) and Gustavsson (MIN) likely, the rest unconfirmed, as of about 4:45 PM ET. <b>Afternoon update:</b> CBJ-NSH, NJD-PIT and WSH-CGY re-simmed with fresh lines about 1:52 PM; DraftKings power-play point prices added for MIN-PHI and CGY-WSH. PHI-MIN and TBL-OTT were re-simmed about 4:55 PM ET (PHI-MIN now has Woll and Gustavsson in goal; TBL-OTT has Tampa's new lines). <b>Late-afternoon update:</b> UTA-LAK and DAL-VAN re-simmed about 4:45 PM (Forsberg now starts for LA; Oettinger confirmed for DAL), and BetMGM PPP prices pulled for the seven later games. Actual lines and hot skaters from DobberHockey. Season stats from Hockey-Reference and ESPN through Dec 4; season xG from your MoneyPuck files (through Dec 4). <b>Morning run:</b> all 12 games simmed at about 11:10 AM ET with the lineup answers (Wallinder, DET, out; Pastrnak, Colton, Drury, McKenna and Fox playing). Props and game lines pulled about 11:02 AM ET. DraftKings 1+ power-play point prices for CAR-TOR, BOS-DET and MTL-FLA were added about 12:15 PM ET and re-priced (no new sim needed).</p>
-  <p class="nb-take" id="takeaway">Highest blended scoring matchup: <b data-draw="take-game">—</b> at <b data-draw="take-total">—</b> goals per game. Weakest projected goalie on the slate: <b data-draw="take-goalie">—</b> (<b data-draw="take-sv">—</b> SV%).</p>
   </header>
 
   <div class="nb-tabs" role="tablist" id="tabs">
+    <button class="nb-tab" role="tab" type="button" data-tab="tab-ppp" aria-selected="false">Power play</button>
+    <button class="nb-tab" role="tab" type="button" data-tab="tab-tracker" aria-selected="false">Tracker</button>
     <button class="nb-tab" role="tab" type="button" data-tab="tab-board" aria-selected="true">Game breakdown</button>
     <button class="nb-tab" role="tab" type="button" data-tab="tab-hot" aria-selected="false">Hot skaters playing Saturday</button>
     <button class="nb-tab" role="tab" type="button" data-tab="tab-sk" aria-selected="false">Skater season stats</button>
@@ -207,9 +208,21 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
     <button class="nb-tab" role="tab" type="button" data-tab="tab-sim" aria-selected="false">Game sim</button>
     <button class="nb-tab" role="tab" type="button" data-tab="tab-edge" aria-selected="false">Sim vs books</button>
     <button class="nb-tab" role="tab" type="button" data-tab="tab-model" aria-selected="false">Model accuracy</button>
-    <button class="nb-tab" role="tab" type="button" data-tab="tab-ppp" aria-selected="false">PPP test</button>
     <button class="nb-tab" role="tab" type="button" data-tab="tab-history" aria-selected="false">Model history</button>
   </div>
+
+  <div class="nb-intro" id="intro">
+  <p class="nb-sub">Projected goalies and lines from DailyFaceoff — <b>15 of 24 goalies confirmed</b> (Gibson, Swayman, Schmid, Fowler, Talbot, Saros, Allen, Silovs, Thompson, Cooley, Ullmark, Stolarz, Woll, Forsberg, Oettinger); Bussi (CAR) and Gustavsson (MIN) likely, the rest unconfirmed, as of about 4:45 PM ET. <b>Afternoon update:</b> CBJ-NSH, NJD-PIT and WSH-CGY re-simmed with fresh lines about 1:52 PM; DraftKings power-play point prices added for MIN-PHI and CGY-WSH. PHI-MIN and TBL-OTT were re-simmed about 4:55 PM ET (PHI-MIN now has Woll and Gustavsson in goal; TBL-OTT has Tampa's new lines). <b>Late-afternoon update:</b> UTA-LAK and DAL-VAN re-simmed about 4:45 PM (Forsberg now starts for LA; Oettinger confirmed for DAL), and BetMGM PPP prices pulled for the seven later games. Actual lines and hot skaters from DobberHockey. Season stats from Hockey-Reference and ESPN through Dec 4; season xG from your MoneyPuck files (through Dec 4). <b>Morning run:</b> all 12 games simmed at about 11:10 AM ET with the lineup answers (Wallinder, DET, out; Pastrnak, Colton, Drury, McKenna and Fox playing). Props and game lines pulled about 11:02 AM ET. DraftKings 1+ power-play point prices for CAR-TOR, BOS-DET and MTL-FLA were added about 12:15 PM ET and re-priced (no new sim needed).</p>
+  <p class="nb-take" id="takeaway">Highest blended scoring matchup: <b data-draw="take-game">—</b> at <b data-draw="take-total">—</b> goals per game. Weakest projected goalie on the slate: <b data-draw="take-goalie">—</b> (<b data-draw="take-sv">—</b> SV%).</p>
+  </div>
+
+  <section id="tab-tonight" hidden>
+    <div data-draw="tonight" data-source="tonight"></div>
+  </section>
+
+  <section id="tab-tracker" hidden>
+    <div data-draw="tracker" data-source="tracker"></div>
+  </section>
 
   <section id="tab-board">
   <div class="nb-bar">
@@ -519,13 +532,10 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
   </section>
 
   <section id="tab-ppp" hidden>
-    <div class="sv"><div class="sv-wrap">
-      <header>
-        <h1 class="sv-h1">PPP test</h1>
-        <p class="sv-lede">Everything on 1+ power-play point (PPP) bets: the home power-play boost (x1.32) running in the background, every bet it would have made and how they did, how it was picked, and how accurate the live sim is on PPP. The background test is never bet.</p>
-      </header>
-      <div id="ppp-test" data-draw="ppp-test" data-source="shadow_ppp"></div>
-    </div></div>
+    <div data-draw="power" data-source="ppp_board"></div>
+    <details class="pp-more"><summary>How these were tested, and how accurate the sim is on power-play points</summary>
+      <div class="sv"><div class="sv-wrap"><div id="ppp-test" data-draw="ppp-test" data-source="shadow_ppp"></div></div></div>
+    </details>
   </section>
 
   <section id="tab-model" hidden>
@@ -726,22 +736,35 @@ dash.calc('hot_view', {
       dash.draw('lastgame-note'); dash.draw('lastgame');
     });
   });
-  const showTab = (id) => {
+  const paintTab = (id) => {
     document.querySelectorAll('.nb-tab').forEach((b) => b.setAttribute('aria-selected', b.dataset.tab === id ? 'true' : 'false'));
-    document.querySelectorAll('#tab-board, #tab-hot, #tab-sk, #tab-gk, #tab-cold, #tab-sim, #tab-edge, #tab-model, #tab-ppp, #tab-history').forEach((sec) => { sec.hidden = sec.id !== id; });
+    document.querySelectorAll('#tab-tonight, #tab-tracker, #tab-board, #tab-hot, #tab-sk, #tab-gk, #tab-cold, #tab-sim, #tab-edge, #tab-model, #tab-ppp, #tab-history').forEach((sec) => { sec.hidden = sec.id !== id; });
     dash.setLink(id);
+    const root = document.querySelector('.nb');
+    root.classList.toggle('nb-skin-arena', id === 'tab-tracker' || id === 'tab-ppp'); root.classList.toggle('nb-skin-slips', id === 'tab-tonight');
+    if (id === 'tab-tracker') dash.draw('tracker');
+    if (id === 'tab-tonight') dash.draw('tonight');
     if (id === 'tab-hot') { dash.draw('hot'); dash.draw('hot-count'); dash.draw('hot-best'); }
     if (id === 'tab-sk') { dash.draw('sk-table'); dash.draw('sk-count'); }
     if (id === 'tab-gk') { dash.draw('gk-table'); dash.draw('gk-count'); }
     if (id === 'tab-cold') { dash.draw('cold-table'); dash.draw('cold-count'); }
     if (id === 'tab-sim') { dash.draw('sim-games'); dash.draw('sim-n'); }
     if (id === 'tab-model') { dash.draw('model-summary'); }
-    if (id === 'tab-ppp') { dash.draw('ppp-test'); }
+    if (id === 'tab-ppp') { dash.draw('power'); dash.draw('ppp-test'); }
+    document.getElementById('intro').hidden = id !== 'tab-board';
+    // change 63: draws inside a hidden tab are skipped when the page loads on another tab, so Game breakdown stayed empty until a refresh
+    if (id === 'tab-board') new Set([...document.querySelectorAll('#tab-board [data-draw], #intro [data-draw]')].map((e) => e.dataset.draw)).forEach((n) => dash.draw(n));
     if (id === 'tab-history' && window.loadHistory) window.loadHistory();
     if (id === 'tab-edge') { ['edge-game','edge-count','edge-5','edge-top','edge-ml','edge-table','ppp-table','ppp-count'].forEach((n) => dash.draw(n)); }
   };
+  // change 63: cross-fade between tabs (their colours differ); instant where the browser cannot, or if motion is turned down
+  const showTab = (id) => {
+    const go = () => { paintTab(id); const t = document.getElementById('tabs'); if (t.getBoundingClientRect().top < 0) t.scrollIntoView(); };
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { go(); return; }
+    const v = document.startViewTransition(go); v.ready.catch(() => {}); v.finished.catch(() => {});   // a quick second click skips the first fade
+  };
   document.querySelectorAll('.nb-tab').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.tab)));
-  if (['#tab-hot', '#tab-sk', '#tab-gk', '#tab-cold', '#tab-sim', '#tab-edge', '#tab-model', '#tab-ppp', '#tab-history'].includes(location.hash)) showTab(location.hash.slice(1));
+  if (['#tab-tonight', '#tab-tracker', '#tab-hot', '#tab-sk', '#tab-gk', '#tab-cold', '#tab-sim', '#tab-edge', '#tab-model', '#tab-ppp', '#tab-history'].includes(location.hash)) paintTab(location.hash.slice(1));
   const lowFirst = ['rank', 'name', 'team', 'opp', 'unit', 'opp_sv', 'opp_pk', 'flags'];
   document.querySelectorAll('#hot-table th[data-hsort]').forEach((th) => {
     th.addEventListener('click', () => {
@@ -1249,7 +1272,9 @@ dash.calc('hot_view', {
 <script src="history.js"></script>
 <script src="ppp.js"></script>
 <script src="ppptest.js"></script>
+<script src="tracker.js"></script>
+<script src="power.js"></script>
 
-<footer class="barn-public"><b>The Barn</b> · built Dec 5, 2026, 5:04 PM (Eastern) for 2026-12-05. For fun among friends: <b>not betting advice</b>, no guarantees, and prices move after they are pulled. Data: <a href="https://moneypuck.com">MoneyPuck.com</a> (expected goals and season stats), ESPN, Hockey-Reference, DailyFaceoff (projected lines and goalies), DobberHockey (actual lines, hot skaters), DraftKings / FanDuel / BetMGM prices via The Odds API and BettingPros, NHL.com shift and play-by-play data.</footer>
+<footer class="barn-public"><b>The Barn</b> · built Dec 5, 2026, 5:32 PM (Eastern) for 2026-12-05. For fun among friends: <b>not betting advice</b>, no guarantees, and prices move after they are pulled. Data: <a href="https://moneypuck.com">MoneyPuck.com</a> (expected goals and season stats), ESPN, Hockey-Reference, DailyFaceoff (projected lines and goalies), DobberHockey (actual lines, hot skaters), DraftKings / FanDuel / BetMGM prices via The Odds API and BettingPros, NHL.com shift and play-by-play data.</footer>
 <script>dash._all();</script>
 </body></html>

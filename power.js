@@ -1,0 +1,130 @@
+// Change 63 (Dec 5, 2026; user): the "Power play" tab. Three ways of picking 1+ power-play point bets side by side, all scored at
+// 1 unit a bet: the live model (the real tracker), the home x1.32 boost test and the trend rule. Dataset ppp_board (tracker_data.py).
+// The long notes and accuracy tables below it come from ppptest.js. Colours checked for colour-blind safety on the dark panel.
+(function () {
+  const SETS = [
+    { id: 'model', name: 'Model', color: '#3987e5', how: 'The normal sim. These are real tracker bets: edge over +1.5 after shrinking.' },
+    { id: 'boost', name: 'Home boost x1.32', color: '#d95926', how: 'Test: home power-play players get a bigger chance, then the same betting rule.' },
+    { id: 'rule', name: 'Trend rule', color: '#199e70', how: 'Test: a top-3 team power-play scorer against one of the 8 weakest penalty kills (last 10 games).' }];
+  const byId = Object.fromEntries(SETS.map((s) => [s.id, s]));
+  const F = { set: '', date: '', result: '', key: 'date', dir: -1, shown: 100 };
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const am = (o) => (o == null ? '—' : (o > 0 ? '+' : '') + o);
+  const dec = (o) => (o > 0 ? 1 + o / 100 : 1 + 100 / -o);
+  const sg = (v, d) => (v == null ? '—' : (v > 0.0001 ? '+' : v < -0.0001 ? '−' : '') + Math.abs(v).toFixed(d == null ? 2 : d));
+  const day = (d) => new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const et = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET' : '');
+  const pc = (v) => (v == null ? '—' : Number(v).toFixed(1) + '%');
+  const pub = () => !!window.BARN_PUBLIC;
+  const dot = (s) => `<i class="pp-dot" style="background:${byId[s].color}"></i>`;
+
+  function tally(r) {
+    const g = r.filter((x) => x.result === 'W' || x.result === 'L'), w = g.filter((x) => x.result === 'W').length;
+    const u = g.reduce((a, x) => a + (x.units || 0), 0);
+    return { w, l: g.length - w, n: g.length, u, per: g.length ? 100 * u / g.length : null, pend: r.filter((x) => x.result === 'Pending').length,
+      since: r.length ? r.map((x) => x.date).sort()[0] : null };
+  }
+  const scoreCard = (s, r) => {
+    const t = tally(r);
+    return `<div class="ar-card pp-score" style="border-top:3px solid ${s.color}"><div class="ar-lab">${dot(s.id)}${s.name}</div>
+      <div class="ar-hero ${!t.n ? 'ar-mut' : t.u >= 0 ? 'ar-pos' : 'ar-neg'}">${t.n ? sg(t.u) + 'u' : '—'}</div>
+      <div class="ar-mini"><div><b>${t.w}-${t.l}</b><span class="ar-lab">Record</span></div><div><b>${t.per == null ? '—' : sg(t.per, 1) + '%'}</b><span class="ar-lab">Per bet</span></div>
+        <div><b>${pub() ? t.n : t.pend}</b><span class="ar-lab">${pub() ? 'Graded' : 'Pending'}</span></div></div>
+      <p class="ar-note">${s.how}${t.since ? ' Since ' + day(t.since) + '.' : ''}</p></div>`;
+  };
+
+  function race(D) {
+    const days = [...new Set(D.filter((x) => x.result === 'W' || x.result === 'L').map((x) => x.date))].sort();
+    if (!days.length) return '<p class="ar-mut">Nothing graded yet.</p>';
+    const lines = SETS.map((s) => {
+      const r = D.filter((x) => x.set === s.id && (x.result === 'W' || x.result === 'L'));
+      if (!r.length) return { s, pts: [] };
+      const first = days.indexOf(r.map((x) => x.date).sort()[0]);
+      let c = 0;
+      return { s, pts: [{ i: first, c: 0 }].concat(days.slice(first).map((d, k) => {
+        const x = r.filter((y) => y.date === d), u = x.reduce((a, y) => a + (y.units || 0), 0); c += u;
+        return { i: first + k + 1, c, d, u, w: x.filter((y) => y.result === 'W').length, n: x.length };
+      })) };
+    });
+    const vals = [0].concat(...lines.map((l) => l.pts.map((p) => p.c))), lo = Math.min(...vals), hi = Math.max(...vals), sp = hi - lo || 1;
+    const W = 700, H = 200, x = (i) => 46 + (W - 130) * i / Math.max(days.length, 1), y = (v) => 18 + (H - 48) * (hi - v) / sp, every = Math.ceil(days.length / 7);
+    // keep the end labels from sitting on top of each other
+    const ends = lines.filter((l) => l.pts.length).map((l) => { const p = l.pts[l.pts.length - 1]; return { l, p, ly: y(p.c) + 4 }; }).sort((a, b) => a.ly - b.ly);
+    ends.forEach((e, i) => { if (i && e.ly < ends[i - 1].ly + 14) e.ly = ends[i - 1].ly + 14; });
+    return `<div class="pp-legend">${lines.map((l) => `<span>${dot(l.s.id)}${l.s.name}${l.pts.length ? '' : ' (nothing graded yet)'}</span>`).join('')}</div>
+      <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Running units for each way of picking">
+      <line x1="46" x2="${W - 84}" y1="${y(0)}" y2="${y(0)}" stroke="#25324a"/><text x="6" y="${y(0) + 4}" fill="#8fa0bd" font-size="11">0u</text>` +
+      days.map((d, i) => ((days.length - 1 - i) % every === 0 ? `<text x="${x(i + 1)}" y="${H - 6}" text-anchor="middle" fill="#8fa0bd" font-size="11">${day(d)}</text>` : '')).join('') +
+      lines.filter((l) => l.pts.length).map((l) => `<polyline fill="none" stroke="${l.s.color}" stroke-width="2" points="${l.pts.map((p) => x(p.i) + ',' + y(p.c)).join(' ')}"/>` +
+        l.pts.filter((p) => p.d).map((p) => `<g data-tip="${l.s.name}, ${day(p.d)}: ${p.w}-${p.n - p.w}, ${sg(p.u)}u that day, ${sg(p.c)}u total"><circle cx="${x(p.i)}" cy="${y(p.c)}" r="10" fill="transparent"/>
+          <circle cx="${x(p.i)}" cy="${y(p.c)}" r="4" fill="${l.s.color}" stroke="#131c2e" stroke-width="2"/></g>`).join('')).join('') +
+      ends.map((e) => `<text x="${x(e.p.i) + 10}" y="${e.ly}" fill="#eef3fb" font-size="12" font-weight="700">${sg(e.p.c)}u</text>`).join('') + '</svg>';
+  }
+
+  const why = (x) => {
+    if (x.set === 'model') return `Sim ${pc(x.sim)} vs book ${pc(x.fair)} · edge ${sg(x.edge, 1)}`;
+    if (x.set === 'boost') return `Boosted ${pc(x.boost)} (sim ${pc(x.sim)}) vs book ${pc(x.fair)} · edge ${sg(x.edge, 1)}`;
+    return `${x.team} scorer with ${x.team_ppp} PPP · ${x.opp} penalty kill #${x.opp_rank} weakest (${Number(x.opp_ppga).toFixed(1)} allowed a game)`;
+  };
+  function slip(x, also) {
+    const top = (k) => { const o = x[k], q = x[k === 'dk' ? 'mgm' : 'dk']; return o != null && (q == null || dec(o) >= dec(q)); };
+    const res = { W: '<span class="sl-won">✓ Won</span>', L: '<span class="sl-lost">✗ Lost</span>', Void: 'Void' }[x.result] || et(x.start_utc);
+    return `<article class="sl-slip r${x.result}"><header><span>${esc(x.game.replace('@', ' @ '))}${x.team ? ' · ' + esc(x.team) : ''}</span><span>${res}</span></header>
+      <div class="sl-who">${esc(x.player)}</div><div class="sl-what">1+ power-play point</div>
+      <div class="sl-books">${[['dk', 'DraftKings'], ['mgm', 'BetMGM']].map(([k, n]) => `<div class="${top(k) ? 'top' : ''}">${n}<b>${am(x[k])}</b></div>`).join('')}</div>
+      <p class="pp-why">${esc(why(x))}</p>${also.length ? `<div class="pp-also">Also picked by ${also.map((s) => `<span>${dot(s)}${byId[s].name}</span>`).join('')}</div>` : ''}</article>`;
+  }
+  function tonight(D) {
+    const T = D.filter((x) => x.today);
+    const sets = {}; T.forEach((x) => { (sets[x.player] = sets[x.player] || new Set()).add(x.set); });
+    const shared = Object.values(sets).filter((s) => s.size > 1).length;
+    return `<h2 class="pp-h">Today's picks${T.length ? ' · ' + day(T[0].date) : ''}</h2>
+      <p class="ar-note">${T.length ? `${Object.keys(sets).length} players; ${shared} picked by more than one way. The better price is highlighted.` : 'No picks posted yet today.'}</p>` +
+      SETS.map((s) => {
+        const r = T.filter((x) => x.set === s.id).sort((a, b) => String(a.start_utc).localeCompare(String(b.start_utc)) || (b.edge || 0) - (a.edge || 0));
+        return `<h3 class="pp-set">${dot(s.id)}${s.name}<span class="ar-mut">${r.length} pick${r.length === 1 ? '' : 's'}</span></h3>
+          <div class="sl-grid pp-slips">${r.map((x) => slip(x, [...sets[x.player]].filter((k) => k !== s.id))).join('') || '<p class="ar-mut">None today.</p>'}</div>`;
+      }).join('');
+  }
+
+  const sel = (k, label, opts, f) => `<select class="dash-select" data-pf="${k}" aria-label="${label}"><option value="">${label}: all</option>` +
+    opts.map((o) => `<option value="${esc(o)}" ${F[k] === o ? 'selected' : ''}>${esc(f ? f(o) : o)}</option>`).join('') + '</select>';
+  const th = (k, t, l) => `<th class="${l ? 'l' : ''}"><button type="button" data-ps="${k}" class="${F.key === k ? 'on' : ''}">${t}${F.key === k ? (F.dir < 0 ? ' ▼' : ' ▲') : ''}</button></th>`;
+  function history(D) {
+    const r = D.filter((x) => (!F.set || x.set === F.set) && (!F.date || x.date === F.date) && (!F.result || x.result === F.result));
+    r.sort((a, b) => { const p = a[F.key], q = b[F.key]; if (p == null && q == null) return 0; if (p == null) return 1; if (q == null) return -1;
+      return (p > q ? 1 : p < q ? -1 : String(a.player).localeCompare(String(b.player)) * F.dir) * F.dir; });
+    const t = tally(r);
+    const price = (x, k) => (x[k] == null ? '<span class="ar-mut">·</span>' : x.odds === x[k] ? `<span class="ar-best">${am(x[k])}</span>` : am(x[k]));
+    const res = (x) => ({ W: '<span class="ar-pos">✓ Won</span>', L: '<span class="ar-neg">✗ Lost</span>', Void: '<span class="ar-mut">Void</span>' }[x.result] || '<span class="ar-mut">Pending</span>');
+    return `<h2 class="pp-h">Every power-play pick</h2>
+      <div class="ar-filters">${sel('set', 'Way', SETS.map((s) => s.id), (s) => byId[s].name)}${sel('date', 'Date', [...new Set(D.map((x) => x.date))].sort().reverse(), day)}${sel('result', 'Result', pub() ? ['W', 'L', 'Void'] : ['W', 'L', 'Pending', 'Void'])}
+        <span class="ar-mut">${r.length} picks · ${t.w}-${t.l} · ${sg(t.u)}u</span></div>
+      <div class="ar-card" style="padding:6px"><div class="ar-scroll"><table class="ar-table"><thead><tr>${th('date', 'Date', 1)}${th('set', 'Way', 1)}${th('player', 'Player', 1)}${th('game', 'Game', 1)}${th('dk', 'DraftKings')}${th('mgm', 'BetMGM')}${th('edge', 'Edge')}${th('result', 'Result')}${th('units', 'Units')}</tr></thead><tbody>` +
+      (r.slice(0, F.shown).map((x) => `<tr><td class="l ar-mut">${day(x.date)}</td><td class="l">${dot(x.set)}${byId[x.set].name}</td><td class="l"><b>${esc(x.player)}</b></td><td class="l ar-mut">${esc(x.game.replace('@', ' @ '))}</td>
+        <td>${price(x, 'dk')}</td><td>${price(x, 'mgm')}</td><td>${x.edge == null ? '<span class="ar-mut">·</span>' : sg(x.edge, 1)}</td><td>${res(x)}</td>
+        <td class="${x.units > 0 ? 'ar-pos' : x.units < 0 ? 'ar-neg' : 'ar-mut'}">${sg(x.units)}</td></tr>`).join('') || '<tr><td class="l" colspan="9">No picks match.</td></tr>') +
+      `</tbody></table></div>${r.length > F.shown ? `<button type="button" class="ar-more" data-pmore>Show more (${r.length - F.shown} left)</button>` : ''}</div>
+      <p class="ar-note">1 unit a pick for all three, so they compare fairly. The highlighted price is the one the pick is scored at. The trend rule has no edge number: it does not use the sim.</p>`;
+  }
+
+  dash.draw('power', (e) => {
+    const d = dash.data('ppp_board');
+    if (d.status !== 'ok' || !Array.isArray(d.data)) { e.innerHTML = '<p class="ar-mut">No power-play data yet.</p>'; return; }
+    const D = d.data;
+    e.innerHTML = `<div class="pp-scores">${SETS.map((s) => scoreCard(s, D.filter((x) => x.set === s.id))).join('')}</div>
+      <div class="ar-card"><div class="ar-lab">Running total, 1u a pick</div>${race(D)}</div>
+      ${pub() ? '<p class="ar-note">Only finished picks are shown on this page.</p>' : tonight(D)}
+      <div data-ppp-history>${history(D)}</div>`;
+  });
+  const redraw = () => { const h = document.querySelector('[data-ppp-history]'), d = dash.data('ppp_board'); if (h && d.status === 'ok') h.innerHTML = history(d.data); };
+  document.addEventListener('click', (ev) => {
+    const s = ev.target.closest('[data-ps]');
+    if (s) { const k = s.getAttribute('data-ps'); if (F.key === k) F.dir *= -1; else { F.key = k; F.dir = ['set', 'player', 'game'].includes(k) ? 1 : -1; } redraw(); }
+    else if (ev.target.closest('[data-pmore]')) { F.shown += 200; redraw(); }
+  });
+  document.addEventListener('change', (ev) => {
+    const k = ev.target.getAttribute && ev.target.getAttribute('data-pf');
+    if (k) { F[k] = ev.target.value; F.shown = 100; redraw(); }
+  });
+})();

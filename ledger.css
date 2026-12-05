@@ -1,0 +1,100 @@
+/* Change 62 (Dec 5, 2026; user): "Ledger" look for the Barn; the Tracker tab is "Arena" and Tonight's bets is "Bet slips". */
+.nb { --lg-serif:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif; --color-bg:#fffdf8; --color-panel:#fffdf8; --color-fg:#1d2321; --color-fg-muted:#61655e;
+  --color-border-line:#e4ddcd; --color-ok:#12703c; --color-bad:#a92f24; --nb-page:#faf7f0; font-variant-numeric:tabular-nums; }
+body:has(.nb) { background:#faf7f0; }
+.nb .nb-title { font-family:var(--lg-serif); font-size:40px; font-weight:600; border-bottom:2px solid var(--color-fg); padding-bottom:8px; margin-bottom:10px; }
+.nb .nb-h2, .nb .nb-h3, .nb .nb-detail-h, .nb .nb-team, .nb .nb-big { font-family:var(--lg-serif); }
+.nb .nb-h2 { font-size:22px; }
+.nb .nb-take { font-family:var(--lg-serif); font-size:18px; line-height:1.45; }
+.nb .nb-tab[aria-selected="true"] { border-bottom-color:#17483a; font-weight:700; }
+.nb .nb-game, .nb .nb-card, .nb .nb-stat, .nb .nb-pcell, .nb .nb-scroll, .nb .nb-dobbar, .nb .dash-select { border-radius:4px; }
+.nb .dash-select { background:#fffdf8; }
+.nb .nb-scroll { background:#fffdf8; }
+.nb .nb-table thead th { background:#fffdf8; border-bottom:2px solid var(--color-fg); text-transform:uppercase; font-size:11px; letter-spacing:.05em; }
+.nb .sv, .sv { --sv-bg:transparent; --sv-panel:#fffdf8; --sv-ink:#1d2321; --sv-muted:#61655e; --sv-rule:#e4ddcd; --sv-soft:#f1ece0;
+  --sv-disp:"Iowan Old Style",Palatino,"Palatino Linotype",Georgia,serif; color-scheme:light; }
+.sv { padding-left:0; padding-right:0; }
+.sv-sheet, .sv-notes, .sv-tile { border-radius:4px; }
+.sv table thead th { border-bottom:2px solid var(--sv-ink); }
+
+/* ---------- Tracker tab: Arena ---------- */
+.nb.nb-skin-arena.nb-skin-arena { --color-bg:#131c2e; --color-panel:#131c2e; --color-fg:#eef3fb; --color-fg-muted:#8fa0bd; --color-border-line:#25324a;
+  --color-ok:#3ddc84; --color-bad:#ff6b6b; --nb-page:#0b1220; background:#0b1220; color:#eef3fb; color-scheme:dark; }
+body:has(.nb.nb-skin-arena) { background:#0b1220; }
+.nb.nb-skin-arena .nb-hero { background:none; color:#eef3fb; border:0; border-radius:0; padding:0; }
+.nb.nb-skin-arena .nb-title { color:#eef3fb; border-bottom-color:#c8102e; }
+.nb.nb-skin-arena .nb-tab { color:#8fa0bd; }
+.nb.nb-skin-arena .nb-tab[aria-selected="true"] { color:#eef3fb; border-bottom-color:#5bb8ff; }
+.nb.nb-skin-arena .dash-select { background:#131c2e; color:#eef3fb; border-color:#25324a; border-radius:8px; }
+.ar-board { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2fr); gap:14px; margin:0 0 14px; }
+@media (max-width:760px) { .ar-board { grid-template-columns:1fr; } }
+.ar-card { background:#131c2e; border:1px solid #25324a; border-radius:14px; padding:16px; min-width:0; }
+.ar-lab { color:#8fa0bd; font-size:11px; text-transform:uppercase; letter-spacing:.08em; }
+.ar-hero { font-size:52px; font-weight:800; line-height:1.1; }
+.ar-mini { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:12px; }
+.ar-mini b { display:block; font-size:20px; }
+.ar-filters { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:0 0 12px; }
+.ar-scroll { overflow-x:auto; }
+.ar-table { width:100%; border-collapse:collapse; font-size:13px; }
+.ar-table th, .ar-table td { padding:8px 9px; text-align:right; white-space:nowrap; }
+.ar-table td { border-top:1px solid #25324a; }
+.ar-table .l { text-align:left; }
+.ar-table th button { font:600 11px/1 var(--font-anthropic-sans); text-transform:uppercase; letter-spacing:.05em; color:#8fa0bd; background:none; border:0; padding:0; cursor:pointer; }
+.ar-table th button.on { color:#eef3fb; }
+.ar-pos { color:#3ddc84; } .ar-neg { color:#ff6b6b; } .ar-mut { color:#8fa0bd; }
+.ar-best { background:#1d3a5c; border-radius:6px; padding:2px 7px; font-weight:700; }
+.ar-more { font:inherit; font-size:13px; margin:12px auto 2px; display:block; background:none; color:#eef3fb; border:1px solid #25324a; border-radius:99px; padding:7px 18px; cursor:pointer; }
+.ar-note { color:#8fa0bd; font-size:12px; margin:10px 2px 0; }
+
+/* ---------- Tonight's bets tab: Bet slips ---------- */
+.nb.nb-skin-slips.nb-skin-slips { --color-bg:#fff; --color-panel:#fff; --color-fg:#141a26; --color-fg-muted:#667089; --color-border-line:#e3e7ee; --nb-page:#eef1f6; background:#eef1f6; color:#141a26; }
+body:has(.nb.nb-skin-slips) { background:#eef1f6; }
+.nb.nb-skin-slips .nb-hero { background:none; color:#141a26; border:0; border-radius:0; padding:0; }
+.nb.nb-skin-slips .nb-title { color:#141a26; border-bottom-color:#4a3aa7; }
+.nb.nb-skin-slips .nb-tab[aria-selected="true"] { color:#141a26; border-bottom-color:#4a3aa7; }
+.sl-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:0 0 14px; }
+.sl-st, .sl-slip { background:#fff; border-radius:16px; padding:14px 16px; }
+.sl-st b { display:block; font-size:28px; letter-spacing:-.02em; } .sl-st small { color:#667089; }
+.sl-bar { display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; }
+.sl-chips { display:flex; flex-wrap:wrap; gap:6px; }
+.sl-chips button { font:inherit; font-size:13px; border:1px solid #e3e7ee; background:#fff; color:#141a26; border-radius:99px; padding:6px 13px; cursor:pointer; }
+.sl-chips button.on { background:#4a3aa7; border-color:#4a3aa7; color:#fff; }
+.sl-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr)); gap:12px; margin-top:14px; }
+.sl-slip { border-top:6px solid #e3e7ee; }
+.sl-slip.rW { border-top-color:#0f8a4d; } .sl-slip.rL { border-top-color:#c9382f; }
+.sl-slip header { display:flex; justify-content:space-between; gap:8px; font-size:12px; color:#667089; }
+.sl-who { font-size:17px; font-weight:700; margin:8px 0 2px; } .sl-what { color:#667089; font-size:13px; }
+.sl-price { display:flex; justify-content:space-between; align-items:flex-end; margin-top:12px; color:#667089; }
+.sl-odds { font-size:30px; font-weight:800; letter-spacing:-.02em; color:#141a26; }
+.sl-books { display:flex; gap:8px; margin-top:10px; }
+.sl-books div { flex:1; border:1px solid #e3e7ee; border-radius:10px; padding:6px 10px; font-size:12px; color:#667089; }
+.sl-books div b { display:block; color:#141a26; font-size:17px; }
+.sl-books div.top { background:#fff0b8; border-color:#e7c65a; }
+.sl-foot { display:flex; justify-content:space-between; border-top:1px dashed #e3e7ee; margin-top:12px; padding-top:8px; font-size:12px; color:#667089; }
+.sl-won { color:#0f8a4d; font-weight:700; } .sl-lost { color:#c9382f; font-weight:700; }
+#bt-tip { position:fixed; z-index:60; pointer-events:none; background:#000; color:#fff; font-size:12px; padding:6px 9px; border-radius:6px; display:none; white-space:nowrap; }
+
+/* ---------- change 63: one header and tab bar everywhere (only colours change), a soft cross-fade between tabs ---------- */
+.nb .nb-title { line-height:1.15; }
+.nb .nb-tab { font-weight:600; }
+.nb .nb-tab[aria-selected="true"] { font-weight:600; }
+.nb .nb-intro { margin:0 0 var(--cds-gap-lg); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration:.32s; animation-timing-function:ease; }
+
+/* ---------- Power play tab (Arena) ---------- */
+.pp-scores { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:0 0 14px; }
+@media (max-width:760px) { .pp-scores { grid-template-columns:1fr; } }
+.pp-score .ar-hero { font-size:40px; margin-top:4px; }
+.pp-dot { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:6px; vertical-align:baseline; }
+.pp-legend { display:flex; flex-wrap:wrap; gap:14px; margin:8px 0; font-size:12px; color:#8fa0bd; }
+.pp-h { font-size:20px; margin:26px 0 4px; }
+.pp-set { font-size:15px; margin:18px 0 0; display:flex; align-items:center; gap:4px; }
+.pp-set .ar-mut { font-weight:400; font-size:12px; margin-left:6px; }
+.pp-slips { color:#141a26; margin-top:10px; }
+.pp-slips > p { grid-column:1/-1; margin:0; }
+.pp-why { font-size:12px; color:#667089; margin:10px 0 0; line-height:1.45; }
+.pp-also { border-top:1px dashed #e3e7ee; margin-top:10px; padding-top:8px; font-size:12px; color:#667089; display:flex; flex-wrap:wrap; gap:8px; }
+.pp-also span { color:#141a26; font-weight:700; }
+.pp-more { margin:26px 0 0; border:1px solid #25324a; border-radius:14px; padding:12px 16px; }
+.pp-more summary { cursor:pointer; font-weight:700; }
+.nb.nb-skin-arena.nb-skin-arena .sv { --sv-bg:transparent; --sv-panel:#131c2e; --sv-ink:#eef3fb; --sv-muted:#8fa0bd; --sv-rule:#25324a; --sv-soft:#1a263b; color-scheme:dark; }

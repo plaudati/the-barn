@@ -608,6 +608,28 @@ Old model: 0.90 per 60 (+31%). New model: 0.72 per 60 (+5%).</p>
 <p><b>Setting and undo:</b> <code>trend_ppp.py</code>, called from <code>run_daily.py</code>; nothing in the model, tracker or Sheet changes. Undo: restore <code>run_daily.py</code> from <code>backups/pre_trend_ppp_2026-12-05/</code>. Study: <code>research/trends_2026-12-05/</code>.</p>
 </div>
 
+<div class="change"><h3><span class="date">Dec 5</span>: Change 62, BetMGM added for power-play point bets; new Tracker and Tonight's bets tabs (not model math)</h3>
+<p><b>In plain English:</b> BetMGM often pays more than DraftKings on power-play points, so the tracker can now bet it, for that market only. Every other market is still DraftKings or FanDuel. The sim itself did not change.</p>
+<ul>
+<li><b>Which price:</b> the better of DraftKings and BetMGM. Players only BetMGM prices can now be bet.</li>
+<li><b>Book's chance:</b> the average of the books that price the player. Where BetMGM is lower than DraftKings on a player, this makes the edge a bit smaller than before.</li>
+<li><b>Safety:</b> a BetMGM price left over from an earlier pull is flagged "old". Closing prices work for BetMGM bets too.</li>
+<li><b>Checked on a copy of Dec 5:</b> all 426 non-PPP prices came out identical; PPP rows went from 68 to 127. Bets over the bar: 2 before, 3 after (Johnston added at BetMGM +175; Jarvis and Hall slightly smaller edges). Dec 5's logged bets were not changed.</li>
+<li><b>Barn:</b> new Tracker tab (every bet, running total, filters, DraftKings and BetMGM PPP prices) and Tonight's bets tab; new look for the other tabs. The public site does not show tonight's or pending bets.</li>
+<li><b>Undo:</b> REVERT_GUIDE #62.</li>
+</ul>
+</div>
+
+<div class="change"><h3><span class="date">Dec 5</span>: Change 63, a Power play tab on the Barn (not model math)</h3>
+<ul>
+<li><b>Power play tab</b> (replaces PPP test): the live model's power-play bets, the home x1.32 test and the trend rule side by side, each at 1 unit a pick, with a running-total chart, today's picks and every past pick.</li>
+<li><b>Public site:</b> shows only finished power-play picks.</li>
+<li><b>Look:</b> the title and tabs stay in place on every tab and the colours fade from one to the next.</li>
+<li><b>Fix:</b> Game breakdown could show up empty after opening the site on another tab, until a refresh.</li>
+<li><b>Undo:</b> REVERT_GUIDE #63.</li>
+</ul>
+</div>
+
 <h2>4. How the model works today (all changes in place)</h2>
 <table>
 <tr><th style="width:24%">Piece</th><th>Current setting</th></tr>
