@@ -120,8 +120,8 @@
     if (d.status !== 'ok' || !Array.isArray(d.data)) { e.innerHTML = '<p class="ar-mut">No power-play data yet.</p>'; return; }
     const D = d.data;
     e.innerHTML = `<div class="pp-scores">${SETS.map((s) => scoreCard(s, D.filter((x) => x.set === s.id))).join('')}</div>
-      <div class="ar-card"><div class="ar-lab">Running total, 1u a pick</div>${race(D)}</div>
       ${decks(D)}
+      <div class="ar-card"><div class="ar-lab">Running total, 1u a pick</div>${race(D)}</div>
       <div data-ppp-history>${history(D)}</div>`;
   });
   const redraw = () => { const h = document.querySelector('[data-ppp-history]'), d = dash.data('ppp_board'); if (h && d.status === 'ok') h.innerHTML = history(d.data); };

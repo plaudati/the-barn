@@ -90,11 +90,18 @@ body:has(.nb.nb-skin-slips) { background:#eef1f6; }
 .pp-h { font-size:20px; margin:26px 0 4px; }
 .pp-set { font-size:15px; margin:8px 0 0; display:flex; align-items:center; gap:4px; }
 .pp-set .ar-mut { font-weight:400; font-size:12px; margin-left:6px; }
-.pp-decks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:6px; }
+.pp-decks { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin:6px 0 18px; }
+.pp-scores + .pp-h { margin-top:6px; }
 @media (max-width:760px) { .pp-decks { grid-template-columns:1fr; } }
 .pp-deck { display:flex; flex-direction:column; gap:8px; min-width:0; }
-.pp-deck .sl-slip { color:#141a26; flex:1; }
-.pp-empty { color:#667089; }
+/* change 65 (user): these cards are the same colour as the rest of the tab (Tonight's bets keeps its white slips) */
+.pp-deck .sl-slip { background:#131c2e; color:#eef3fb; border:1px solid #25324a; border-top:3px solid #25324a; border-radius:14px; flex:1; }
+.pp-deck .sl-slip.rW { border-top-color:#3ddc84; } .pp-deck .sl-slip.rL { border-top-color:#ff6b6b; }
+.pp-deck .sl-slip header, .pp-deck .sl-what, .pp-deck .sl-foot, .pp-deck .sl-books div, .pp-deck .pp-also, .pp-deck .pp-empty { color:#8fa0bd; }
+.pp-deck .sl-books div { border-color:#25324a; } .pp-deck .sl-books div.top { background:#1d3a5c; border-color:#5bb8ff; }
+.pp-deck .sl-books div b, .pp-deck .pp-also span { color:#eef3fb; }
+.pp-deck .sl-foot, .pp-deck .pp-also { border-top-color:#25324a; }
+.pp-deck .sl-won { color:#3ddc84; } .pp-deck .sl-lost { color:#ff6b6b; }
 .pp-nav { display:flex; justify-content:space-between; align-items:center; font-size:12px; }
 .pp-arrow { font:inherit; font-size:20px; line-height:1; width:40px; height:32px; border-radius:99px; border:1px solid #25324a; background:#131c2e; color:#eef3fb; cursor:pointer; }
 .pp-arrow:hover:not(:disabled) { border-color:#5bb8ff; }
