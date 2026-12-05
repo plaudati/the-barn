@@ -194,7 +194,7 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
       const top = Math.max(...Object.values(px).map(dec));
       const best = (b) => (px[b] != null && dec(px[b]) === top ? 'sv-best' : null);
       tr.append(el('td', null, x.selection), el('td', null, x.game.replace('@', ' @ ')), el('td', null, x.market), el('td', null, x.line == null ? DASH : String(x.line)),
-        el('td', null, pct(x.sim_pct)), el('td', null, simOdds(x.sim_pct)), el('td', null, x.market === 'PPP' ? pct(ppp132(x)) : DASH),
+        el('td', null, pct(x.sim_pct)), el('td', null, simOdds(x.sim_pct)), el('td', null, x.market === 'PPP' ? pct(ppp132(x)) : DASH), el('td', null, x.market === 'PPP' ? simOdds(ppp132(x)) : DASH),
         el('td', best('DK'), odds(x.dk_odds)), el('td', null, pct(x.dk_fair)), el('td', best('FD'), odds(x.fd_odds)), el('td', null, pct(x.fd_fair)), el('td', best('MGM'), odds(x.mgm_odds)), el('td', null, pct(x.mgm_fair)),
         el('td', null, pct(x.fair_pct)), el('td', null, pct(x.final_pct)), el('td', x.edge > 1.5 ? 'sv-pos' : x.edge <= -1.5 ? 'sv-neg' : null, (x.edge > 0 ? '+' : '') + x.edge.toFixed(1)),
         el('td', null, x.best_book + ' ' + odds(x.best_odds)), el('td', x.ev > 0 ? 'sv-pos' : 'sv-neg', (x.ev > 0 ? '+' : '') + x.ev.toFixed(1) + '%'),

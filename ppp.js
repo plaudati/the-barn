@@ -25,7 +25,7 @@ window.nbPpp = Object.assign({ sort: 'ppp1', dir: -1, min: 5 }, window.nbPpp || 
     tb.replaceChildren(...r.map((x) => {
       const tr = el('tr'); tr.setAttribute('data-key', enc(x.key));
       tr.append(el('td', null, x.name), el('td', null, x.team), el('td', null, x.game.replace('@', ' @ ')), el('td', null, x.pp || 'none'),
-        mark(el('td', null, pct(x.ppp1)), 'ppp1', x.key), el('td', null, simOdds(x.ppp1)), el('td', null, pct(p132(x))),
+        mark(el('td', null, pct(x.ppp1)), 'ppp1', x.key), el('td', null, simOdds(x.ppp1)), el('td', null, pct(p132(x))), el('td', null, simOdds(p132(x))),
         mark(el('td', null, x.ppp == null ? DASH : (+x.ppp).toFixed(2)), 'ppp', x.key), el('td', null, pct(x.p1)));
       return tr;
     }));
