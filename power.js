@@ -1,18 +1,20 @@
 // Change 63 (Dec 5, 2026; user): the "Power play" tab. Three ways of picking 1+ power-play point bets side by side, all scored at
 // 1 unit a bet: the live model (the real tracker), the home boost test and the trend rule. Dataset ppp_board (tracker_data.py).
+// Change 70 (Dec 6; user): home/road chip on every pick, BOTH when the trend rule and the home boost test picked the same player,
+// Home / Road / Both tiles on the trend card, a Side filter and column, and the trend rule drawn as two lines (home, road) on the chart.
 // The long notes and accuracy tables below it come from ppptest.js. Colours checked for colour-blind safety on the dark panel.
 (function () {
-  const st = document.createElement('style'); st.textContent = '.pp-bt{margin-top:10px;padding:8px 10px;border:1px dashed #3a4a68;border-radius:8px;opacity:.82}.pp-bt>summary{cursor:pointer;list-style-position:inside}.pp-bt[open]>summary{margin-bottom:6px}.pp-bt-h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fa0bd;margin-bottom:4px}.pp-bt .ar-mini b{font-size:15px}'; document.head.append(st);
+  const st = document.createElement('style'); st.textContent = '.pp-bt{margin-top:10px;padding:8px 10px;border:1px dashed #3a4a68;border-radius:8px;opacity:.82}.pp-bt>summary{cursor:pointer;list-style-position:inside}.pp-bt[open]>summary{margin-bottom:6px}.pp-bt-h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fa0bd;margin-bottom:4px}.pp-bt .ar-mini b{font-size:15px}.pp-side{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:99px;margin-left:8px;vertical-align:3px}.pp-side.h{background:#163d2c;color:#3ddc84;border:1px solid #2c7a55}.pp-side.r{background:#1a263b;color:#8fa0bd;border:1px solid #33425f}.pp-both{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:99px;background:#3a2414;color:#ff9a62!important;border:1px solid #d95926;margin-left:6px}.ar-table .pp-side{margin-left:0}.pp-split{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #25324a}.pp-split div{background:#0f1726;border:1px solid #25324a;border-radius:10px;padding:7px 9px}.pp-split b{display:block;font-size:16px}.pp-split small{color:#8fa0bd;font-size:11px}.pp-key{display:inline-block;width:18px;height:8px;margin-right:6px;vertical-align:middle}'; document.head.append(st);
   const SETS = [
     { id: 'model', name: 'Model', color: '#3987e5', how: 'The normal sim. These are real tracker bets: edge over +1.5 after shrinking.' },
     { id: 'boost', name: 'Home boost', color: '#d95926', how: 'Test: home power-play players get a bigger chance, then the same betting rule.' },
     { id: 'rule', name: 'Trend rule', color: '#199e70', how: 'Test: a top-3 team power-play scorer against one of the 8 weakest penalty kills (last 10 games).' }];
-  // MOCK (Dec 6): season backtest per card (Oct 14 - Dec 3, BetMGM close prices; in-sample, so shown dimmed and apart from the live record)
+  // Season backtest per card (Oct 14 - Dec 3, BetMGM close prices; in-sample, so shown dimmed, collapsed and apart from the live record)
   const BT = { model: { n: 81, rec: '26-55', u: 22.35, note: 'Tracker rule on 33 nights; sim fit on the same season.' },
     boost: { n: 170, rec: null, u: 33.0, note: 'One best night; without it \u22121.45u.' },
     rule: { n: 515, rec: '36% hit', u: 67.2, note: 'Picked after about 20 rules were tried.' } };
   const byId = Object.fromEntries(SETS.map((s) => [s.id, s]));
-  const F = { set: '', date: '', result: '', key: 'date', dir: -1, shown: 100 };
+  const F = { set: '', side: '', date: '', result: '', key: 'date', dir: -1, shown: 100 };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const am = (o) => (o == null ? '—' : (o > 0 ? '+' : '') + o);
   const dec = (o) => (o > 0 ? 1 + o / 100 : 1 + 100 / -o);
@@ -21,6 +23,15 @@
   const et = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET' : '');
   const pc = (v) => (v == null ? '—' : Number(v).toFixed(1) + '%');
   const pub = () => !!window.BARN_PUBLIC;
+  const isHome = (x) => x.team === String(x.game).split('@')[1];
+  const sideChip = (x) => (isHome(x) ? '<span class="pp-side h">HOME</span>' : '<span class="pp-side r">ROAD</span>');
+  let ALL = [];
+  const both = (x) => (x.set === 'rule' || x.set === 'boost') && ALL.some((y) => y.set === (x.set === 'rule' ? 'boost' : 'rule') && y.date === x.date && y.player === x.player);
+  // chart lines: the trend rule is split into home (solid) and road (dashed, lighter)
+  const LINES = [{ name: 'Model', color: '#3987e5', f: (x) => x.set === 'model' }, { name: 'Home boost', color: '#d95926', f: (x) => x.set === 'boost' },
+    { name: 'Trend rule · home', color: '#199e70', f: (x) => x.set === 'rule' && isHome(x) },
+    { name: 'Trend rule · road', color: '#8fe3bf', dash: '6 4', f: (x) => x.set === 'rule' && !isHome(x) }];
+  const key = (s) => `<svg class="pp-key" viewBox="0 0 18 8"><line x1="1" x2="17" y1="4" y2="4" stroke="${s.color}" stroke-width="3"${s.dash ? ' stroke-dasharray="5 3"' : ''}/></svg>`;
   const dot = (s) => `<i class="pp-dot" style="background:${byId[s].color}"></i>`;
 
   function tally(r) {
@@ -39,14 +50,16 @@
         return `<details class="pp-bt"><summary class="pp-bt-h">Backtest \u00b7 Oct 14\u2013Dec 3 \u00b7 not a live record</summary>
         <div class="ar-mini"><div><b>${sg(b.u)}u</b><span class="ar-lab">Units</span></div><div><b>${b.rec || b.n + ' bets'}</b><span class="ar-lab">${b.rec ? b.n + ' bets' : 'Record n/a'}</span></div><div><b>${sg(100 * b.u / b.n, 1)}%</b><span class="ar-lab">Per bet</span></div></div>
         <p class="ar-note">${b.note} Live + backtest: ${sg(cu)}u on ${cn} bets (${sg(100 * cu / cn, 1)}% per bet).</p></details>`; })()}
-      <p class="ar-note">${s.how}${t.since ? ' Since ' + day(t.since) + '.' : ''}</p></div>`;
+      ${s.id === 'rule' ? (() => { const tile = (lab, rr) => { const q = tally(rr); return `<div><small>${lab}</small><b class="${!q.n ? 'ar-mut' : q.u >= 0 ? 'ar-pos' : 'ar-neg'}">${q.n ? sg(q.u) + 'u' : '—'}</b><small>${q.w}-${q.l}</small></div>`; };
+        return `<div class="pp-split">${tile('Home', r.filter(isHome))}${tile('Road', r.filter((x) => !isHome(x)))}${tile('Both tests', r.filter(both))}</div>`; })() : ''}
+      <p class="ar-note">${s.how}${t.since ? ' Since ' + day(t.since) + '.' : ''}${s.id === 'rule' ? ' Backtest by side: home +50.5u on 289, road +13.1u on 250.' : ''}</p></div>`;
   };
 
   function race(D) {
     const days = [...new Set(D.filter((x) => x.result === 'W' || x.result === 'L').map((x) => x.date))].sort();
     if (!days.length) return '<p class="ar-mut">Nothing graded yet.</p>';
-    const lines = SETS.map((s) => {
-      const r = D.filter((x) => x.set === s.id && (x.result === 'W' || x.result === 'L'));
+    const lines = LINES.map((s) => {
+      const r = D.filter((x) => s.f(x) && (x.result === 'W' || x.result === 'L'));
       if (!r.length) return { s, pts: [] };
       const first = days.indexOf(r.map((x) => x.date).sort()[0]);
       let c = 0;
@@ -60,11 +73,11 @@
     // keep the end labels from sitting on top of each other
     const ends = lines.filter((l) => l.pts.length).map((l) => { const p = l.pts[l.pts.length - 1]; return { l, p, ly: y(p.c) + 4 }; }).sort((a, b) => a.ly - b.ly);
     ends.forEach((e, i) => { if (i && e.ly < ends[i - 1].ly + 14) e.ly = ends[i - 1].ly + 14; });
-    return `<div class="pp-legend">${lines.map((l) => `<span>${dot(l.s.id)}${l.s.name}${l.pts.length ? '' : ' (nothing graded yet)'}</span>`).join('')}</div>
-      <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Running units for each way of picking">
+    return `<div class="pp-legend">${lines.map((l) => `<span>${key(l.s)}${l.s.name}${l.pts.length ? '' : ' (nothing graded yet)'}</span>`).join('')}</div>
+      <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Running units for each way of picking, trend rule split into home and road">
       <line x1="46" x2="${W - 84}" y1="${y(0)}" y2="${y(0)}" stroke="#25324a"/><text x="6" y="${y(0) + 4}" fill="#8fa0bd" font-size="11">0u</text>` +
       days.map((d, i) => ((days.length - 1 - i) % every === 0 ? `<text x="${x(i + 1)}" y="${H - 6}" text-anchor="middle" fill="#8fa0bd" font-size="11">${day(d)}</text>` : '')).join('') +
-      lines.filter((l) => l.pts.length).map((l) => `<polyline fill="none" stroke="${l.s.color}" stroke-width="2" points="${l.pts.map((p) => x(p.i) + ',' + y(p.c)).join(' ')}"/>` +
+      lines.filter((l) => l.pts.length).map((l) => `<polyline fill="none" stroke="${l.s.color}" stroke-width="2"${l.s.dash ? ` stroke-dasharray="${l.s.dash}"` : ''} points="${l.pts.map((p) => x(p.i) + ',' + y(p.c)).join(' ')}"/>` +
         l.pts.filter((p) => p.d).map((p) => `<g data-tip="${l.s.name}, ${day(p.d)}: ${p.w}-${p.n - p.w}, ${sg(p.u)}u that day, ${sg(p.c)}u total"><circle cx="${x(p.i)}" cy="${y(p.c)}" r="10" fill="transparent"/>
           <circle cx="${x(p.i)}" cy="${y(p.c)}" r="4" fill="${l.s.color}" stroke="#131c2e" stroke-width="2"/></g>`).join('')).join('') +
       ends.map((e) => `<text x="${x(e.p.i) + 10}" y="${e.ly}" fill="#eef3fb" font-size="12" font-weight="700">${sg(e.p.c)}u</text>`).join('') + '</svg>';
@@ -80,10 +93,10 @@
     const note = x.set === 'rule' ? `${x.opp} penalty kill #${x.opp_rank} weakest` : `Edge ${sg(x.edge, 1)}`;
     const end = x.result === 'Pending' ? `<span>${x.today && x.start_utc ? et(x.start_utc) : 'To play'}</span>` : `<span class="${x.units > 0 ? 'sl-won' : x.units < 0 ? 'sl-lost' : ''}">${sg(x.units)}u</span>`;
     return `<article class="sl-slip r${x.result}"><header><span>${esc(x.game.replace('@', ' @ '))} · ${day(x.date)}</span><span>${res}</span></header>
-      <div class="sl-who">${esc(x.player)}</div><div class="sl-what">1+ PPP</div>
+      <div class="sl-who">${esc(x.player)}${sideChip(x)}</div><div class="sl-what">1+ PPP</div>
       <div class="sl-books">${[['dk', 'DraftKings'], ['mgm', 'BetMGM']].map(([k, n]) => `<div class="${top(k) ? 'top' : ''}">${n}<b>${am(x[k])}</b></div>`).join('')}</div>
       <div class="sl-foot"><span>${esc(note)}</span><span>Stake 1u</span>${end}</div>
-      <div class="pp-also">${also.length ? 'Also picked by ' + also.map((s) => `<span>${dot(s)}${byId[s].name}</span>`).join('') : 'Only this way picked it'}</div></article>`;
+      <div class="pp-also">${also.length ? 'Also picked by ' + also.map((s) => `<span>${dot(s)}${byId[s].name}</span>`).join('') + (both(x) ? '<span class="pp-both">BOTH</span>' : '') : 'Only this way picked it'}</div></article>`;
   }
   function holder(D, s) {
     const r = deck(D, s.id), n = r.length;
@@ -107,27 +120,27 @@
     opts.map((o) => `<option value="${esc(o)}" ${F[k] === o ? 'selected' : ''}>${esc(f ? f(o) : o)}</option>`).join('') + '</select>';
   const th = (k, t, l) => `<th class="${l ? 'l' : ''}"><button type="button" data-ps="${k}" class="${F.key === k ? 'on' : ''}">${t}${F.key === k ? (F.dir < 0 ? ' ▼' : ' ▲') : ''}</button></th>`;
   function history(D) {
-    const r = D.filter((x) => (!F.set || x.set === F.set) && (!F.date || x.date === F.date) && (!F.result || x.result === F.result));
+    const r = D.filter((x) => (!F.set || x.set === F.set) && (!F.side || (F.side === 'both' ? both(x) : (F.side === 'home') === isHome(x))) && (!F.date || x.date === F.date) && (!F.result || x.result === F.result));
     r.sort((a, b) => { const p = a[F.key], q = b[F.key]; if (p == null && q == null) return 0; if (p == null) return 1; if (q == null) return -1;
       return (p > q ? 1 : p < q ? -1 : String(a.player).localeCompare(String(b.player)) * F.dir) * F.dir; });
     const t = tally(r);
     const price = (x, k) => (x[k] == null ? '<span class="ar-mut">·</span>' : x.odds === x[k] ? `<span class="ar-best">${am(x[k])}</span>` : am(x[k]));
     const res = (x) => ({ W: '<span class="ar-pos">✓ Won</span>', L: '<span class="ar-neg">✗ Lost</span>', Void: '<span class="ar-mut">Void</span>' }[x.result] || '<span class="ar-mut">Pending</span>');
     return `<h2 class="pp-h">Every power-play pick</h2>
-      <div class="ar-filters">${sel('set', 'Way', SETS.map((s) => s.id), (s) => byId[s].name)}${sel('date', 'Date', [...new Set(D.map((x) => x.date))].sort().reverse(), day)}${sel('result', 'Result', pub() ? ['W', 'L', 'Void'] : ['W', 'L', 'Pending', 'Void'])}
+      <div class="ar-filters">${sel('set', 'Way', SETS.map((s) => s.id), (s) => byId[s].name)}${sel('side', 'Side', ['home', 'road', 'both'], (v) => ({ home: 'Home', road: 'Road', both: 'Both tests' }[v]))}${sel('date', 'Date', [...new Set(D.map((x) => x.date))].sort().reverse(), day)}${sel('result', 'Result', pub() ? ['W', 'L', 'Void'] : ['W', 'L', 'Pending', 'Void'])}
         <span class="ar-mut">${r.length} picks · ${t.w}-${t.l} · ${sg(t.u)}u</span></div>
-      <div class="ar-card" style="padding:6px"><div class="ar-scroll"><table class="ar-table"><thead><tr>${th('date', 'Date', 1)}${th('set', 'Way', 1)}${th('player', 'Player', 1)}${th('game', 'Game', 1)}${th('dk', 'DraftKings')}${th('mgm', 'BetMGM')}${th('edge', 'Edge')}${th('result', 'Result')}${th('units', 'Units')}</tr></thead><tbody>` +
-      (r.slice(0, F.shown).map((x) => `<tr><td class="l ar-mut">${day(x.date)}</td><td class="l">${dot(x.set)}${byId[x.set].name}</td><td class="l"><b>${esc(x.player)}</b></td><td class="l ar-mut">${esc(x.game.replace('@', ' @ '))}</td>
+      <div class="ar-card" style="padding:6px"><div class="ar-scroll"><table class="ar-table"><thead><tr>${th('date', 'Date', 1)}${th('set', 'Way', 1)}${th('player', 'Player', 1)}${th('game', 'Game', 1)}<th class="l"><span class="ar-lab">Side</span></th>${th('dk', 'DraftKings')}${th('mgm', 'BetMGM')}${th('edge', 'Edge')}${th('result', 'Result')}${th('units', 'Units')}</tr></thead><tbody>` +
+      (r.slice(0, F.shown).map((x) => `<tr><td class="l ar-mut">${day(x.date)}</td><td class="l">${dot(x.set)}${byId[x.set].name}</td><td class="l"><b>${esc(x.player)}</b></td><td class="l ar-mut">${esc(x.game.replace('@', ' @ '))}</td><td class="l">${sideChip(x)}${both(x) ? '<span class="pp-both">BOTH</span>' : ''}</td>
         <td>${price(x, 'dk')}</td><td>${price(x, 'mgm')}</td><td>${x.edge == null ? '<span class="ar-mut">·</span>' : sg(x.edge, 1)}</td><td>${res(x)}</td>
-        <td class="${x.units > 0 ? 'ar-pos' : x.units < 0 ? 'ar-neg' : 'ar-mut'}">${sg(x.units)}</td></tr>`).join('') || '<tr><td class="l" colspan="9">No picks match.</td></tr>') +
+        <td class="${x.units > 0 ? 'ar-pos' : x.units < 0 ? 'ar-neg' : 'ar-mut'}">${sg(x.units)}</td></tr>`).join('') || '<tr><td class="l" colspan="10">No picks match.</td></tr>') +
       `</tbody></table></div>${r.length > F.shown ? `<button type="button" class="ar-more" data-pmore>Show more (${r.length - F.shown} left)</button>` : ''}</div>
-      <p class="ar-note">1 unit a pick for all three, so they compare fairly. The highlighted price is the one the pick is scored at. The trend rule has no edge number: it does not use the sim.</p>`;
+      <p class="ar-note">1 unit a pick for all three, so they compare fairly. The highlighted price is the one the pick is scored at. The trend rule has no edge number: it does not use the sim. Side: HOME or ROAD for the player's team; BOTH = the trend rule and the home boost test picked him the same night.</p>`;
   }
 
   dash.draw('power', (e) => {
     const d = dash.data('ppp_board');
     if (d.status !== 'ok' || !Array.isArray(d.data)) { e.innerHTML = '<p class="ar-mut">No power-play data yet.</p>'; return; }
-    const D = d.data;
+    const D = d.data; ALL = D;
     e.innerHTML = `<div class="pp-scores">${SETS.map((s) => scoreCard(s, D.filter((x) => x.set === s.id))).join('')}</div>
       ${decks(D)}
       <div class="ar-card"><div class="ar-lab">Running total, 1u a pick</div>${race(D)}</div>
