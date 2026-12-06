@@ -2,10 +2,15 @@
 // 1 unit a bet: the live model (the real tracker), the home boost test and the trend rule. Dataset ppp_board (tracker_data.py).
 // The long notes and accuracy tables below it come from ppptest.js. Colours checked for colour-blind safety on the dark panel.
 (function () {
+  const st = document.createElement('style'); st.textContent = '.pp-bt{margin-top:10px;padding:8px 10px;border:1px dashed #3a4a68;border-radius:8px;opacity:.82}.pp-bt>summary{cursor:pointer;list-style-position:inside}.pp-bt[open]>summary{margin-bottom:6px}.pp-bt-h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fa0bd;margin-bottom:4px}.pp-bt .ar-mini b{font-size:15px}'; document.head.append(st);
   const SETS = [
     { id: 'model', name: 'Model', color: '#3987e5', how: 'The normal sim. These are real tracker bets: edge over +1.5 after shrinking.' },
     { id: 'boost', name: 'Home boost', color: '#d95926', how: 'Test: home power-play players get a bigger chance, then the same betting rule.' },
     { id: 'rule', name: 'Trend rule', color: '#199e70', how: 'Test: a top-3 team power-play scorer against one of the 8 weakest penalty kills (last 10 games).' }];
+  // MOCK (Dec 6): season backtest per card (Oct 14 - Dec 3, BetMGM close prices; in-sample, so shown dimmed and apart from the live record)
+  const BT = { model: { n: 81, rec: '26-55', u: 22.35, note: 'Tracker rule on 33 nights; sim fit on the same season.' },
+    boost: { n: 170, rec: null, u: 33.0, note: 'One best night; without it \u22121.45u.' },
+    rule: { n: 515, rec: '36% hit', u: 67.2, note: 'Picked after about 20 rules were tried.' } };
   const byId = Object.fromEntries(SETS.map((s) => [s.id, s]));
   const F = { set: '', date: '', result: '', key: 'date', dir: -1, shown: 100 };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -30,6 +35,10 @@
       <div class="ar-hero ${!t.n ? 'ar-mut' : t.u >= 0 ? 'ar-pos' : 'ar-neg'}">${t.n ? sg(t.u) + 'u' : '—'}</div>
       <div class="ar-mini"><div><b>${t.w}-${t.l}</b><span class="ar-lab">Record</span></div><div><b>${t.per == null ? '—' : sg(t.per, 1) + '%'}</b><span class="ar-lab">Per bet</span></div>
         <div><b>${pub() ? t.n : t.pend}</b><span class="ar-lab">${pub() ? 'Graded' : 'Pending'}</span></div></div>
+      ${(() => { const b = BT[s.id]; if (!b) return ''; const cu = t.u + b.u, cn = t.n + b.n;
+        return `<details class="pp-bt"><summary class="pp-bt-h">Backtest \u00b7 Oct 14\u2013Dec 3 \u00b7 not a live record</summary>
+        <div class="ar-mini"><div><b>${sg(b.u)}u</b><span class="ar-lab">Units</span></div><div><b>${b.rec || b.n + ' bets'}</b><span class="ar-lab">${b.rec ? b.n + ' bets' : 'Record n/a'}</span></div><div><b>${sg(100 * b.u / b.n, 1)}%</b><span class="ar-lab">Per bet</span></div></div>
+        <p class="ar-note">${b.note} Live + backtest: ${sg(cu)}u on ${cn} bets (${sg(100 * cu / cn, 1)}% per bet).</p></details>`; })()}
       <p class="ar-note">${s.how}${t.since ? ' Since ' + day(t.since) + '.' : ''}</p></div>`;
   };
 
