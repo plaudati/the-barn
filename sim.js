@@ -170,7 +170,7 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
     sel.onchange = () => { window.nbSim.eGame = sel.value; ['edge-table', 'edge-count'].forEach((n) => dash.draw(n)); };
   });
   dash.draw('edge-count', (e) => { const r = eRows(); e.textContent = r ? String(r.length) : DASH; });
-  dash.draw('edge-5', (e) => { const r = ok('sim_odds'); e.textContent = r ? String(r.filter((x) => x.edge > 1.5 && (x.best_book !== 'MGM' || x.mgm_live)).length) : DASH; });   // mgm_live: change 62 (older files: BetMGM was display only)
+  dash.draw('edge-5', (e) => { const r = ok('sim_odds'); e.textContent = r ? String(r.filter((x) => x.edge > 1.5 && x.best_book !== 'MGM').length) : DASH; });   // Dec 4: BetMGM-only PPP rows are display only, not bets
   dash.draw('edge-top', (e) => {
     const r = ok('sim_odds'); if (!r || !r.length) { e.textContent = DASH; return; }
     const t = r.slice().sort((a, b) => b.edge - a.edge)[0];
@@ -189,7 +189,7 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
     const rows = r.slice().sort((a, b) => { const x = v(a), y = v(b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * d; });
     tb.replaceChildren(...rows.map((x) => {
       const tr = el('tr', x.edge > 1.5 ? 'sv-hit' : null); tr.setAttribute('data-key', enc(x.key));
-      // Dec 4 (user): bold the highest price shown among DK / FD / BetMGM (ties all bold); best_book = the tracker's pick (DK/FD; BetMGM too on PPP rows, change 62).
+      // Dec 4 (user): bold the highest price shown among DK / FD / BetMGM (ties all bold); best_book stays the tracker's DK/FD pick.
       const px = { DK: x.dk_odds, FD: x.fd_odds, MGM: x.mgm_odds }, dec = (a) => (a == null ? -1 : a > 0 ? 1 + a / 100 : 1 + 100 / -a);
       const top = Math.max(...Object.values(px).map(dec));
       const best = (b) => (px[b] != null && dec(px[b]) === top ? 'sv-best' : null);
