@@ -194,7 +194,7 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
 
 <div class="nb">
   <header class="nb-hero" id="hero">
-  <h1 class="nb-title" id="title">The Barn · Sat Dec 5</h1>
+  <h1 class="nb-title" id="title">The Barn · Sun Dec 6</h1>
   </header>
 
   <div class="nb-tabs" role="tablist" id="tabs">
@@ -213,7 +213,7 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
   </div>
 
   <div class="nb-intro" id="intro" hidden>
-  <p class="nb-sub">Projected goalies and lines from DailyFaceoff — <b>0 of 12 goalies confirmed</b> (Knight, CHI, is likely; the rest unconfirmed), as of about 10:35 AM ET. Actual lines and hot skaters from DobberHockey. Season stats from Hockey-Reference and ESPN through Dec 5; season xG from your MoneyPuck files (through Dec 5). <b>Morning run:</b> all 6 games simmed at about 10:40 AM ET and re-simmed at about 10:50 AM ET with the lineup answers (Foegele, OTT, Korchinski, CHI, and Greer, ANA, out). Props and game lines pulled about 10:35 AM ET. No DraftKings or BetMGM power-play prices yet.</p>
+  <p class="nb-sub"><!--n:intro-->Goalies and lines from DailyFaceoff: <b>0 of 12 goalies confirmed</b> (Knight CHI likely), as of 10:35 AM ET. Sim run 10:49 AM ET. Season stats through Dec 5.<!--/n:intro--></p>
   <p class="nb-take" id="takeaway">Highest blended scoring matchup: <b data-draw="take-game">—</b> at <b data-draw="take-total">—</b> goals per game. Weakest projected goalie on the slate: <b data-draw="take-goalie">—</b> (<b data-draw="take-sv">—</b> SV%).</p>
   </div>
 
@@ -439,7 +439,7 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
     <div class="sv"><div class="sv-wrap">
       <header>
         <h1 class="sv-h1">Game sim v1 · Sunday Dec 6</h1>
-        <p class="sv-lede"><span data-draw="sim-n">—</span> simulated games per matchup. All 6 games were simmed at about 10:40 AM ET with the DailyFaceoff goalies and lines and re-simmed at about 10:50 AM ET with the lineup answers (Foegele, OTT, Korchinski, CHI, and Greer, ANA, out), using the back-to-back and team-strength weights described below. Read it as probabilities, not picks: the most common exact score still lands only about one time in twenty.</p>
+        <p class="sv-lede"><span data-draw="sim-n">—</span><!--n:simlede--> simulated games per matchup, run Sunday 10:49 AM ET. Read it as probabilities, not picks: the most common exact score lands only about one time in twenty.<!--/n:simlede--></p>
       </header>
       <div class="sv-games" id="sim-games" data-draw="sim-games" data-source="sim_games sim_box"></div>
       <section class="sv-notes" id="sim-notes">
@@ -451,7 +451,7 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
           <li><b>Special teams:</b> only the matchup is added on top of each player's own PP production: expected PP minutes (own PP time vs the opponent's shorthanded time) times the opponent's penalty-kill xGA per 60, applied to the share of the team's xG that comes on the power play. The combined team factor is capped at ±20%.</li>
           <li><b>Back-to-backs:</b> a team that played last night scores 3% less and allows 3% more.</li>
           <li><b>Game flow:</b> regulation goals are Poisson; ties go to 5-minute 3-on-3 OT, then a near coin-flip shootout. Each goal picks a scorer by share of expected goals and up to two assists by assist rate, with a boost for linemates and PP-unit mates.</li>
-          <li><b>The sim was run Sunday at about 10:40 AM ET</b>, at 10,000 sims, with the DailyFaceoff goalies and lines, then re-run at about 10:50 AM ET with the lineup answers. From Dec 3 each goal is drawn as a power-play or 5-on-5 goal: PP goals go mostly to the PP unit and 5-on-5 assists to linemates and the D on the ice, and players new to the power play are projected from tonight's PP role (changes 34 and 41 in the Model history tab). Assists use 0.91 / 0.74 per goal with the D pairing boost at half strength. Minutes use the blend; no minutes are set by hand. Since Dec 5 (change 59) moneylines, goals and points use the 3-season goalie rating. <b>Lineup:</b> game-time decisions answered by the user: Warren Foegele (OTT), Kevin Korchinski (CHI) and A.J. Greer (ANA) out. ANA, OTT and SEA play 11 forwards, and CHI has only 5 D, so their offence or defence is a little understated. <b>Flags:</b> bets are logged on the shrunk edge (above +1.5, top 8 per game, no totals); 33 bets (none PPP, since no PPP prices are posted yet). The biggest are Vasily Podkolzin (EDM) anytime goal at DK +245 (+3.7 shrunk, +9.3 raw) and Gabriel Vilardi (WPG) 1+ assist at FD +158 (+3.7, +12.5 raw). 10 of the 12 projected starters are on the cold list.</li>
+          <li>From Dec 3 each goal is drawn as a power-play or 5-on-5 goal: PP goals go mostly to the PP unit and 5-on-5 assists to linemates and the D on the ice, and players new to the power play are projected from tonight's PP role (changes 34 and 41 in the Model history tab). Assists use 0.91 / 0.74 per goal with the D pairing boost at half strength. Minutes use the blend; no minutes are set by hand. Since Dec 5 (change 59) moneylines, goals and points use the 3-season goalie rating.<!--n:tonight--> <b>Tonight:</b> Lineup answers: Warren Foegele (OTT), Kevin Korchinski (CHI), A.J. Greer (ANA) out. 33 bets logged (no power-play bets, since no PPP prices were up); biggest: Vasily Podkolzin (EDM) anytime goal at DK +245 (+3.7) and Gabriel Vilardi (WPG) 1+ assist at FD +158 (+3.7). 10 of 12 projected starters are cold.<!--/n:tonight--></li>
           <li><b>Not modelled yet:</b> special teams as a separate game state (only the matchup factor above), penalties, score effects, empty-net goals (so late-game totals run a little low) and travel. The form log covers Nov 9–Dec 5 so far.</li>
         </ul>
       </section>
@@ -462,7 +462,7 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
     <div class="sv"><div class="sv-wrap">
       <header>
         <h1 class="sv-h1">Sim vs the books · Sunday Dec 6</h1>
-        <p class="sv-lede">Every FanDuel and DraftKings price we could match to the sim: moneylines, totals, anytime goal, 2+ goals, 1+/2+ points, 1+ assist and 1+ power-play point. Odds via The Odds API: props and game lines (moneyline and total) for all 6 games, pulled Sunday about 10:35 AM ET. <b>1+ power-play points:</b> no DraftKings or BetMGM prices are posted yet, so no PPP bets are logged. BetMGM is a betting book for power-play points only; every other market is bet at DK or FD. 0 of 12 goalies were confirmed at the morning pull. Check prices before betting. <b>Edge</b> = the shrunk edge we bet on: 30% of the gap between the sim % and the books' no-vig % (40% for goal props), in percentage points; rows above +1.5 (the betting bar) are shaded green.</p>
+        <p class="sv-lede">Every FanDuel and DraftKings price we could match to the sim: moneylines, totals, anytime goal, 2+ goals, 1+/2+ points, 1+ assist and 1+ power-play point.<!--n:edge--> Odds from The Odds API, pulled Sunday 10:35 AM ET; 0 of 12 goalies confirmed (Knight CHI likely). No DraftKings or BetMGM power-play prices were up yet. <b>Edge</b> = the shrunk edge we bet on: 30% of the gap between the sim % and the books' no-vig % (40% for goal props); rows above +1.5 are green.<!--/n:edge--></p>
       </header>
       <div class="sv-tiles">
         <div class="sv-tile"><p class="sv-lab">Bets over the +1.5 bar</p><div class="sv-big" data-draw="edge-5">—</div></div>
@@ -566,14 +566,11 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
       <li><b>Last game lines</b> come from DobberHockey's Frozen Tools "Last Game Lines" page: who actually played together last game, their time on ice together, share of ice time in that situation, goals for/against, shots on goal for/against (SF/SA) with shot share (SF%), and shot attempts for/against (CF/CA, Corsi) with attempt share (CF%). <b>vs DailyFaceoff</b> says whether that exact unit is one of tonight's projected units. Only the top two PP and PK units are shown. Switch to <b>Last 3 games</b> for a steadier read: it smooths one-game noise.</li>
       <li><b>Hot skaters</b> come from DobberHockey's Hot/Cold report (Active Today). Dobber's formula needs 3+ GP. Yahoo/Fantrax rostered % are left out. PPP is power-play points in the hot stretch; GP w/ Pt % is the share of those games with a point.</li>
       <li>"Last 5" is the team's last five results. Player last-5 splits aren't in this version.</li>
-      <li><b>Goalies (Sunday about 10:35 AM ET):</b> none confirmed; likely: Knight (CHI); unconfirmed: Askarov (SJS), Murashov (PIT), Annunen (NSH), Hofer (STL), Ersson (OTT), Dobes (MTL), Levi (EDM), Skinner (WPG), Dostal (ANA), Luukkonen (BUF) and Daccord (SEA). Cold starters (10): Askarov (SJS), Murashov (PIT), Annunen (NSH), Hofer (STL), Ersson (OTT), Dobes (MTL), Levi (EDM), Skinner (WPG), Dostal (ANA), Daccord (SEA).</li>
+      
       <li><b>Cold goalies</b> uses each goalie's last five appearances from ESPN, including relief outings, and flags him if he allowed 3+ goals in at least three of them, his GAA over that stretch is 2.99 or higher, or his save % is below .865. Shots/GP is shots faced per appearance. GAA is goals × 60 ÷ minutes played. The "Why cold" column lists which tests he failed.</li>
       <li><b>Goalie panel</b>: click a goalie's name for his ESPN season line (games, starts, record, save %, GAA, shots faced, shutouts) and his last four appearances. "Relief" means he came in mid-game.</li>
-      <li>Hot skaters are Dobber's league-wide Hot list cut down to Sunday's teams and re-ranked. See the Hot skaters tab for today's ranking.</li>
-      <li><b>Sunday slate:</b> 6 games (ET): SJS at PIT at 3:00 PM; NSH at STL at 5:00 PM; OTT at MTL and EDM at CHI at 7:00 PM; WPG at ANA and BUF at SEA at 8:00 PM.</li>
-      <li><b>Lineup notes:</b> Game-time decisions marked by the user: Foegele (OTT), Korchinski (CHI) and Greer (ANA) out. Every team's out/IR list is on its team card.</li>
       
-      <li><b>Other outs:</b> every team's out/IR list is on its team card in the game breakdown.</li>
+      <li><!--n:foot--><b>Sunday:</b> 6 games. Lineup answers: Warren Foegele (OTT), Kevin Korchinski (CHI), A.J. Greer (ANA) out. Every team's out/IR list is on its team card.<!--/n:foot--></li>
     </ul>
   </details>
 </div>
@@ -1278,6 +1275,6 @@ dash.calc('hot_view', {
 <script src="tracker.js"></script>
 <script src="power.js"></script>
 
-<footer class="barn-public"><b>The Barn</b> · built Dec 5, 2026, 6:43 PM (Eastern) for 2026-12-05. For fun among friends: <b>not betting advice</b>, no guarantees, and prices move after they are pulled. Data: <a href="https://moneypuck.com">MoneyPuck.com</a> (expected goals and season stats), ESPN, Hockey-Reference, DailyFaceoff (projected lines and goalies), DobberHockey (actual lines, hot skaters), DraftKings / FanDuel / BetMGM prices via The Odds API and BettingPros, NHL.com shift and play-by-play data.</footer>
+<footer class="barn-public"><b>The Barn</b> · built Dec 6, 2026, 11:07 AM (Eastern) for 2026-12-06. For fun among friends: <b>not betting advice</b>, no guarantees, and prices move after they are pulled. Data: <a href="https://moneypuck.com">MoneyPuck.com</a> (expected goals and season stats), ESPN, Hockey-Reference, DailyFaceoff (projected lines and goalies), DobberHockey (actual lines, hot skaters), DraftKings / FanDuel / BetMGM prices via The Odds API and BettingPros, NHL.com shift and play-by-play data.</footer>
 <script>dash._all();</script>
 </body></html>
