@@ -213,7 +213,7 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
   </div>
 
   <div class="nb-intro" id="intro" hidden>
-  <p class="nb-sub"><!--n:intro-->Goalies and lines from DailyFaceoff: <b>1 of 8 goalies confirmed</b> (Sorokin NYI, Vasilevskiy TBL likely), as of 11:01 AM ET. Sim run 12:21 PM ET. Season stats through Dec 6.<!--/n:intro--></p>
+  <p class="nb-sub"><!--n:intro-->Goalies and lines from DailyFaceoff: <b>7 of 8 goalies confirmed</b> (Vasilevskiy TBL likely), as of 6:01 PM ET. Sim run 6:01 PM ET. Season stats through Dec 6.<!--/n:intro--></p>
   <p class="nb-take" id="takeaway">Highest blended scoring matchup: <b data-draw="take-game">—</b> at <b data-draw="take-total">—</b> goals per game. Weakest projected goalie on the slate: <b data-draw="take-goalie">—</b> (<b data-draw="take-sv">—</b> SV%).</p>
   </div>
 
@@ -439,7 +439,7 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
     <div class="sv"><div class="sv-wrap">
       <header>
         <h1 class="sv-h1">Game sim v1 · Monday Dec 7</h1>
-        <p class="sv-lede"><span data-draw="sim-n">—</span><!--n:simlede--> simulated games per matchup, run Monday 12:21 PM ET. Read it as probabilities, not picks: the most common exact score lands only about one time in twenty.<!--/n:simlede--></p>
+        <p class="sv-lede"><span data-draw="sim-n">—</span><!--n:simlede--> simulated games per matchup, run Monday 6:01 PM ET. Read it as probabilities, not picks: the most common exact score lands only about one time in twenty.<!--/n:simlede--></p>
       </header>
       <div class="sv-games" id="sim-games" data-draw="sim-games" data-source="sim_games sim_box"></div>
       <section class="sv-notes" id="sim-notes">
@@ -451,7 +451,7 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
           <li><b>Special teams:</b> only the matchup is added on top of each player's own PP production: expected PP minutes (own PP time vs the opponent's shorthanded time) times the opponent's penalty-kill xGA per 60, applied to the share of the team's xG that comes on the power play. The combined team factor is capped at ±20%.</li>
           <li><b>Back-to-backs:</b> a team that played last night scores 3% less and allows 3% more.</li>
           <li><b>Game flow:</b> regulation goals are Poisson; ties go to 5-minute 3-on-3 OT, then a near coin-flip shootout. Each goal picks a scorer by share of expected goals and up to two assists by assist rate, with a boost for linemates and PP-unit mates.</li>
-          <li>From Dec 3 each goal is drawn as a power-play or 5-on-5 goal: PP goals go mostly to the PP unit and 5-on-5 assists to linemates and the D on the ice, and players new to the power play are projected from tonight's PP role (changes 34 and 41 in the Model history tab). Assists use 0.91 / 0.74 per goal with the D pairing boost at half strength. Minutes use the blend; no minutes are set by hand. Since Dec 5 (change 59) moneylines, goals and points use the 3-season goalie rating.<!--n:tonight--> <b>Tonight:</b> 12 bets logged (no power-play bet clears the bar; best is T.J. Hughes at +1.2); biggest: Elias Nils Pettersson (VAN) anytime goal at FD +1400 (+3.0) and Ilya Protas (WSH) 1+ assist at DK +155 (+2.4). 4 of 8 projected starters are cold.<!--/n:tonight--></li>
+          <li>From Dec 3 each goal is drawn as a power-play or 5-on-5 goal: PP goals go mostly to the PP unit and 5-on-5 assists to linemates and the D on the ice, and players new to the power play are projected from tonight's PP role (changes 34 and 41 in the Model history tab). Assists use 0.91 / 0.74 per goal with the D pairing boost at half strength. Minutes use the blend; no minutes are set by hand. Since Dec 5 (change 59) moneylines, goals and points use the 3-season goalie rating.<!--n:tonight--> <b>Tonight:</b> 18 bets logged (no power-play bet clears the bar; best for the later games is Nico Hischier at +1.4); biggest: Ryan Leonard (WSH) 1+ assist at DK +155 (+3.1) and Ilya Protas (WSH) 1+ assist at DK +160 (+3.1). 4 of 8 projected starters are cold.<!--/n:tonight--></li>
           <li><b>Not modelled yet:</b> special teams as a separate game state (only the matchup factor above), penalties, score effects, empty-net goals (so late-game totals run a little low) and travel. The form log covers Nov 9–Dec 6 so far.</li>
         </ul>
       </section>
@@ -462,7 +462,7 @@ body:has(.nb.nb-theme-WSH) { background: color-mix(in srgb, #C8102E 12%, #ffffff
     <div class="sv"><div class="sv-wrap">
       <header>
         <h1 class="sv-h1">Sim vs the books · Monday Dec 7</h1>
-        <p class="sv-lede">Every FanDuel and DraftKings price we could match to the sim: moneylines, totals, anytime goal, 2+ goals, 1+/2+ points, 1+ assist and 1+ power-play point.<!--n:edge--> Odds from The Odds API, pulled Monday 11:01 AM ET; 1 of 8 goalies confirmed (Sorokin NYI, Vasilevskiy TBL likely). DraftKings and BetMGM 1+ PPP prices are in for COL@NYI (12:20 PM ET); none yet for the other 3 games. <b>Edge</b> = the shrunk edge we bet on: 30% of the gap between the sim % and the books' no-vig % (40% for goal props); rows above +1.5 are green.<!--/n:edge--></p>
+        <p class="sv-lede">Every FanDuel and DraftKings price we could match to the sim: moneylines, totals, anytime goal, 2+ goals, 1+/2+ points, 1+ assist and 1+ power-play point.<!--n:edge--> Odds from The Odds API, pulled Monday 6:01 PM ET; 7 of 8 goalies confirmed (Vasilevskiy TBL likely). DraftKings 1+ PPP prices are in for all 4 games, BetMGM only for COL@NYI; COL@NYI shows its prices from before puck drop. <b>Edge</b> = the shrunk edge we bet on: 30% of the gap between the sim % and the books' no-vig % (40% for goal props); rows above +1.5 are green.<!--/n:edge--></p>
       </header>
       <div class="sv-tiles">
         <div class="sv-tile"><p class="sv-lab">Bets over the +1.5 bar</p><div class="sv-big" data-draw="edge-5">—</div></div>
@@ -1273,6 +1273,6 @@ dash.calc('hot_view', {
 <script src="tracker.js"></script>
 <script src="power.js"></script>
 
-<footer class="barn-public"><b>The Barn</b> · built Dec 7, 2026, 12:24 PM (Eastern) for 2026-12-07. For fun among friends: <b>not betting advice</b>, no guarantees, and prices move after they are pulled. Data: <a href="https://moneypuck.com">MoneyPuck.com</a> (expected goals and season stats), ESPN, Hockey-Reference, DailyFaceoff (projected lines and goalies), DobberHockey (actual lines, hot skaters), DraftKings / FanDuel / BetMGM prices via The Odds API and BettingPros, NHL.com shift and play-by-play data.</footer>
+<footer class="barn-public"><b>The Barn</b> · built Dec 7, 2026, 6:06 PM (Eastern) for 2026-12-07. For fun among friends: <b>not betting advice</b>, no guarantees, and prices move after they are pulled. Data: <a href="https://moneypuck.com">MoneyPuck.com</a> (expected goals and season stats), ESPN, Hockey-Reference, DailyFaceoff (projected lines and goalies), DobberHockey (actual lines, hot skaters), DraftKings / FanDuel / BetMGM prices via The Odds API and BettingPros, NHL.com shift and play-by-play data.</footer>
 <script>dash._all();</script>
 </body></html>
