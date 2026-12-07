@@ -676,7 +676,14 @@ Old model: 0.90 per 60 (+31%). New model: 0.72 per 60 (+5%).</p>
 <ul><li><b>Undo:</b> REVERT_GUIDE #71 (the script only; the restored rows stay).</li></ul>
 </div>
 
+<div class="change"><h3><span class="date">Dec 7</span>: Change 72, lines by hand and a power-play time split</h3>
+<p><b>In plain English:</b> you can now tell the sim to add a player DailyFaceoff does not list, and to give a player a share of a power-play spot. Nothing changes on a day when this is not used.</p>
+<p>First use: Rangers with Adam Fox out (pairs Pettersson-Schneider, Gavrikov-Durzi, Robertson-Morrow; Durzi stays on PP2). Fox's top-unit spot was split Morrow 65%, Gavrikov 35%. "Spot time" is the season-average power-play minutes of that unit's forwards (about 2.9). The existing new-power-play formulas (change 41) turn the minutes into each player's scoring and assist rates; team goal rates are unchanged, so their extra points come from teammates.</p>
+<p>Result: Morrow 1+ point 20.9% to 24.7%, Gavrikov 25.9% to 30.1%, top-unit forwards about 2 points lower each. Rangers win 33.6% to 34.3%. The 12 logged bets were the same. Not back-tested: it is your call on the roles.</p>
+<p>Scripts: <code>lineup.py</code> (new <code>add</code> answer, optional PP share on <code>move</code>), <code>sim.py</code> (reads the share). Backups: <code>backups/sim.py.pre_ppshare_2026-12-07</code>, <code>backups/lineup.py.pre_add_2026-12-07</code>.</p></div>
+
 <h2>4. How the model works today (all changes in place)</h2>
+<p><b>Lines by hand (change 72, Dec 7):</b> on a day you set it, the sim can include a player DailyFaceoff does not list and give a player a set share of a power-play spot.</p>
 <table>
 <tr><th style="width:24%">Piece</th><th>Current setting</th></tr>
 <tr><td>Player scoring rate</td><td>Season (minus logged games) + recent games x1.25 with 0.8 fade + 150-minute typical-player padding. Recent games are found by name, else by MoneyPuck player ID on the same team (change 24). Test only, off: past-seasons prior (<code>HIST=1</code>, change 60)</td></tr>
