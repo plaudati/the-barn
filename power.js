@@ -1,18 +1,18 @@
 // Change 63 (Dec 5, 2026; user): the "Power play" tab. Three ways of picking 1+ power-play point bets side by side, all scored at
 // 1 unit a bet: the live model (the real tracker), the home boost test and the trend rule. Dataset ppp_board (tracker_data.py).
 // Change 70 (Dec 6; user): home/road chip on every pick, BOTH when the trend rule and the home boost test picked the same player,
-// Home / Road / Both tiles on the trend card, a Side filter and column, and the trend rule drawn as two lines (home, road) on the chart.
+// a Side filter and column. Change 75 (Dec 8): the trend rule is now home only, so its home/road tiles and split lines are gone.
 // The long notes and accuracy tables below it come from ppptest.js. Colours checked for colour-blind safety on the dark panel.
 (function () {
   const st = document.createElement('style'); st.textContent = '.pp-bt{margin-top:10px;padding:8px 10px;border:1px dashed #3a4a68;border-radius:8px;opacity:.82}.pp-bt>summary{cursor:pointer;list-style-position:inside}.pp-bt[open]>summary{margin-bottom:6px}.pp-bt-h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fa0bd;margin-bottom:4px}.pp-bt .ar-mini b{font-size:15px}.pp-side{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:99px;margin-left:8px;vertical-align:3px}.pp-side.h{background:#163d2c;color:#3ddc84;border:1px solid #2c7a55}.pp-side.r{background:#1a263b;color:#8fa0bd;border:1px solid #33425f}.pp-both{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:99px;background:#3a2414;color:#ff9a62!important;border:1px solid #d95926;margin-left:6px}.ar-table .pp-side{margin-left:0}.pp-split{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #25324a}.pp-split div{background:#0f1726;border:1px solid #25324a;border-radius:10px;padding:7px 9px}.pp-split b{display:block;font-size:16px}.pp-split small{color:#8fa0bd;font-size:11px}.pp-key{display:inline-block;width:18px;height:8px;margin-right:6px;vertical-align:middle}'; document.head.append(st);
   const SETS = [
     { id: 'model', name: 'Model', color: '#3987e5', how: 'The normal sim. These are real tracker bets: edge over +1.5 after shrinking.' },
     { id: 'boost', name: 'Home boost', color: '#d95926', how: 'Test: home power-play players get a bigger chance, then the same betting rule.' },
-    { id: 'rule', name: 'Trend rule', color: '#199e70', how: 'Test: a top-3 team power-play scorer against one of the 8 weakest penalty kills (last 10 games).' }];
+    { id: 'rule', name: 'Trend rule', color: '#199e70', how: 'Test: a home team\u2019s top-3 power-play scorer against one of the 8 teams that allow the most power-play goals per minute shorthanded.' }];
   // Season backtest per card (Oct 14 - Dec 3, BetMGM close prices; in-sample, so shown dimmed, collapsed and apart from the live record)
-  const BT = { model: { n: 81, rec: '26-55', u: 22.35, note: 'Tracker rule on 33 nights; sim fit on the same season.' },
-    boost: { n: 170, rec: null, u: 33.0, note: 'One best night; without it \u22121.45u.' },
-    rule: { n: 515, rec: '36% hit', u: 67.2, note: 'Picked after about 20 rules were tried.' } };
+  const BT = { model: { n: 81, rec: '24-57', u: 14.75, note: 'Tracker rule; loses without its 5 biggest winners.' },
+    boost: { n: 341, rec: '100-241', u: 29.39, note: 'Setting chosen before a Dec 8 grading fix; unproven.' },
+    rule: { n: 224, rec: '85-139', u: 40.9, note: 'New rule from Dec 8: the best of 610 tried, so expect less.' } };
   const byId = Object.fromEntries(SETS.map((s) => [s.id, s]));
   const F = { set: '', side: '', date: '', result: '', key: 'date', dir: -1, shown: 100 };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -27,10 +27,8 @@
   const sideChip = (x) => (isHome(x) ? '<span class="pp-side h">HOME</span>' : '<span class="pp-side r">ROAD</span>');
   let ALL = [];
   const both = (x) => (x.set === 'rule' || x.set === 'boost') && ALL.some((y) => y.set === (x.set === 'rule' ? 'boost' : 'rule') && y.date === x.date && y.player === x.player);
-  // chart lines: the trend rule is split into home (solid) and road (dashed, lighter)
   const LINES = [{ name: 'Model', color: '#3987e5', f: (x) => x.set === 'model' }, { name: 'Home boost', color: '#d95926', f: (x) => x.set === 'boost' },
-    { name: 'Trend rule · home', color: '#199e70', f: (x) => x.set === 'rule' && isHome(x) },
-    { name: 'Trend rule · road', color: '#8fe3bf', dash: '6 4', f: (x) => x.set === 'rule' && !isHome(x) }];
+    { name: 'Trend rule', color: '#199e70', f: (x) => x.set === 'rule' }];
   const key = (s) => `<svg class="pp-key" viewBox="0 0 18 8"><line x1="1" x2="17" y1="4" y2="4" stroke="${s.color}" stroke-width="3"${s.dash ? ' stroke-dasharray="5 3"' : ''}/></svg>`;
   const dot = (s) => `<i class="pp-dot" style="background:${byId[s].color}"></i>`;
 
@@ -50,9 +48,7 @@
         return `<details class="pp-bt"><summary class="pp-bt-h">Backtest \u00b7 Oct 14\u2013Dec 3 \u00b7 not a live record</summary>
         <div class="ar-mini"><div><b>${sg(b.u)}u</b><span class="ar-lab">Units</span></div><div><b>${b.rec || b.n + ' bets'}</b><span class="ar-lab">${b.rec ? b.n + ' bets' : 'Record n/a'}</span></div><div><b>${sg(100 * b.u / b.n, 1)}%</b><span class="ar-lab">Per bet</span></div></div>
         <p class="ar-note">${b.note} Live + backtest: ${sg(cu)}u on ${cn} bets (${sg(100 * cu / cn, 1)}% per bet).</p></details>`; })()}
-      ${s.id === 'rule' ? (() => { const tile = (lab, rr) => { const q = tally(rr); return `<div><small>${lab}</small><b class="${!q.n ? 'ar-mut' : q.u >= 0 ? 'ar-pos' : 'ar-neg'}">${q.n ? sg(q.u) + 'u' : '—'}</b><small>${q.w}-${q.l}</small></div>`; };
-        return `<div class="pp-split">${tile('Home', r.filter(isHome))}${tile('Road', r.filter((x) => !isHome(x)))}${tile('Both tests', r.filter(both))}</div>`; })() : ''}
-      <p class="ar-note">${s.how}${t.since ? ' Since ' + day(t.since) + '.' : ''}${s.id === 'rule' ? ' Backtest by side: home +50.5u on 289, road +13.1u on 250.' : ''}</p></div>`;
+      <p class="ar-note">${s.how}${t.since ? ' Since ' + day(t.since) + '.' : ''}</p></div>`;
   };
 
   function race(D) {
@@ -74,7 +70,7 @@
     const ends = lines.filter((l) => l.pts.length).map((l) => { const p = l.pts[l.pts.length - 1]; return { l, p, ly: y(p.c) + 4 }; }).sort((a, b) => a.ly - b.ly);
     ends.forEach((e, i) => { if (i && e.ly < ends[i - 1].ly + 14) e.ly = ends[i - 1].ly + 14; });
     return `<div class="pp-legend">${lines.map((l) => `<span>${key(l.s)}${l.s.name}${l.pts.length ? '' : ' (nothing graded yet)'}</span>`).join('')}</div>
-      <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Running units for each way of picking, trend rule split into home and road">
+      <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Running units for each way of picking">
       <line x1="46" x2="${W - 84}" y1="${y(0)}" y2="${y(0)}" stroke="#25324a"/><text x="6" y="${y(0) + 4}" fill="#8fa0bd" font-size="11">0u</text>` +
       days.map((d, i) => ((days.length - 1 - i) % every === 0 ? `<text x="${x(i + 1)}" y="${H - 6}" text-anchor="middle" fill="#8fa0bd" font-size="11">${day(d)}</text>` : '')).join('') +
       lines.filter((l) => l.pts.length).map((l) => `<polyline fill="none" stroke="${l.s.color}" stroke-width="2"${l.s.dash ? ` stroke-dasharray="${l.s.dash}"` : ''} points="${l.pts.map((p) => x(p.i) + ',' + y(p.c)).join(' ')}"/>` +

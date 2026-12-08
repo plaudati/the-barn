@@ -51,7 +51,7 @@
         tbl(['Night', 'Player', 'Game', 'Side', 'PP', 'Shadow %', 'Live sim %', 'Fair %', 'Shrunk edge', 'Price', 'Live tracker', 'Result', 'Units'],
           b.map((r) => [td(r.date.slice(5)), td(r.player + ' (' + r.team + ')'), td(r.game.replace('@', ' @ ')), td(r.side), td(r.pp || DASH), td(pc(r.shadow)), td(pc(r.sim)), td(pc(r.fair) + ' ' + r.fair_src), td(sg(r.edge, 1)), td(r.book + ' ' + odds(r.odds)), td(liveTxt[r.live] || r.live), res(r), td(r.units == null ? DASH : sg(r.units))]))));
     }
-    if (tests.length) out.push(card('How the test was picked', 'Every PPP idea tried on Dec 4. Each was fitted on Oct 14 to Nov 15 and scored on Nov 16 to Dec 3, nights it never saw. Brier: lower is more accurate (all players; priced = players BetMGM priced, where the book scored .18294). Bets: tracker rule at the BetMGM close, 1u each.',
+    if (tests.length) out.push(card('How the test was picked', 'The main versions, re-scored on Dec 8 with the NHL’s own power-play tags, on Nov 16 to Dec 3. Brier: lower is more accurate (all players; priced = players BetMGM priced, where the book scored .16839). Bets: tracker rule at the BetMGM close, 1u each.',
       tbl(['Version', 'Brier', 'Brier, priced', 'Bets', 'Units', 'Without best night', 'Verdict'], tests.map((r) => [td(r.label), td(r.brier), td(r.brier_priced), td(r.bets), td(r.units), td(r.no_best), td(r.note || '')]))));
     return out;
   }
