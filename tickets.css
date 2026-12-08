@@ -1,0 +1,140 @@
+/* Change 74 (Dec 7, 2026; user): "Game Tickets" look for the PUBLIC site only (the private Barn keeps its own).
+   Loaded after the Barn's own styles by site_build.py. Font set "B, old-time print": Alfa Slab One / Oswald / Libre Franklin.
+   Undo: set PUBLIC_LOOK = None in site_build.py, rebuild and push. */
+:root { --tk-title:"Alfa Slab One",Rockwell,Georgia,serif; --tk-head:Oswald,"Arial Narrow",sans-serif; --tk-body:"Libre Franklin",system-ui,sans-serif;
+  --font-anthropic-sans:var(--tk-body); --font-anthropic-serif:var(--tk-head);
+  --tk-navy:#101726; --tk-navy2:#1b2540; --tk-line:#34416a; --tk-cream:#f4f0e6; --tk-dim:#aab4cf;
+  --tk-paper:#fbf5e6; --tk-stub:#f1e6c8; --tk-ink:#1c1c1c; --tk-mut:#6a6354; --tk-rule:#ddd2b3; --tk-red:#8e1b24; --tk-gold:#e9c46a; --tk-ok:#1d6b3f; --tk-bad:#b3261e; }
+html { background:var(--tk-navy); }
+html body, html body:has(.nb) { background:var(--tk-navy) radial-gradient(800px 420px at 50% 0,#26375c,transparent 75%) no-repeat !important; }
+html body .nb { --lg-serif:var(--tk-head); --color-fg:var(--tk-cream); --color-fg-muted:var(--tk-dim); --color-border-line:var(--tk-line); --color-panel:var(--tk-navy2); --color-bg:var(--tk-navy);
+  --color-ok:#6fd39a; --color-bad:#ff8a7d; --nb-page:transparent; background:transparent !important; color:var(--tk-cream); font-family:var(--tk-body); max-width:1140px; margin:0 auto; color-scheme:dark; }
+
+/* ---------- marquee ---------- */
+html body .nb .nb-hero { background:var(--tk-red) !important; color:var(--tk-cream) !important; border:3px solid var(--tk-gold) !important; border-radius:14px !important; padding:12px !important; margin:0 0 14px; box-shadow:0 14px 30px rgba(0,0,0,.5); }
+.tk-bulbs { height:10px; background:radial-gradient(circle,#ffe9a8 0 3px,rgba(255,210,100,.35) 4px,transparent 6px) 0 0/22px 10px repeat-x; }
+html body .nb .nb-hero .nb-title { font-family:var(--tk-title); font-weight:400; font-size:44px; line-height:1.2; text-align:center; text-transform:uppercase; letter-spacing:.1em; color:var(--tk-cream); border:0; margin:6px 0 2px; padding:0 0 0 .1em; }
+.tk-sub { margin:0 0 8px; text-align:center; font-size:12px; letter-spacing:.2em; text-transform:uppercase; font-weight:800; color:#ffe9a8; }
+.tk-slate { display:grid; grid-template-columns:repeat(auto-fit,minmax(132px,1fr)); gap:8px 6px; background:var(--tk-paper); color:var(--tk-ink); border-radius:6px; padding:8px; margin-bottom:8px; }
+.tk-game { text-align:center; font-family:var(--tk-head); font-weight:700; text-transform:uppercase; }
+.tk-game div { font-size:17px; letter-spacing:.03em; white-space:nowrap; } .tk-game i { display:inline-block; width:8px; height:14px; margin:0 4px; background:var(--tc); vertical-align:-1px; }
+.tk-game b { display:block; font-size:12px; color:var(--tk-red); }
+
+/* ---------- tab bar ---------- */
+html body .nb .nb-tabs { background:var(--tk-navy2); border:1px solid var(--tk-line); border-radius:22px; padding:5px; gap:4px; margin-bottom:18px; justify-content:center; }
+html body .nb .nb-tab { color:var(--tk-cream); border:0; border-radius:99px; margin:0; padding:8px 14px; font-weight:600; font-size:14px; white-space:nowrap; }
+html body .nb .nb-tab[aria-selected="true"] { background:var(--tk-gold); color:#1b1406; border:0; font-weight:800; }
+
+/* ---------- paper sheets: every table-and-text tab ---------- */
+html body .nb :is(#tab-board,#tab-hot,#tab-sk,#tab-gk,#tab-cold,#tab-sim,#tab-edge,#tab-model,#tab-history), html body .nb .nb-player, html body .nb .pp-more {
+  --color-fg:var(--tk-ink); --color-fg-muted:var(--tk-mut); --color-border-line:var(--tk-rule); --color-panel:#fffdf6; --color-bg:var(--tk-paper); --color-ok:var(--tk-ok); --color-bad:var(--tk-bad); --color-warn:#8a5a00;
+  color:var(--tk-ink); color-scheme:light; }
+html body .nb :is(#tab-board,#tab-hot,#tab-sk,#tab-gk,#tab-cold,#tab-sim,#tab-edge,#tab-model,#tab-history) { background:var(--tk-paper); border-radius:12px; padding:18px; box-shadow:0 8px 20px rgba(0,0,0,.4); }
+html body .nb :is(#tab-board,#tab-hot,#tab-sk,#tab-gk,#tab-cold,#tab-sim,#tab-edge,#tab-model,#tab-history)[hidden] { display:none; }
+html body .nb .nb-player { background:var(--tk-paper); }
+html body .nb :is(.nb-h2,.nb-h3,.nb-detail-h,.nb-team,.nb-big,.nb-game-m) { font-family:var(--tk-head); font-weight:700; letter-spacing:.01em; }
+html body .nb .nb-h2 { font-size:24px; text-transform:uppercase; border-bottom:3px solid var(--tk-ink); padding-bottom:4px; margin-bottom:8px; }
+html body .nb .nb-take { font-family:var(--tk-body); font-size:15px; }
+html body .nb .dash-select { background:#fffdf6; color:var(--tk-ink); border:1px solid #c9bc97; border-radius:99px; }
+html body .nb .nb-table thead th { background:var(--tk-paper); color:var(--tk-mut); border-bottom:3px solid var(--tk-ink); text-transform:uppercase; font-size:11px; font-weight:800; }
+html body .nb .nb-table th.nb-on { color:var(--tk-red); }
+html body .nb .nb-scroll { background:var(--tk-paper); border-radius:8px; }
+html body .nb .sv { --sv-bg:transparent; --sv-panel:#fffdf6; --sv-ink:var(--tk-ink); --sv-muted:var(--tk-mut); --sv-rule:var(--tk-rule); --sv-soft:var(--tk-stub); --sv-disp:var(--tk-head); --sv-body:var(--tk-body); color-scheme:light; }
+html body .nb .sv table thead th { border-bottom:3px solid var(--tk-ink); }
+html body .nb .tk-team { display:inline-block; min-width:40px; text-align:center; font-size:11px; font-weight:800; padding:2px 6px; border-radius:3px; background:var(--tc); color:var(--ti); }
+
+/* ---------- Tonight's bets: tickets ---------- */
+html body .nb :is(.sl-st) { background:var(--tk-paper); color:var(--tk-ink); border-radius:10px; text-align:center; box-shadow:0 8px 16px rgba(0,0,0,.4); }
+html body .nb .sl-st small { color:var(--tk-mut); display:block; }
+html body .nb .sl-st b { font-family:var(--tk-head); font-weight:700; }
+html body .nb .sl-chips button { background:var(--tk-navy2); border:1px solid var(--tk-line); color:var(--tk-cream); }
+html body .nb .sl-chips button.on { background:var(--tk-gold); border-color:var(--tk-gold); color:#1b1406; font-weight:800; }
+html body .nb .sl-bar .dash-select, html body .nb .ar-filters .dash-select { background:var(--tk-navy2); color:var(--tk-cream); border-color:var(--tk-line); }
+html body .nb .sl-grid { grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr)); gap:14px; }
+html body .nb #tab-tonight .sl-slip { --stub:110px; position:relative; display:grid; grid-template-columns:minmax(0,1fr) var(--stub); grid-template-rows:auto auto 1fr auto; column-gap:0; padding:0; overflow:hidden; color:var(--tk-ink);
+  border:0; border-left:12px solid var(--tc,#444); border-radius:10px; background:linear-gradient(90deg,var(--tk-paper) calc(100% - var(--stub)),var(--tk-stub) calc(100% - var(--stub))); box-shadow:0 8px 14px rgba(0,0,0,.45); }
+html body .nb #tab-tonight .sl-slip::before { content:""; position:absolute; top:0; bottom:0; right:var(--stub); border-left:2px dashed #a99a72; }
+html body .nb #tab-tonight .sl-slip::after { content:""; position:absolute; top:-8px; bottom:-8px; right:calc(var(--stub) - 7px); width:16px; background:radial-gradient(circle 8px at 8px 8px,var(--tk-navy) 98%,transparent) top/16px 16px no-repeat,radial-gradient(circle 8px at 8px 8px,var(--tk-navy) 98%,transparent) bottom/16px 16px no-repeat; }
+html body .nb #tab-tonight .sl-slip header { grid-column:1; margin:10px 14px 0 12px; padding-bottom:4px; border-bottom:2px solid var(--tk-ink); color:var(--tk-red); font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+html body .nb #tab-tonight .sl-who { grid-column:1; margin:6px 14px 0 12px; font-family:var(--tk-head); font-size:21px; font-weight:700; line-height:1.2; }
+html body .nb #tab-tonight .sl-what { grid-column:1; margin:0 14px 0 12px; color:var(--tk-ink); font-size:13px; }
+html body .nb #tab-tonight .sl-foot { grid-column:1; display:flex; margin:8px 14px 10px 12px; padding:0; border:1px solid #c9bc97; color:var(--tk-ink); }
+html body .nb #tab-tonight .sl-foot > span { flex:1; text-align:center; padding:2px 0; font-size:13px; font-weight:800; border-left:1px solid #c9bc97; }
+html body .nb #tab-tonight .sl-foot > span:first-child { border-left:0; }
+html body .nb #tab-tonight .sl-foot > span:empty { display:none; }
+html body .nb #tab-tonight .sl-foot small { display:block; font-size:9px; letter-spacing:.12em; text-transform:uppercase; color:var(--tk-mut); font-weight:600; }
+html body .nb #tab-tonight .sl-foot .tk-tm { background:var(--tc); color:var(--ti); } html body .nb #tab-tonight .sl-foot .tk-tm small { color:inherit; opacity:.85; }
+html body .nb #tab-tonight :is(.sl-price,.sl-books) { grid-column:2; grid-row:1 / -1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; margin:0; padding:8px 6px; text-align:center; color:var(--tk-mut); font-size:11px; }
+html body .nb #tab-tonight .sl-odds { font-family:var(--tk-head); font-size:30px; font-weight:700; color:var(--tk-ink); }
+html body .nb #tab-tonight .sl-price::after { content:""; width:72px; height:20px; margin-top:6px; background:repeating-linear-gradient(90deg,var(--tk-ink) 0 2px,transparent 2px 4px,var(--tk-ink) 4px 5px,transparent 5px 8px,var(--tk-ink) 8px 11px,transparent 11px 13px); }
+html body .nb #tab-tonight .sl-books div { flex:none; width:100%; border:1px solid #c9bc97; border-radius:6px; padding:2px 4px; background:transparent; color:var(--tk-mut); }
+html body .nb #tab-tonight .sl-books div.top { background:#f5d878; border-color:#c79b2c; } html body .nb #tab-tonight .sl-books div b { color:var(--tk-ink); font-family:var(--tk-head); font-size:17px; }
+html body .nb #tab-tonight .sl-slip.rW { background:linear-gradient(90deg,var(--tk-paper) calc(100% - var(--stub)),#cfe8cc calc(100% - var(--stub))); }
+html body .nb #tab-tonight .sl-slip.rL { background:linear-gradient(90deg,var(--tk-paper) calc(100% - var(--stub)),#f2d2cd calc(100% - var(--stub))); }
+html body .nb .sl-won { color:var(--tk-ok); } html body .nb .sl-lost { color:var(--tk-bad); }
+
+/* ---------- Tracker and Power play: paper cards on the night wall ---------- */
+html body .nb.nb-skin-arena.nb-skin-arena { --color-fg:var(--tk-cream); --color-fg-muted:var(--tk-dim); --color-border-line:var(--tk-line); --color-panel:var(--tk-navy2); --color-ok:#6fd39a; --color-bad:#ff8a7d; background:transparent !important; color:var(--tk-cream); }
+html body .nb :is(.ar-card,.pp-deck .sl-slip) { --color-fg:var(--tk-ink); --color-fg-muted:var(--tk-mut); background:var(--tk-paper); color:var(--tk-ink); border:0; border-radius:10px; box-shadow:0 8px 16px rgba(0,0,0,.4); }
+html body .nb .pp-score { border-top:9px solid; }
+html body .nb .pp-score:nth-child(1) { border-top-color:#3987e5 !important; } html body .nb .pp-score:nth-child(2) { border-top-color:#d95926 !important; } html body .nb .pp-score:nth-child(3) { border-top-color:#199e70 !important; }
+html body .nb .ar-hero, html body .nb .ar-mini b, html body .nb .pp-split b { font-family:var(--tk-head); font-weight:700; }
+html body .nb .ar-mut, html body .nb .ar-note, html body .nb .ar-lab, html body .nb .pp-legend { color:var(--tk-dim); }
+html body .nb .ar-card :is(.ar-mut,.ar-note,.ar-lab,.pp-legend), html body .nb .ar-card .pp-legend span { color:var(--tk-mut); }
+html body .nb .ar-pos { color:#6fd39a; } html body .nb .ar-neg { color:#ff8a7d; }
+html body .nb .ar-card .ar-pos { color:var(--tk-ok); } html body .nb .ar-card .ar-neg { color:var(--tk-bad); }
+html body .nb .ar-table td { border-top:1px solid var(--tk-rule); }
+html body .nb .ar-table th { border-bottom:3px solid var(--tk-ink); }
+html body .nb .ar-table th button { color:var(--tk-mut); font-family:var(--tk-body); } html body .nb .ar-table th button.on { color:var(--tk-red); }
+html body .nb .ar-best { background:#f5d878; }
+html body .nb .ar-more { color:var(--tk-ink); border-color:#c9bc97; }
+html body .nb .ar-card svg text { fill:var(--tk-mut); } html body .nb .ar-card svg text[font-weight="700"] { fill:var(--tk-ink); }
+html body .nb .ar-card svg line[stroke="#25324a"] { stroke:var(--tk-rule); }
+html body .nb .ar-card svg circle[stroke="#131c2e"] { stroke:var(--tk-paper); }
+html body .nb .ar-card svg polyline[stroke="#5bb8ff"] { stroke:#1f56b5; } html body .nb .ar-card svg circle[fill="#5bb8ff"] { fill:#1f56b5; }
+html body .nb .ar-card svg [stroke="#8fe3bf"] { stroke:#52b98e; } html body .nb .ar-card svg circle[fill="#8fe3bf"] { fill:#52b98e; }
+html body .nb .pp-h { font-family:var(--tk-head); font-weight:700; text-transform:uppercase; font-size:22px; border-bottom:3px solid var(--tk-gold); padding-bottom:5px; }
+html body .nb .pp-set { font-family:var(--tk-head); font-weight:700; }
+html body .nb .pp-deck .sl-slip { border-left:12px solid var(--tc,#444); }
+html body .nb .pp-deck .sl-slip.pp-empty { border-left:0; }
+html body .nb .pp-deck .sl-slip :is(header,.sl-what,.sl-foot,.sl-books div,.pp-also), html body .nb .pp-deck .pp-empty { color:var(--tk-mut); }
+html body .nb .pp-deck .sl-slip header { color:var(--tk-red); font-weight:800; font-size:11px; text-transform:uppercase; letter-spacing:.06em; border-bottom:2px solid var(--tk-ink); padding-bottom:4px; }
+html body .nb .pp-deck .sl-who { font-family:var(--tk-head); font-size:20px; }
+html body .nb .pp-deck .sl-books div { border-color:#c9bc97; } html body .nb .pp-deck .sl-books div.top { background:#f5d878; border-color:#c79b2c; }
+html body .nb .pp-deck .sl-books div b, html body .nb .pp-deck .pp-also span { color:var(--tk-ink); }
+html body .nb .pp-deck .sl-foot, html body .nb .pp-deck .pp-also { border-top-color:#c9bc97; }
+html body .nb .pp-deck .sl-won { color:var(--tk-ok); } html body .nb .pp-deck .sl-lost { color:var(--tk-bad); }
+html body .nb .pp-arrow { background:var(--tk-navy2); border-color:var(--tk-line); color:var(--tk-cream); }
+html body .nb .pp-split div { background:var(--tk-stub); border-color:#c9bc97; } html body .nb .pp-split { border-top-color:var(--tk-rule); } html body .nb .pp-split small { color:var(--tk-mut); }
+html body .nb .pp-bt { border-color:#c9bc97; opacity:1; } html body .nb .pp-bt-h { color:var(--tk-mut); }
+html body .nb .pp-side.h { background:#dcefd9; color:var(--tk-ok); border-color:#7fb08c; } html body .nb .pp-side.r { background:var(--tk-stub); color:var(--tk-mut); border-color:#c9bc97; }
+html body .nb .pp-both { background:#fbe3d3; color:#9a3d10 !important; border-color:#d95926; }
+html body .nb .pp-more { background:var(--tk-paper); border:0; border-radius:10px; }
+html body .nb.nb-skin-arena.nb-skin-arena .pp-more .sv { --sv-panel:#fffdf6; --sv-ink:var(--tk-ink); --sv-muted:var(--tk-mut); --sv-rule:var(--tk-rule); --sv-soft:var(--tk-stub); color-scheme:light; }
+
+html body .barn-public { background:transparent; border-top:1px solid var(--tk-line); color:var(--tk-dim); max-width:1140px; margin:24px auto 0; }
+html body .barn-public b { color:var(--tk-cream); } html body .barn-public a { color:var(--tk-gold); }
+
+@media (max-width:760px) {
+  html body .nb { padding-left:10px; padding-right:10px; }
+  html body .nb .nb-hero { padding:8px !important; }
+  html body .nb .nb-hero .nb-title { font-size:28px; }
+  .tk-sub { font-size:10px; } .tk-slate { grid-template-columns:1fr 1fr; padding:6px; margin-bottom:4px; } .tk-game div { font-size:15px; }
+  html body .nb .nb-tabs { flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; scrollbar-width:none; }
+  html body .nb :is(#tab-board,#tab-hot,#tab-sk,#tab-gk,#tab-cold,#tab-sim,#tab-edge,#tab-model,#tab-history) { padding:12px 10px; }
+  html body .nb .sl-stats { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } html body .nb .sl-st { padding:10px 4px; } html body .nb .sl-st b { font-size:21px; }
+  html body .nb #tab-tonight .sl-slip { --stub:92px; } html body .nb #tab-tonight .sl-odds { font-size:24px; } html body .nb #tab-tonight .sl-who { font-size:18px; }
+}
+
+/* the game-breakdown tab takes the home team's colours; keep the wall, tab bar and text readable when it does */
+html body .nb.nb-themed { --color-fg:var(--tk-cream); --color-fg-muted:var(--tk-dim); --color-border-line:var(--tk-line); --color-panel:var(--tk-navy2); }
+html body .nb .nb-intro, html body .nb .nb-intro :is(.nb-sub,.nb-take) { color:var(--tk-dim); } html body .nb .nb-intro b { color:var(--tk-cream); }
+html body .nb.nb-themed .nb-tab, html body .nb.nb-skin-arena .nb-tab { color:var(--tk-cream); }
+html body .nb.nb-themed .nb-tab[aria-selected="true"], html body .nb.nb-skin-arena .nb-tab[aria-selected="true"] { color:#1b1406; }
+/* wide tables scroll inside their sheet instead of widening the page on a phone */
+html body .nb .sv-wrap, html body .nb #model-summary, html body .nb #ppp-test { grid-template-columns:minmax(0,1fr); }
+html body .nb .sv-wrap > *, html body .nb #model-summary > *, html body .nb #ppp-test > * { min-width:0; max-width:100%; }
+html body .nb #model-summary section, html body .nb #ppp-test section { min-width:0; overflow-x:auto; }
+/* power-play units: all five players on one row (the fifth used to drop into the narrow label column) */
+html body .nb .nb-lgrid.nb-pp { grid-template-columns:34px repeat(5,minmax(0,1fr)); }
+@media (max-width:760px) { html body .nb .nb-lgrid.nb-pp { grid-template-columns:34px repeat(3,minmax(0,1fr)); } html body .nb .nb-lgrid.nb-pp .nb-ulabel { grid-row:span 2; } }
