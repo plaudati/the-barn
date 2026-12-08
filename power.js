@@ -12,7 +12,7 @@
   // Season backtest per card (Oct 14 - Dec 3, BetMGM close prices; in-sample, so shown dimmed, collapsed and apart from the live record)
   const BT = { model: { n: 81, rec: '24-57', u: 14.75, note: 'Tracker rule; loses without its 5 biggest winners.' },
     boost: { n: 341, rec: '100-241', u: 29.39, note: 'Setting chosen before a Dec 8 grading fix; unproven.' },
-    rule: { n: 224, rec: '85-139', u: 40.9, note: 'New rule from Dec 8: the best of 610 tried, so expect less.' } };
+    rule: { n: 248, rec: '94-154', u: 44.69, when: 'Oct 15\u2013Dec 7', note: 'New rule from Dec 8: the best of 610 tried, so expect less.' } };
   const byId = Object.fromEntries(SETS.map((s) => [s.id, s]));
   const F = { set: '', side: '', date: '', result: '', key: 'date', dir: -1, shown: 100 };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -45,7 +45,7 @@
       <div class="ar-mini"><div><b>${t.w}-${t.l}</b><span class="ar-lab">Record</span></div><div><b>${t.per == null ? '—' : sg(t.per, 1) + '%'}</b><span class="ar-lab">Per bet</span></div>
         <div><b>${pub() ? t.n : t.pend}</b><span class="ar-lab">${pub() ? 'Graded' : 'Pending'}</span></div></div>
       ${(() => { const b = BT[s.id]; if (!b) return ''; const cu = t.u + b.u, cn = t.n + b.n;
-        return `<details class="pp-bt"><summary class="pp-bt-h">Backtest \u00b7 Oct 14\u2013Dec 3 \u00b7 not a live record</summary>
+        return `<details class="pp-bt"><summary class="pp-bt-h">Backtest \u00b7 ${b.when || 'Oct 14\u2013Dec 3'} \u00b7 not a live record</summary>
         <div class="ar-mini"><div><b>${sg(b.u)}u</b><span class="ar-lab">Units</span></div><div><b>${b.rec || b.n + ' bets'}</b><span class="ar-lab">${b.rec ? b.n + ' bets' : 'Record n/a'}</span></div><div><b>${sg(100 * b.u / b.n, 1)}%</b><span class="ar-lab">Per bet</span></div></div>
         <p class="ar-note">${b.note} Live + backtest: ${sg(cu)}u on ${cn} bets (${sg(100 * cu / cn, 1)}% per bet).</p></details>`; })()}
       <p class="ar-note">${s.how}${t.since ? ' Since ' + day(t.since) + '.' : ''}</p></div>`;
