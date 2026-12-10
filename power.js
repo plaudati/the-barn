@@ -2,6 +2,7 @@
 // 1 unit a bet: the live model (the real tracker), the home boost test and the trend rule. Dataset ppp_board (tracker_data.py).
 // Change 70 (Dec 6; user): home/road chip on every pick, BOTH when the trend rule and the home boost test picked the same player,
 // a Side filter and column. Change 75 (Dec 8): the trend rule is now home only, so its home/road tiles and split lines are gone.
+// Change 83 (Dec 10; user): From / To date range at the top; score cards, chart and the pick table follow it (today's picks do not).
 // The long notes and accuracy tables below it come from ppptest.js. Colours checked for colour-blind safety on the dark panel.
 (function () {
   const st = document.createElement('style'); st.textContent = '.pp-bt{margin-top:10px;padding:8px 10px;border:1px dashed #3a4a68;border-radius:8px;opacity:.82}.pp-bt>summary{cursor:pointer;list-style-position:inside}.pp-bt[open]>summary{margin-bottom:6px}.pp-bt-h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fa0bd;margin-bottom:4px}.pp-bt .ar-mini b{font-size:15px}.pp-side{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:99px;margin-left:8px;vertical-align:3px}.pp-side.h{background:#163d2c;color:#3ddc84;border:1px solid #2c7a55}.pp-side.r{background:#1a263b;color:#8fa0bd;border:1px solid #33425f}.pp-both{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:99px;background:#3a2414;color:#ff9a62!important;border:1px solid #d95926;margin-left:6px}.ar-table .pp-side{margin-left:0}.pp-split{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #25324a}.pp-split div{background:#0f1726;border:1px solid #25324a;border-radius:10px;padding:7px 9px}.pp-split b{display:block;font-size:16px}.pp-split small{color:#8fa0bd;font-size:11px}.pp-key{display:inline-block;width:18px;height:8px;margin-right:6px;vertical-align:middle}'; document.head.append(st);
@@ -14,7 +15,7 @@
     boost: { n: 341, rec: '100-241', u: 29.39, note: 'Setting chosen before a Dec 8 grading fix; unproven.' },
     rule: { n: 248, rec: '94-154', u: 44.69, when: 'Oct 15\u2013Dec 7', note: 'New rule from Dec 8: the best of 610 tried, so expect less.' } };
   const byId = Object.fromEntries(SETS.map((s) => [s.id, s]));
-  const F = { set: '', side: '', date: '', result: '', key: 'date', dir: -1, shown: 100 };
+  const F = { set: '', side: '', from: '', to: '', result: '', key: 'date', dir: -1, shown: 100 };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const am = (o) => (o == null ? '—' : (o > 0 ? '+' : '') + o);
   const dec = (o) => (o > 0 ? 1 + o / 100 : 1 + 100 / -o);
@@ -26,6 +27,7 @@
   const isHome = (x) => x.team === String(x.game).split('@')[1];
   const sideChip = (x) => (isHome(x) ? '<span class="pp-side h">HOME</span>' : '<span class="pp-side r">ROAD</span>');
   let ALL = [];
+  const inRange = (x) => (!F.from || x.date >= F.from) && (!F.to || x.date <= F.to);
   const both = (x) => (x.set === 'rule' || x.set === 'boost') && ALL.some((y) => y.set === (x.set === 'rule' ? 'boost' : 'rule') && y.date === x.date && y.player === x.player);
   const LINES = [{ name: 'Model', color: '#3987e5', f: (x) => x.set === 'model' }, { name: 'Home boost', color: '#d95926', f: (x) => x.set === 'boost' },
     { name: 'Trend rule', color: '#199e70', f: (x) => x.set === 'rule' }];
@@ -116,14 +118,14 @@
     opts.map((o) => `<option value="${esc(o)}" ${F[k] === o ? 'selected' : ''}>${esc(f ? f(o) : o)}</option>`).join('') + '</select>';
   const th = (k, t, l) => `<th class="${l ? 'l' : ''}"><button type="button" data-ps="${k}" class="${F.key === k ? 'on' : ''}">${t}${F.key === k ? (F.dir < 0 ? ' ▼' : ' ▲') : ''}</button></th>`;
   function history(D) {
-    const r = D.filter((x) => (!F.set || x.set === F.set) && (!F.side || (F.side === 'both' ? both(x) : (F.side === 'home') === isHome(x))) && (!F.date || x.date === F.date) && (!F.result || x.result === F.result));
+    const r = D.filter((x) => (!F.set || x.set === F.set) && (!F.side || (F.side === 'both' ? both(x) : (F.side === 'home') === isHome(x))) && (!F.result || x.result === F.result));
     r.sort((a, b) => { const p = a[F.key], q = b[F.key]; if (p == null && q == null) return 0; if (p == null) return 1; if (q == null) return -1;
       return (p > q ? 1 : p < q ? -1 : String(a.player).localeCompare(String(b.player)) * F.dir) * F.dir; });
     const t = tally(r);
     const price = (x, k) => (x[k] == null ? '<span class="ar-mut">·</span>' : x.odds === x[k] ? `<span class="ar-best">${am(x[k])}</span>` : am(x[k]));
     const res = (x) => ({ W: '<span class="ar-pos">✓ Won</span>', L: '<span class="ar-neg">✗ Lost</span>', Void: '<span class="ar-mut">Void</span>' }[x.result] || '<span class="ar-mut">Pending</span>');
     return `<h2 class="pp-h">Every power-play pick</h2>
-      <div class="ar-filters">${sel('set', 'Way', SETS.map((s) => s.id), (s) => byId[s].name)}${sel('side', 'Side', ['home', 'road', 'both'], (v) => ({ home: 'Home', road: 'Road', both: 'Both tests' }[v]))}${sel('date', 'Date', [...new Set(D.map((x) => x.date))].sort().reverse(), day)}${sel('result', 'Result', pub() ? ['W', 'L', 'Void'] : ['W', 'L', 'Pending', 'Void'])}
+      <div class="ar-filters">${sel('set', 'Way', SETS.map((s) => s.id), (s) => byId[s].name)}${sel('side', 'Side', ['home', 'road', 'both'], (v) => ({ home: 'Home', road: 'Road', both: 'Both tests' }[v]))}${sel('result', 'Result', pub() ? ['W', 'L', 'Void'] : ['W', 'L', 'Pending', 'Void'])}
         <span class="ar-mut">${r.length} picks · ${t.w}-${t.l} · ${sg(t.u)}u</span></div>
       <div class="ar-card" style="padding:6px"><div class="ar-scroll"><table class="ar-table"><thead><tr>${th('date', 'Date', 1)}${th('set', 'Way', 1)}${th('player', 'Player', 1)}${th('game', 'Game', 1)}<th class="l"><span class="ar-lab">Side</span></th>${th('dk', 'DraftKings')}${th('mgm', 'BetMGM')}${th('edge', 'Edge')}${th('result', 'Result')}${th('units', 'Units')}</tr></thead><tbody>` +
       (r.slice(0, F.shown).map((x) => `<tr><td class="l ar-mut">${day(x.date)}</td><td class="l">${dot(x.set)}${byId[x.set].name}</td><td class="l"><b>${esc(x.player)}</b></td><td class="l ar-mut">${esc(x.game.replace('@', ' @ '))}</td><td class="l">${sideChip(x)}${both(x) ? '<span class="pp-both">BOTH</span>' : ''}</td>
@@ -136,16 +138,22 @@
   dash.draw('power', (e) => {
     const d = dash.data('ppp_board');
     if (d.status !== 'ok' || !Array.isArray(d.data)) { e.innerHTML = '<p class="ar-mut">No power-play data yet.</p>'; return; }
-    const D = d.data; ALL = D;
-    e.innerHTML = `<div class="pp-scores">${SETS.map((s) => scoreCard(s, D.filter((x) => x.set === s.id))).join('')}</div>
-      ${decks(D)}
+    ALL = d.data; const dates = [...new Set(ALL.map((x) => x.date))].sort().reverse();
+    const D = ALL.filter(inRange), on = F.from || F.to;
+    const dsel = (k, label) => `<select class="dash-select" data-pr="${k}" aria-label="${label} date"><option value="">${label}: ${k === 'from' ? 'first day' : 'latest'}</option>` +
+      dates.map((o) => `<option value="${o}" ${F[k] === o ? 'selected' : ''}>${day(o)}</option>`).join('') + '</select>';
+    e.innerHTML = `<div class="ar-filters"><span class="ar-mut">Dates</span>${dsel('from', 'From')}${dsel('to', 'To')}${on ? '<button type="button" class="dash-select" data-prange style="cursor:pointer">All dates</button>' : ''}
+        <span class="ar-mut">${on ? 'Score cards, chart and table show ' + (F.from ? day(F.from) : 'the first day') + ' to ' + (F.to ? day(F.to) : 'the latest') + '.' : 'All dates.'}</span></div>
+      <div class="pp-scores">${SETS.map((s) => scoreCard(s, D.filter((x) => x.set === s.id))).join('')}</div>
+      ${decks(ALL)}
       <div class="ar-card"><div class="ar-lab">Running total, 1u a pick</div>${race(D)}</div>
       <div data-ppp-history>${history(D)}</div>`;
   });
-  const redraw = () => { const h = document.querySelector('[data-ppp-history]'), d = dash.data('ppp_board'); if (h && d.status === 'ok') h.innerHTML = history(d.data); };
+  const redraw = () => { const h = document.querySelector('[data-ppp-history]'), d = dash.data('ppp_board'); if (h && d.status === 'ok') h.innerHTML = history(d.data.filter(inRange)); };
   document.addEventListener('click', (ev) => {
     const s = ev.target.closest('[data-ps]');
     if (s) { const k = s.getAttribute('data-ps'); if (F.key === k) F.dir *= -1; else { F.key = k; F.dir = ['set', 'player', 'game'].includes(k) ? 1 : -1; } redraw(); }
+    else if (ev.target.closest('[data-prange]')) { F.from = F.to = ''; F.shown = 100; dash.draw('power'); }
     else if (ev.target.closest('[data-pmore]')) { F.shown += 200; redraw(); }
     const a = ev.target.closest('[data-pstep]'), d = dash.data('ppp_board');
     if (a && d.status === 'ok') {
@@ -159,5 +167,7 @@
   document.addEventListener('change', (ev) => {
     const k = ev.target.getAttribute && ev.target.getAttribute('data-pf');
     if (k) { F[k] = ev.target.value; F.shown = 100; redraw(); }
+    const rk = ev.target.getAttribute && ev.target.getAttribute('data-pr');
+    if (rk) { F[rk] = ev.target.value; if (F.from && F.to && F.from > F.to) { if (rk === 'from') F.to = F.from; else F.from = F.to; } F.shown = 100; dash.draw('power'); }
   });
 })();

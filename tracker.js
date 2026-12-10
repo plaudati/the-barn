@@ -1,7 +1,8 @@
 // Change 62 (Dec 5, 2026; user): the Tracker tab ("Arena": every logged bet, sortable and filterable) and the Tonight's bets tab
 // ("Bet slips"). Datasets tracker / tonight come from tracker_data.py. PPP rows carry the DraftKings and BetMGM prices.
 (function () {
-  const S = { date: '', market: '', result: '', book: '', key: 'date', dir: -1, shown: 150 };
+  // Change 83 (Dec 10; user): From / To date range replaces the one-date filter (totals, chart and table all follow it).
+  const S = { from: '', to: '', market: '', result: '', book: '', key: 'date', dir: -1, shown: 150 };
   const T = { market: '', sort: 'time' };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const am = (o) => (o == null ? '—' : (o > 0 ? '+' : '') + o);
@@ -36,20 +37,24 @@
   }
   const sel = (k, label, opts, f) => `<select class="dash-select" data-tf="${k}" aria-label="${label}"><option value="">${label}: all</option>` +
     opts.map((o) => `<option value="${esc(o)}" ${S[k] === o ? 'selected' : ''}>${esc(f ? f(o) : o)}</option>`).join('') + '</select>';
+  const dsel = (k, label, opts) => `<select class="dash-select" data-tf="${k}" aria-label="${label} date"><option value="">${label}: ${k === 'from' ? 'first day' : 'latest'}</option>` +
+    opts.map((o) => `<option value="${esc(o)}" ${S[k] === o ? 'selected' : ''}>${esc(day(o))}</option>`).join('') + '</select>';
+  const range = (ds) => `<span class="ar-mut">Dates</span>${dsel('from', 'From', ds)}${dsel('to', 'To', ds)}` +
+    (S.from || S.to ? '<button type="button" class="dash-select" data-trange style="cursor:pointer">All dates</button>' : '');
   const th = (k, t, l) => `<th class="${l ? 'l' : ''}"><button type="button" data-ts="${k}" class="${S.key === k ? 'on' : ''}">${t}${S.key === k ? (S.dir < 0 ? ' ▼' : ' ▲') : ''}</button></th>`;
   const ppp = (x, k) => (x.market !== 'PPP' || x[k] == null ? '<span class="ar-mut">·</span>' : best(x, k) ? `<span class="ar-best">${am(x[k])}</span>` : am(x[k]));
   const resCell = (x) => ({ W: '<span class="ar-pos">✓ Won</span>', L: '<span class="ar-neg">✗ Lost</span>', Void: '<span class="ar-mut">Void</span>' }[x.result] || '<span class="ar-mut">Pending</span>');
 
   dash.draw('tracker', (e) => {
     const D = get('tracker'); if (!D) { e.innerHTML = '<p class="ar-mut">No tracker data yet.</p>'; return; }
-    const r = D.filter((x) => ['date', 'market', 'result', 'book'].every((k) => !S[k] || x[k] === S[k]));
+    const r = D.filter((x) => (!S.from || x.date >= S.from) && (!S.to || x.date <= S.to) && ['market', 'result', 'book'].every((k) => !S[k] || x[k] === S[k]));
     r.sort((a, b) => { const p = a[S.key], q = b[S.key]; if (p == null && q == null) return 0; if (p == null) return 1; if (q == null) return -1;
       return (p > q ? 1 : p < q ? -1 : (b.edge || 0) - (a.edge || 0)) * S.dir; });
     const t = tot(r);
     e.innerHTML = `<div class="ar-board"><div class="ar-card"><div class="ar-lab">Units won or lost</div><div class="ar-hero ${t.u >= 0 ? 'ar-pos' : 'ar-neg'}">${sg(t.u)}</div>
         <div class="ar-mini"><div><b>${t.w}-${t.l}</b><span class="ar-lab">Record</span></div><div><b>${sg(t.roi, 1)}%</b><span class="ar-lab">Return</span></div><div><b>${t.pend}</b><span class="ar-lab">Pending</span></div></div></div>
       <div class="ar-card"><div class="ar-lab">Running total by day</div>${curve(r)}</div></div>
-      <div class="ar-filters">${sel('date', 'Date', uniq(D, 'date').sort().reverse(), day)}${sel('market', 'Market', uniq(D, 'market').sort())}${sel('result', 'Result', ['W', 'L', 'Pending', 'Void'])}${sel('book', 'Book', uniq(D, 'book').sort())}<span class="ar-mut">${r.length} bets</span></div>
+      <div class="ar-filters">${range(uniq(D, 'date').sort().reverse())}${sel('market', 'Market', uniq(D, 'market').sort())}${sel('result', 'Result', ['W', 'L', 'Pending', 'Void'])}${sel('book', 'Book', uniq(D, 'book').sort())}<span class="ar-mut">${r.length} bets</span></div>
       <div class="ar-card" style="padding:6px"><div class="ar-scroll"><table class="ar-table"><thead><tr>${th('date', 'Date', 1)}${th('game', 'Game', 1)}${th('bet', 'Bet', 1)}${th('market', 'Market', 1)}${th('edge', 'Edge')}${th('odds', 'Odds')}${th('book', 'Book')}${th('dk', 'DK PPP')}${th('mgm', 'MGM PPP')}${th('stake', 'Stake')}${th('result', 'Result')}${th('units', 'Units')}</tr></thead><tbody>` +
       (r.slice(0, S.shown).map((x) => `<tr><td class="l ar-mut">${day(x.date)}</td><td class="l">${esc(x.game.replace('@', ' @ '))}</td><td class="l"><b>${esc(x.bet)}</b></td><td class="l ar-mut">${esc(x.market)}</td>
         <td>${sg(x.edge, 1)}</td><td><b>${am(x.odds)}</b></td><td class="ar-mut">${esc(x.book)}</td><td>${ppp(x, 'dk')}</td><td>${ppp(x, 'mgm')}</td><td>${x.stake == null ? '—' : x.stake + 'u'}</td><td>${resCell(x)}</td>
@@ -86,12 +91,13 @@
   document.addEventListener('click', (ev) => {
     const s = ev.target.closest('[data-ts]'), m = ev.target.closest('[data-nm]');
     if (s) { const k = s.getAttribute('data-ts'); if (S.key === k) S.dir *= -1; else { S.key = k; S.dir = ['game', 'bet', 'market', 'book'].includes(k) ? 1 : -1; } dash.draw('tracker'); }
+    else if (ev.target.closest('[data-trange]')) { S.from = S.to = ''; S.shown = 150; dash.draw('tracker'); }
     else if (ev.target.closest('[data-tmore]')) { S.shown += 300; dash.draw('tracker'); }
     else if (m) { T.market = m.getAttribute('data-nm'); dash.draw('tonight'); }
   });
   document.addEventListener('change', (ev) => {
     const k = ev.target.getAttribute && ev.target.getAttribute('data-tf');
-    if (k) { S[k] = ev.target.value; S.shown = 150; dash.draw('tracker'); }
+    if (k) { S[k] = ev.target.value; if (S.from && S.to && S.from > S.to) { if (k === 'from') S.to = S.from; else S.from = S.to; } S.shown = 150; dash.draw('tracker'); }
     else if (ev.target.hasAttribute && ev.target.hasAttribute('data-nsort')) { T.sort = ev.target.value; dash.draw('tonight'); }
   });
   document.addEventListener('mousemove', (ev) => {
