@@ -117,6 +117,12 @@
   const sel = (k, label, opts, f) => `<select class="dash-select" data-pf="${k}" aria-label="${label}"><option value="">${label}: all</option>` +
     opts.map((o) => `<option value="${esc(o)}" ${F[k] === o ? 'selected' : ''}>${esc(f ? f(o) : o)}</option>`).join('') + '</select>';
   const th = (k, t, l) => `<th class="${l ? 'l' : ''}"><button type="button" data-ps="${k}" class="${F.key === k ? 'on' : ''}">${t}${F.key === k ? (F.dir < 0 ? ' ▼' : ' ▲') : ''}</button></th>`;
+  // Change 84 (Dec 10; user): the same From / To boxes also sit in the pick table's filter row, as on the Tracker tab; both set one range.
+  const range = (dates) => {
+    const dsel = (k, label) => `<select class="dash-select" data-pr="${k}" aria-label="${label} date"><option value="">${label}: ${k === 'from' ? 'first day' : 'latest'}</option>` +
+      dates.map((o) => `<option value="${o}" ${F[k] === o ? 'selected' : ''}>${day(o)}</option>`).join('') + '</select>';
+    return `<span class="ar-mut">Dates</span>${dsel('from', 'From')}${dsel('to', 'To')}` + (F.from || F.to ? '<button type="button" class="dash-select" data-prange style="cursor:pointer">All dates</button>' : '');
+  };
   function history(D) {
     const r = D.filter((x) => (!F.set || x.set === F.set) && (!F.side || (F.side === 'both' ? both(x) : (F.side === 'home') === isHome(x))) && (!F.result || x.result === F.result));
     r.sort((a, b) => { const p = a[F.key], q = b[F.key]; if (p == null && q == null) return 0; if (p == null) return 1; if (q == null) return -1;
@@ -125,7 +131,7 @@
     const price = (x, k) => (x[k] == null ? '<span class="ar-mut">·</span>' : x.odds === x[k] ? `<span class="ar-best">${am(x[k])}</span>` : am(x[k]));
     const res = (x) => ({ W: '<span class="ar-pos">✓ Won</span>', L: '<span class="ar-neg">✗ Lost</span>', Void: '<span class="ar-mut">Void</span>' }[x.result] || '<span class="ar-mut">Pending</span>');
     return `<h2 class="pp-h">Every power-play pick</h2>
-      <div class="ar-filters">${sel('set', 'Way', SETS.map((s) => s.id), (s) => byId[s].name)}${sel('side', 'Side', ['home', 'road', 'both'], (v) => ({ home: 'Home', road: 'Road', both: 'Both tests' }[v]))}${sel('result', 'Result', pub() ? ['W', 'L', 'Void'] : ['W', 'L', 'Pending', 'Void'])}
+      <div class="ar-filters">${range([...new Set(ALL.map((x) => x.date))].sort().reverse())}${sel('set', 'Way', SETS.map((s) => s.id), (s) => byId[s].name)}${sel('side', 'Side', ['home', 'road', 'both'], (v) => ({ home: 'Home', road: 'Road', both: 'Both tests' }[v]))}${sel('result', 'Result', pub() ? ['W', 'L', 'Void'] : ['W', 'L', 'Pending', 'Void'])}
         <span class="ar-mut">${r.length} picks · ${t.w}-${t.l} · ${sg(t.u)}u</span></div>
       <div class="ar-card" style="padding:6px"><div class="ar-scroll"><table class="ar-table"><thead><tr>${th('date', 'Date', 1)}${th('set', 'Way', 1)}${th('player', 'Player', 1)}${th('game', 'Game', 1)}<th class="l"><span class="ar-lab">Side</span></th>${th('dk', 'DraftKings')}${th('mgm', 'BetMGM')}${th('edge', 'Edge')}${th('result', 'Result')}${th('units', 'Units')}</tr></thead><tbody>` +
       (r.slice(0, F.shown).map((x) => `<tr><td class="l ar-mut">${day(x.date)}</td><td class="l">${dot(x.set)}${byId[x.set].name}</td><td class="l"><b>${esc(x.player)}</b></td><td class="l ar-mut">${esc(x.game.replace('@', ' @ '))}</td><td class="l">${sideChip(x)}${both(x) ? '<span class="pp-both">BOTH</span>' : ''}</td>
@@ -140,9 +146,7 @@
     if (d.status !== 'ok' || !Array.isArray(d.data)) { e.innerHTML = '<p class="ar-mut">No power-play data yet.</p>'; return; }
     ALL = d.data; const dates = [...new Set(ALL.map((x) => x.date))].sort().reverse();
     const D = ALL.filter(inRange), on = F.from || F.to;
-    const dsel = (k, label) => `<select class="dash-select" data-pr="${k}" aria-label="${label} date"><option value="">${label}: ${k === 'from' ? 'first day' : 'latest'}</option>` +
-      dates.map((o) => `<option value="${o}" ${F[k] === o ? 'selected' : ''}>${day(o)}</option>`).join('') + '</select>';
-    e.innerHTML = `<div class="ar-filters"><span class="ar-mut">Dates</span>${dsel('from', 'From')}${dsel('to', 'To')}${on ? '<button type="button" class="dash-select" data-prange style="cursor:pointer">All dates</button>' : ''}
+    e.innerHTML = `<div class="ar-filters">${range(dates)}
         <span class="ar-mut">${on ? 'Score cards, chart and table show ' + (F.from ? day(F.from) : 'the first day') + ' to ' + (F.to ? day(F.to) : 'the latest') + '.' : 'All dates.'}</span></div>
       <div class="pp-scores">${SETS.map((s) => scoreCard(s, D.filter((x) => x.set === s.id))).join('')}</div>
       ${decks(ALL)}
