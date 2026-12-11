@@ -3,17 +3,20 @@
 // Change 70 (Dec 6; user): home/road chip on every pick, BOTH when the trend rule and the home boost test picked the same player,
 // a Side filter and column. Change 75 (Dec 8): the trend rule is now home only, so its home/road tiles and split lines are gone.
 // Change 83 (Dec 10; user): From / To date range at the top; score cards, chart and the pick table follow it (today's picks do not).
+// Change 86 (Dec 11; user): a fourth way, Home vs weak PK (home_pk_ppp.py): every home player +250 or shorter vs a bottom-10 PK; four columns.
 // The long notes and accuracy tables below it come from ppptest.js. Colours checked for colour-blind safety on the dark panel.
 (function () {
-  const st = document.createElement('style'); st.textContent = '.pp-bt{margin-top:10px;padding:8px 10px;border:1px dashed #3a4a68;border-radius:8px;opacity:.82}.pp-bt>summary{cursor:pointer;list-style-position:inside}.pp-bt[open]>summary{margin-bottom:6px}.pp-bt-h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fa0bd;margin-bottom:4px}.pp-bt .ar-mini b{font-size:15px}.pp-side{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:99px;margin-left:8px;vertical-align:3px}.pp-side.h{background:#163d2c;color:#3ddc84;border:1px solid #2c7a55}.pp-side.r{background:#1a263b;color:#8fa0bd;border:1px solid #33425f}.pp-both{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:99px;background:#3a2414;color:#ff9a62!important;border:1px solid #d95926;margin-left:6px}.ar-table .pp-side{margin-left:0}.pp-split{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #25324a}.pp-split div{background:#0f1726;border:1px solid #25324a;border-radius:10px;padding:7px 9px}.pp-split b{display:block;font-size:16px}.pp-split small{color:#8fa0bd;font-size:11px}.pp-key{display:inline-block;width:18px;height:8px;margin-right:6px;vertical-align:middle}'; document.head.append(st);
+  const st = document.createElement('style'); st.textContent = '.pp-bt{margin-top:10px;padding:8px 10px;border:1px dashed #3a4a68;border-radius:8px;opacity:.82}.pp-bt>summary{cursor:pointer;list-style-position:inside}.pp-bt[open]>summary{margin-bottom:6px}.pp-bt-h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fa0bd;margin-bottom:4px}.pp-bt .ar-mini b{font-size:15px}.pp-side{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:99px;margin-left:8px;vertical-align:3px}.pp-side.h{background:#163d2c;color:#3ddc84;border:1px solid #2c7a55}.pp-side.r{background:#1a263b;color:#8fa0bd;border:1px solid #33425f}.pp-both{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:99px;background:#3a2414;color:#ff9a62!important;border:1px solid #d95926;margin-left:6px}.ar-table .pp-side{margin-left:0}.pp-split{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #25324a}.pp-split div{background:#0f1726;border:1px solid #25324a;border-radius:10px;padding:7px 9px}.pp-split b{display:block;font-size:16px}.pp-split small{color:#8fa0bd;font-size:11px}.pp-key{display:inline-block;width:18px;height:8px;margin-right:6px;vertical-align:middle}.nb .pp-scores,.nb .pp-decks{grid-template-columns:repeat(4,minmax(0,1fr))}@media (max-width:1100px){.nb .pp-scores,.nb .pp-decks{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:760px){.nb .pp-scores,.nb .pp-decks{grid-template-columns:1fr}}'; document.head.append(st);
   const SETS = [
     { id: 'model', name: 'Model', color: '#3987e5', how: 'The normal sim. These are real tracker bets: edge over +1.5 after shrinking.' },
     { id: 'boost', name: 'Home boost', color: '#d95926', how: 'Test: home power-play players get a bigger chance, then the same betting rule.' },
-    { id: 'rule', name: 'Trend rule', color: '#199e70', how: 'Test: a home team\u2019s top-3 power-play scorer against one of the 8 teams that allow the most power-play goals per minute shorthanded.' }];
+    { id: 'rule', name: 'Trend rule', color: '#199e70', how: 'Test: a home team\u2019s top-3 power-play scorer against one of the 8 teams that allow the most power-play goals per minute shorthanded.' },
+    { id: 'pk', name: 'Home vs weak PK', color: '#e3b341', how: 'Test: every home player priced +250 or shorter against one of the 10 teams that allow the most power-play goals per minute shorthanded. No sim.' }];
   // Season backtest per card (Oct 14 - Dec 3, BetMGM close prices; in-sample, so shown dimmed, collapsed and apart from the live record)
   const BT = { model: { n: 81, rec: '24-57', u: 14.75, note: 'Tracker rule; loses without its 5 biggest winners.' },
     boost: { n: 341, rec: '100-241', u: 29.39, note: 'Setting chosen before a Dec 8 grading fix; unproven.' },
-    rule: { n: 248, rec: '94-154', u: 44.69, when: 'Oct 15\u2013Dec 7', note: 'New rule from Dec 8: the best of 610 tried, so expect less.' } };
+    rule: { n: 248, rec: '94-154', u: 44.69, when: 'Oct 15\u2013Dec 7', note: 'New rule from Dec 8: the best of 610 tried, so expect less.' },
+    pk: { n: 242, rec: '97-145', u: 35.61, when: 'Oct 18\u2013Dec 2', note: 'Found Dec 11 after looking at the data (Dec 3\u201310, before tracking: +44.5u on 67), so expect less.' } };
   const byId = Object.fromEntries(SETS.map((s) => [s.id, s]));
   const F = { set: '', side: '', from: '', to: '', result: '', key: 'date', dir: -1, shown: 100 };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -30,7 +33,7 @@
   const inRange = (x) => (!F.from || x.date >= F.from) && (!F.to || x.date <= F.to);
   const both = (x) => (x.set === 'rule' || x.set === 'boost') && ALL.some((y) => y.set === (x.set === 'rule' ? 'boost' : 'rule') && y.date === x.date && y.player === x.player);
   const LINES = [{ name: 'Model', color: '#3987e5', f: (x) => x.set === 'model' }, { name: 'Home boost', color: '#d95926', f: (x) => x.set === 'boost' },
-    { name: 'Trend rule', color: '#199e70', f: (x) => x.set === 'rule' }];
+    { name: 'Trend rule', color: '#199e70', f: (x) => x.set === 'rule' }, { name: 'Home vs weak PK', color: '#e3b341', f: (x) => x.set === 'pk' }];
   const key = (s) => `<svg class="pp-key" viewBox="0 0 18 8"><line x1="1" x2="17" y1="4" y2="4" stroke="${s.color}" stroke-width="3"${s.dash ? ' stroke-dasharray="5 3"' : ''}/></svg>`;
   const dot = (s) => `<i class="pp-dot" style="background:${byId[s].color}"></i>`;
 
@@ -82,13 +85,13 @@
   }
 
   // change 64 (user): one bet slip per way, today's picks only, with arrows to step through them (puck time order)
-  const at = { model: 0, boost: 0, rule: 0 };
+  const at = { model: 0, boost: 0, rule: 0, pk: 0 };
   const deck = (D, set) => D.filter((x) => x.set === set && x.today).sort((a, b) => String(a.start_utc).localeCompare(String(b.start_utc)) ||
     (b.edge || 0) - (a.edge || 0) || String(a.player).localeCompare(String(b.player)));
   function slip(x, also) {
     const top = (k) => { const o = x[k], q = x[k === 'dk' ? 'mgm' : 'dk']; return o != null && (q == null || dec(o) >= dec(q)); };
     const res = { W: '<span class="sl-won">✓ Won</span>', L: '<span class="sl-lost">✗ Lost</span>', Void: 'Void' }[x.result] || 'Pending';
-    const note = x.set === 'rule' ? `${x.opp} penalty kill #${x.opp_rank} weakest` : `Edge ${sg(x.edge, 1)}`;
+    const note = x.set === 'rule' || x.set === 'pk' ? `${x.opp} penalty kill #${x.opp_rank} weakest` : `Edge ${sg(x.edge, 1)}`;
     const end = x.result === 'Pending' ? `<span>${x.today && x.start_utc ? et(x.start_utc) : 'To play'}</span>` : `<span class="${x.units > 0 ? 'sl-won' : x.units < 0 ? 'sl-lost' : ''}">${sg(x.units)}u</span>`;
     return `<article class="sl-slip r${x.result}"><header><span>${esc(x.game.replace('@', ' @ '))} · ${day(x.date)}</span><span>${res}</span></header>
       <div class="sl-who">${esc(x.player)}${sideChip(x)}</div><div class="sl-what">1+ PPP</div>
@@ -138,7 +141,7 @@
         <td>${price(x, 'dk')}</td><td>${price(x, 'mgm')}</td><td>${x.edge == null ? '<span class="ar-mut">·</span>' : sg(x.edge, 1)}</td><td>${res(x)}</td>
         <td class="${x.units > 0 ? 'ar-pos' : x.units < 0 ? 'ar-neg' : 'ar-mut'}">${sg(x.units)}</td></tr>`).join('') || '<tr><td class="l" colspan="10">No picks match.</td></tr>') +
       `</tbody></table></div>${r.length > F.shown ? `<button type="button" class="ar-more" data-pmore>Show more (${r.length - F.shown} left)</button>` : ''}</div>
-      <p class="ar-note">1 unit a pick for all three, so they compare fairly. The highlighted price is the one the pick is scored at. The trend rule has no edge number: it does not use the sim. Side: HOME or ROAD for the player's team; BOTH = the trend rule and the home boost test picked him the same night.</p>`;
+      <p class="ar-note">1 unit a pick for all four, so they compare fairly. The highlighted price is the one the pick is scored at. The trend rule and Home vs weak PK have no edge number: they do not use the sim. Side: HOME or ROAD for the player's team; BOTH = the trend rule and the home boost test picked him the same night.</p>`;
   }
 
   dash.draw('power', (e) => {
