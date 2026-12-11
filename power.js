@@ -18,7 +18,7 @@
   const BT = { model: { n: 81, rec: '24-57', u: 14.75, note: 'Tracker rule; loses without its 5 biggest winners.' },
     boost: { n: 341, rec: '100-241', u: 29.39, note: 'Setting chosen before a Dec 8 grading fix; unproven.' },
     rule: { n: 248, rec: '94-154', u: 44.69, when: 'Oct 15\u2013Dec 7', note: 'New rule from Dec 8: the best of 610 tried, so expect less.' },
-    pk: { n: 242, rec: '97-145', u: 35.61, when: 'Oct 18\u2013Dec 2', note: 'Found Dec 11 after looking at the data (Dec 3\u201310, before tracking: +44.5u on 67), so expect less.' },
+    pk: { n: 309, rec: '135-174', u: 80.06, when: 'Oct 18\u2013Dec 10', note: 'Oct 18\u2013Dec 2 (BetMGM closes): +35.61u on 242, 97-145. Dec 3\u201310 (morning prices): +44.45u on 67, 38-29. Found Dec 11 after looking at both, so expect less.' },
     fix: { n: 419, rec: '136-283', u: 63.10, when: 'Oct 18\u2013Dec 10', note: 'Oct 18\u2013Dec 2 (BetMGM closes): +33.15u on 359, the nights the settings were fitted on. Dec 3\u201310 (morning prices, not used to fit): +29.95u on 60. Halves of the season it was not fitted on: +19.6u on 293 (one half lost 2.35u).' } };
   const byId = Object.fromEntries(SETS.map((s) => [s.id, s]));
   const F = { set: '', side: '', from: '', to: '', result: '', key: 'date', dir: -1, shown: 100 };
