@@ -19,7 +19,7 @@
     boost: { n: 341, rec: '100-241', u: 29.39, note: 'Setting chosen before a Dec 8 grading fix; unproven.' },
     rule: { n: 248, rec: '94-154', u: 44.69, when: 'Oct 15\u2013Dec 7', note: 'New rule from Dec 8: the best of 610 tried, so expect less.' },
     pk: { n: 242, rec: '97-145', u: 35.61, when: 'Oct 18\u2013Dec 2', note: 'Found Dec 11 after looking at the data (Dec 3\u201310, before tracking: +44.5u on 67), so expect less.' },
-    fix: { n: 359, rec: '113-246', u: 33.15, when: 'Oct 18\u2013Dec 2', note: 'Settings fitted on these same nights. On nights it was not fitted on: +19.6u on 293 (one half lost 2.35u); Dec 3\u201310: +29.95u on 60.' } };
+    fix: { n: 419, rec: '136-283', u: 63.10, when: 'Oct 18\u2013Dec 10', note: 'Oct 18\u2013Dec 2 (BetMGM closes): +33.15u on 359, the nights the settings were fitted on. Dec 3\u201310 (morning prices, not used to fit): +29.95u on 60. Halves of the season it was not fitted on: +19.6u on 293 (one half lost 2.35u).' } };
   const byId = Object.fromEntries(SETS.map((s) => [s.id, s]));
   const F = { set: '', side: '', from: '', to: '', result: '', key: 'date', dir: -1, shown: 100 };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
