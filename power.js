@@ -5,21 +5,17 @@
 // Change 83 (Dec 10; user): From / To date range at the top; score cards, chart and the pick table follow it (today's picks do not).
 // Change 86 (Dec 11; user): a fourth way, Home vs weak PK (home_pk_ppp.py): every home player +250 or shorter vs a bottom-10 PK; four columns.
 // Change 88 (Dec 11; user): a fifth way, PPP fix (ppp_fix.py, the change 87 background test): the tracker rule on the fixed PPP %.
-// The long notes and accuracy tables below it come from ppptest.js. Colours checked for colour-blind safety on the dark panel.
+// Change 103 (Dec 15; user): trimmed to two ways, the live model and the trend rule (+350 price cap from Dec 15). The home boost,
+// home vs weak PK and PPP fix lists are off the tab (their logs stay in model_log/; the PPP fix still runs hidden until Dec 21).
+// The accuracy tables below it come from ppptest.js. Colours checked for colour-blind safety on the dark panel.
 (function () {
-  const st = document.createElement('style'); st.textContent = '.pp-bt{margin-top:10px;padding:8px 10px;border:1px dashed #3a4a68;border-radius:8px;opacity:.82}.pp-bt>summary{cursor:pointer;list-style-position:inside}.pp-bt[open]>summary{margin-bottom:6px}.pp-bt-h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fa0bd;margin-bottom:4px}.pp-bt .ar-mini b{font-size:15px}.pp-side{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:99px;margin-left:8px;vertical-align:3px}.pp-side.h{background:#163d2c;color:#3ddc84;border:1px solid #2c7a55}.pp-side.r{background:#1a263b;color:#8fa0bd;border:1px solid #33425f}.pp-both{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:99px;background:#3a2414;color:#ff9a62!important;border:1px solid #d95926;margin-left:6px}.ar-table .pp-side{margin-left:0}.pp-split{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #25324a}.pp-split div{background:#0f1726;border:1px solid #25324a;border-radius:10px;padding:7px 9px}.pp-split b{display:block;font-size:16px}.pp-split small{color:#8fa0bd;font-size:11px}.pp-key{display:inline-block;width:18px;height:8px;margin-right:6px;vertical-align:middle}.nb .pp-scores,.nb .pp-decks{grid-template-columns:repeat(5,minmax(0,1fr))}@media (max-width:1300px){.nb .pp-scores,.nb .pp-decks{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:900px){.nb .pp-scores,.nb .pp-decks{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:620px){.nb .pp-scores,.nb .pp-decks{grid-template-columns:1fr}}'; document.head.append(st);
+  const st = document.createElement('style'); st.textContent = '.pp-bt{margin-top:10px;padding:8px 10px;border:1px dashed #3a4a68;border-radius:8px;opacity:.82}.pp-bt>summary{cursor:pointer;list-style-position:inside}.pp-bt[open]>summary{margin-bottom:6px}.pp-bt-h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fa0bd;margin-bottom:4px}.pp-bt .ar-mini b{font-size:15px}.pp-side{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:99px;margin-left:8px;vertical-align:3px}.pp-side.h{background:#163d2c;color:#3ddc84;border:1px solid #2c7a55}.pp-side.r{background:#1a263b;color:#8fa0bd;border:1px solid #33425f}.pp-both{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:99px;background:#3a2414;color:#ff9a62!important;border:1px solid #d95926;margin-left:6px}.ar-table .pp-side{margin-left:0}.pp-split{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #25324a}.pp-split div{background:#0f1726;border:1px solid #25324a;border-radius:10px;padding:7px 9px}.pp-split b{display:block;font-size:16px}.pp-split small{color:#8fa0bd;font-size:11px}.pp-key{display:inline-block;width:18px;height:8px;margin-right:6px;vertical-align:middle}.nb .pp-scores,.nb .pp-decks{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:620px){.nb .pp-scores,.nb .pp-decks{grid-template-columns:1fr}}'; document.head.append(st);
   const SETS = [
     { id: 'model', name: 'Model', color: '#3987e5', how: 'The normal sim. These are real tracker bets: edge over +1.5 after shrinking.' },
-    { id: 'boost', name: 'Home boost', color: '#d95926', how: 'Test: home power-play players get a bigger chance, then the same betting rule.' },
-    { id: 'rule', name: 'Trend rule', color: '#199e70', how: 'Test: a home team\u2019s top-3 power-play scorer against one of the 8 teams that allow the most power-play goals per minute shorthanded.' },
-    { id: 'pk', name: 'Home vs weak PK', color: '#e3b341', how: 'Test: every home player priced +250 or shorter against one of the 10 teams that allow the most power-play goals per minute shorthanded. No sim.' },
-    { id: 'fix', name: 'PPP fix', color: '#b07ce8', how: 'Test: the sim with home first-unit chances raised (more against leaky penalty kills) and second-unit chances cut, then the same betting rule as the model.' }];
+    { id: 'rule', name: 'Trend rule', color: '#199e70', how: 'Test: a home team\u2019s top-3 power-play scorer against one of the 8 teams that allow the most power-play goals per minute shorthanded, priced +350 or shorter (cap from Dec 15).' }];
   // Season backtest per card (Oct 14 - Dec 3, BetMGM close prices; in-sample, so shown dimmed, collapsed and apart from the live record)
   const BT = { model: { n: 81, rec: '24-57', u: 14.75, note: 'Tracker rule; loses without its 5 biggest winners.' },
-    boost: { n: 341, rec: '100-241', u: 29.39, note: 'Setting chosen before a Dec 8 grading fix; unproven.' },
-    rule: { n: 248, rec: '94-154', u: 44.69, when: 'Oct 15\u2013Dec 7', note: 'New rule from Dec 8: the best of 610 tried, so expect less.' },
-    pk: { n: 309, rec: '135-174', u: 80.06, when: 'Oct 18\u2013Dec 10', note: 'Oct 18\u2013Dec 2 (BetMGM closes): +35.61u on 242, 97-145. Dec 3\u201310 (morning prices): +44.45u on 67, 38-29. Found Dec 11 after looking at both, so expect less.' },
-    fix: { n: 419, rec: '136-283', u: 63.10, when: 'Oct 18\u2013Dec 10', note: 'Oct 18\u2013Dec 2 (BetMGM closes): +33.15u on 359, the nights the settings were fitted on. Dec 3\u201310 (morning prices, not used to fit): +29.95u on 60. Halves of the season it was not fitted on: +19.6u on 293 (one half lost 2.35u).' } };
+    rule: { n: 248, rec: '94-154', u: 44.69, when: 'Oct 15\u2013Dec 7', note: 'New rule from Dec 8: the best of 610 tried, so expect less. With the +350 cap: +49.93u on 233 (cap chosen after looking).' } };
   const byId = Object.fromEntries(SETS.map((s) => [s.id, s]));
   const F = { set: '', side: '', from: '', to: '', result: '', key: 'date', dir: -1, shown: 100 };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -34,10 +30,8 @@
   const sideChip = (x) => (isHome(x) ? '<span class="pp-side h">HOME</span>' : '<span class="pp-side r">ROAD</span>');
   let ALL = [];
   const inRange = (x) => (!F.from || x.date >= F.from) && (!F.to || x.date <= F.to);
-  const both = (x) => (x.set === 'rule' || x.set === 'boost') && ALL.some((y) => y.set === (x.set === 'rule' ? 'boost' : 'rule') && y.date === x.date && y.player === x.player);
-  const LINES = [{ name: 'Model', color: '#3987e5', f: (x) => x.set === 'model' }, { name: 'Home boost', color: '#d95926', f: (x) => x.set === 'boost' },
-    { name: 'Trend rule', color: '#199e70', f: (x) => x.set === 'rule' }, { name: 'Home vs weak PK', color: '#e3b341', f: (x) => x.set === 'pk' },
-    { name: 'PPP fix', color: '#b07ce8', f: (x) => x.set === 'fix' }];
+  const both = () => false;   // change 103: the home boost list (the other half of BOTH) is gone
+  const LINES = [{ name: 'Model', color: '#3987e5', f: (x) => x.set === 'model' }, { name: 'Trend rule', color: '#199e70', f: (x) => x.set === 'rule' }];
   const key = (s) => `<svg class="pp-key" viewBox="0 0 18 8"><line x1="1" x2="17" y1="4" y2="4" stroke="${s.color}" stroke-width="3"${s.dash ? ' stroke-dasharray="5 3"' : ''}/></svg>`;
   const dot = (s) => `<i class="pp-dot" style="background:${byId[s].color}"></i>`;
 
@@ -89,7 +83,7 @@
   }
 
   // change 64 (user): one bet slip per way, today's picks only, with arrows to step through them (puck time order)
-  const at = { model: 0, boost: 0, rule: 0, pk: 0, fix: 0 };
+  const at = { model: 0, rule: 0 };
   const deck = (D, set) => D.filter((x) => x.set === set && x.today).sort((a, b) => String(a.start_utc).localeCompare(String(b.start_utc)) ||
     (b.edge || 0) - (a.edge || 0) || String(a.player).localeCompare(String(b.player)));
   function slip(x, also) {
@@ -138,20 +132,20 @@
     const price = (x, k) => (x[k] == null ? '<span class="ar-mut">·</span>' : x.odds === x[k] ? `<span class="ar-best">${am(x[k])}</span>` : am(x[k]));
     const res = (x) => ({ W: '<span class="ar-pos">✓ Won</span>', L: '<span class="ar-neg">✗ Lost</span>', Void: '<span class="ar-mut">Void</span>' }[x.result] || '<span class="ar-mut">Pending</span>');
     return `<h2 class="pp-h">Every power-play pick</h2>
-      <div class="ar-filters">${range([...new Set(ALL.map((x) => x.date))].sort().reverse())}${sel('set', 'Way', SETS.map((s) => s.id), (s) => byId[s].name)}${sel('side', 'Side', ['home', 'road', 'both'], (v) => ({ home: 'Home', road: 'Road', both: 'Both tests' }[v]))}${sel('result', 'Result', pub() ? ['W', 'L', 'Void'] : ['W', 'L', 'Pending', 'Void'])}
+      <div class="ar-filters">${range([...new Set(ALL.map((x) => x.date))].sort().reverse())}${sel('set', 'Way', SETS.map((s) => s.id), (s) => byId[s].name)}${sel('side', 'Side', ['home', 'road'], (v) => ({ home: 'Home', road: 'Road' }[v]))}${sel('result', 'Result', pub() ? ['W', 'L', 'Void'] : ['W', 'L', 'Pending', 'Void'])}
         <span class="ar-mut">${r.length} picks · ${t.w}-${t.l} · ${sg(t.u)}u</span></div>
       <div class="ar-card" style="padding:6px"><div class="ar-scroll"><table class="ar-table"><thead><tr>${th('date', 'Date', 1)}${th('set', 'Way', 1)}${th('player', 'Player', 1)}${th('game', 'Game', 1)}<th class="l"><span class="ar-lab">Side</span></th>${th('dk', 'DraftKings')}${th('mgm', 'BetMGM')}${th('edge', 'Edge')}${th('result', 'Result')}${th('units', 'Units')}</tr></thead><tbody>` +
       (r.slice(0, F.shown).map((x) => `<tr><td class="l ar-mut">${day(x.date)}</td><td class="l">${dot(x.set)}${byId[x.set].name}</td><td class="l"><b>${esc(x.player)}</b></td><td class="l ar-mut">${esc(x.game.replace('@', ' @ '))}</td><td class="l">${sideChip(x)}${both(x) ? '<span class="pp-both">BOTH</span>' : ''}</td>
         <td>${price(x, 'dk')}</td><td>${price(x, 'mgm')}</td><td>${x.edge == null ? '<span class="ar-mut">·</span>' : sg(x.edge, 1)}</td><td>${res(x)}</td>
         <td class="${x.units > 0 ? 'ar-pos' : x.units < 0 ? 'ar-neg' : 'ar-mut'}">${sg(x.units)}</td></tr>`).join('') || '<tr><td class="l" colspan="10">No picks match.</td></tr>') +
       `</tbody></table></div>${r.length > F.shown ? `<button type="button" class="ar-more" data-pmore>Show more (${r.length - F.shown} left)</button>` : ''}</div>
-      <p class="ar-note">1 unit a pick for all five, so they compare fairly. The highlighted price is the one the pick is scored at. The trend rule and Home vs weak PK have no edge number: they do not use the sim. Side: HOME or ROAD for the player's team; BOTH = the trend rule and the home boost test picked him the same night.</p>`;
+      <p class="ar-note">1 unit a pick for both, so they compare fairly. The highlighted price is the one the pick is scored at. The trend rule has no edge number: it does not use the sim. Side: HOME or ROAD for the player's team.</p>`;
   }
 
   dash.draw('power', (e) => {
     const d = dash.data('ppp_board');
     if (d.status !== 'ok' || !Array.isArray(d.data)) { e.innerHTML = '<p class="ar-mut">No power-play data yet.</p>'; return; }
-    ALL = d.data; const dates = [...new Set(ALL.map((x) => x.date))].sort().reverse();
+    ALL = d.data.filter((x) => byId[x.set]); const dates = [...new Set(ALL.map((x) => x.date))].sort().reverse();
     const D = ALL.filter(inRange), on = F.from || F.to;
     e.innerHTML = `<div class="ar-filters">${range(dates)}
         <span class="ar-mut">${on ? 'Score cards, chart and table show ' + (F.from ? day(F.from) : 'the first day') + ' to ' + (F.to ? day(F.to) : 'the latest') + '.' : 'All dates.'}</span></div>

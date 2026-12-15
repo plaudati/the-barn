@@ -75,9 +75,9 @@
   }
 
   dash.draw('ppp-test', (host) => {
-    const s = dash.data('shadow_ppp'), m = dash.data('model_summary');
+    const m = dash.data('model_summary');
     const out = [];
-    if (s.status === 'ok' && Array.isArray(s.data)) out.push(...shadowPart(s.data)); else out.push(el('p', 'sv-meta', s.status === 'error' ? 'Failed to load the background test.' : DASH));
+    // change 103 (Dec 15): the home boost test section (shadowPart, dataset shadow_ppp) is off the tab; only the PPP accuracy stays
     if (m.status === 'ok' && Array.isArray(m.data)) out.push(...accuracyPart(m.data));
     host.replaceChildren(...out); host.style.display = 'grid'; host.style.gap = '20px';
   });
