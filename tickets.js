@@ -54,6 +54,21 @@
       const what = card.querySelector('.sl-what'), no = NUM[row.team + '|' + name];
       if (what) what.textContent = row.team + (no != null ? ' #' + no : '') + ' · ' + what.textContent;
     });
+    // change 115: Sim vs books' price table gets the same Team column as the power-play table below it (chips come from the loop below)
+    const et = document.getElementById('edge-table');
+    if (et) {
+      const hr = et.querySelector('thead tr');
+      if (hr && !hr.querySelector('.tk-teamcol')) hr.children[0].after(el('th', 'tk-teamcol', 'Team'));
+      const byKey = new Map((D.sim_odds || []).map((x) => [x.key, x.team]));
+      et.querySelectorAll('tbody tr[data-key]').forEach((tr) => {
+        if (tr.querySelector('.tk-teamcol') || !tr.children.length) return;
+        let k = tr.dataset.key;
+        if (!byKey.has(k)) { try { k = decodeURIComponent(k); } catch (e) { /* keep as is */ } }
+        tr.children[0].after(el('td', 'tk-teamcol', byKey.get(k) || '—'));
+      });
+      const lede = document.querySelector('#tab-edge .sv-lede'), w = lede && document.createTreeWalker(lede, NodeFilter.SHOW_TEXT);
+      for (let n = w && w.nextNode(); n; n = w.nextNode()) if (n.data.includes('rows above +1.5 are green')) n.data = n.data.replace('rows above +1.5 are green', 'edges above +1.5 are highlighted green');
+    }
     // any table cell that is just a team code becomes a team-colour chip
     document.querySelectorAll('.nb td:not([data-tk])').forEach((td) => {
       td.dataset.tk = '1';

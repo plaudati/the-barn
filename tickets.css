@@ -138,3 +138,8 @@ html body .nb #model-summary section, html body .nb #ppp-test section { min-widt
 /* power-play units: all five players on one row (the fifth used to drop into the narrow label column) */
 html body .nb .nb-lgrid.nb-pp { grid-template-columns:34px repeat(5,minmax(0,1fr)); }
 @media (max-width:760px) { html body .nb .nb-lgrid.nb-pp { grid-template-columns:34px repeat(3,minmax(0,1fr)); } html body .nb .nb-lgrid.nb-pp .nb-ulabel { grid-row:span 2; } }
+
+/* change 115: Sim vs books, price table styled like the power-play table: team chips, plain rows, only a bet's edge cell is green */
+html body .nb #edge-table :is(th,td):nth-child(n+2):nth-child(-n+4) { text-align:right; }
+html body .nb #edge-table tr.sv-hit td { background:transparent; }
+html body .nb #edge-table tr.sv-hit td:nth-child(16) { background:rgba(29,107,63,.13); font-weight:700; }
