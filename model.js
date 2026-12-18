@@ -68,8 +68,8 @@
       out.push(card('Are the probabilities honest?', 'Players are grouped by the chance the sim gave them. If the sim is well calibrated, "Happened" is close to "Avg sim %". Small groups swing a lot, so wait for more nights.', grid));
     }
 
-    // Dec 4 (change 51): the PPP write-up, replay and background test live on the "PPP test" tab (ppptest.js); only the 1+ PPP grid table stays here
-    if (rows(R, 'calib_ppp').length) { const p = el('p', 'sv-meta', 'Power-play points: the full write-up, the 49-night replay and the home power-play test are on the PPP test tab.'); p.style.margin = '0'; out.push(p); }
+    // Dec 4 (change 51): the PPP write-up and replay live on the "Power play" tab (ppptest.js; the background test was stopped Dec 15, change 103); only the 1+ PPP grid table stays here
+    if (rows(R, 'calib_ppp').length) { const p = el('p', 'sv-meta', 'Power-play points: the full write-up and the 49-night replay are on the Power play tab.'); p.style.margin = '0'; out.push(p); }
 
     const kv = (title, intro, rs, fmt) => rs.length ? card(title, intro, tbl(['Measure', 'Value'], rs.map((r) => [td(r.label), td(fmt(r), 'v1', r)]))) : null;
     const g = rows(R, 'game');
