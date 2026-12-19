@@ -1,6 +1,6 @@
 {
  "date": "2026-12-19",
- "generated_at": "2026-12-19T16:04:09Z",
+ "generated_at": "2026-12-19T18:04:27Z",
  "bets": [
   {
    "date": "2026-12-19",
@@ -271,6 +271,22 @@
    "edge": 2.0,
    "book": "FD",
    "odds": -106,
+   "stake": 1.0,
+   "result": "Pending"
+  },
+  {
+   "date": "2026-12-19",
+   "game": "CGY@FLA",
+   "away": "CGY",
+   "home": "FLA",
+   "start_utc": "2026-12-19T18:00:00Z",
+   "market": "PPP",
+   "bet": "1+ PPP · Seth Jones",
+   "player": "Seth Jones",
+   "team": "FLA",
+   "edge": 2.0,
+   "book": "DK",
+   "odds": 195,
    "stake": 1.0,
    "result": "Pending"
   },
