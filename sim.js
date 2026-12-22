@@ -159,9 +159,12 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
 
   // ---------- Sim vs Books tab ----------
   const MIN = { all: -Infinity, pos: 0.001, bar: 1.5001, e3: 3, e5: 5 };
+  // change 128: a bet must clear the bar AND its final % must cover the price's break-even (totals are never bet)
+  const breakEven = (a) => (a > 0 ? 10000 / (a + 100) : -100 * a / (100 - a));
+  const passes = (x) => x.edge > 1.5 && x.market !== 'Total' && x.final_pct >= breakEven(x.best_odds);
   const eRows = () => {
     const r = ok('sim_odds'); if (!r) return null; const s = window.nbSim;
-    return r.filter((x) => (s.eGame === 'all' || x.game === s.eGame) && (s.eMkt === 'all' || x.market === s.eMkt) && x.edge >= MIN[s.eMin]);
+    return r.filter((x) => (s.eGame === 'all' || x.game === s.eGame) && (s.eMkt === 'all' || x.market === s.eMkt) && (s.eMin === 'bar' ? passes(x) : x.edge >= MIN[s.eMin]));
   };
   dash.draw('edge-game', (sel) => {
     const g = ok('sim_games');
@@ -170,7 +173,7 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
     sel.onchange = () => { window.nbSim.eGame = sel.value; ['edge-table', 'edge-count'].forEach((n) => dash.draw(n)); };
   });
   dash.draw('edge-count', (e) => { const r = eRows(); e.textContent = r ? String(r.length) : DASH; });
-  dash.draw('edge-5', (e) => { const r = ok('sim_odds'); e.textContent = r ? String(r.filter((x) => x.edge > 1.5 && (x.best_book !== 'MGM' || x.mgm_live)).length) : DASH; });   // mgm_live: change 62 (older files: BetMGM was display only)
+  dash.draw('edge-5', (e) => { const r = ok('sim_odds'); e.textContent = r ? String(r.filter((x) => passes(x) && (x.best_book !== 'MGM' || x.mgm_live)).length) : DASH; });   // mgm_live: change 62 (older files: BetMGM was display only)
   dash.draw('edge-top', (e) => {
     const r = ok('sim_odds'); if (!r || !r.length) { e.textContent = DASH; return; }
     const t = r.slice().sort((a, b) => b.edge - a.edge)[0];
@@ -188,7 +191,7 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
     const v = (o) => (k === 'sim132' ? ppp132(o) : o[k]);
     const rows = r.slice().sort((a, b) => { const x = v(a), y = v(b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * d; });
     tb.replaceChildren(...rows.map((x) => {
-      const tr = el('tr', x.edge > 1.5 ? 'sv-hit' : null); tr.setAttribute('data-key', enc(x.key));
+      const tr = el('tr', passes(x) ? 'sv-hit' : null); tr.setAttribute('data-key', enc(x.key));
       // Dec 4 (user): bold the highest price shown among DK / FD / BetMGM (ties all bold); best_book = the tracker's pick (DK/FD; BetMGM too on PPP rows, change 62).
       const px = { DK: x.dk_odds, FD: x.fd_odds, MGM: x.mgm_odds }, dec = (a) => (a == null ? -1 : a > 0 ? 1 + a / 100 : 1 + 100 / -a);
       const top = Math.max(...Object.values(px).map(dec));
@@ -196,7 +199,7 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
       tr.append(el('td', null, x.selection), el('td', null, x.game.replace('@', ' @ ')), el('td', null, x.market), el('td', null, x.line == null ? DASH : String(x.line)),
         el('td', null, pct(x.sim_pct)), el('td', null, simOdds(x.sim_pct)),
         el('td', best('DK'), odds(x.dk_odds)), el('td', null, pct(x.dk_fair)), el('td', best('FD'), odds(x.fd_odds)), el('td', null, pct(x.fd_fair)), el('td', best('MGM'), odds(x.mgm_odds)), el('td', null, pct(x.mgm_fair)),
-        el('td', null, pct(x.fair_pct)), el('td', null, pct(x.final_pct)), el('td', x.edge > 1.5 ? 'sv-pos' : x.edge <= -1.5 ? 'sv-neg' : null, (x.edge > 0 ? '+' : '') + x.edge.toFixed(1)),
+        el('td', null, pct(x.fair_pct)), el('td', null, pct(x.final_pct)), el('td', passes(x) ? 'sv-pos' : x.edge <= -1.5 ? 'sv-neg' : null, (x.edge > 0 ? '+' : '') + x.edge.toFixed(1)),
         el('td', null, x.best_book + ' ' + odds(x.best_odds)), el('td', x.ev > 0 ? 'sv-pos' : 'sv-neg', (x.ev > 0 ? '+' : '') + x.ev.toFixed(1) + '%'),
         el('td', 'sv-tag', x.no_vig));
       return tr;
