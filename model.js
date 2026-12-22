@@ -61,11 +61,21 @@
     if (nt.length) out.push(card('By night', 'Nights are tagged with the sim features in use, so changes to the model can be compared fairly.',
       tbl(['Night', 'Players', 'Sim miss', 'Season average', 'Last 4 games', 'Sim features'], nt.slice().reverse().map((r) => [td(r.label), td(String(r.n), 'n', r), td(fx(r.v1), 'v1', r), td(fx(r.v2), 'v2', r), td(fx(r.v3), 'v3', r), td(r.text || DASH, 'text', r)]))));
 
-    const cal = [['calib_goal', 'Anytime goal'], ['calib_point', '1+ point'], ['calib_assist', '1+ assist'], ['calib_ppp', '1+ power-play point (from Dec 3)']].map(([s, name]) => [s, name, rows(R, s)]).filter((x) => x[2].length);
-    if (cal.length) {
+    const calGrid = (list) => {
+      const cal = list.map(([s, name]) => [s, name, rows(R, s)]).filter((x) => x[2].length); if (!cal.length) return null;
       const grid = el('div'); grid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px';
       cal.forEach(([s, name, rs]) => { const b = el('div'); const h = el('h3', null, name); h.style.cssText = 'margin:0 0 6px;font-size:1rem'; b.append(h, tbl(['Sim says', 'Players', 'Avg sim %', 'Happened'], rs.map((r) => [td(r.label), td(String(r.n), 'n', r), td(pc(r.v1), 'v1', r), td(pc(r.v2), 'v2', r)]))); grid.append(b); });
-      out.push(card('Are the probabilities honest?', 'Players are grouped by the chance the sim gave them. If the sim is well calibrated, "Happened" is close to "Avg sim %". Small groups swing a lot, so wait for more nights.', grid));
+      return grid;
+    };
+    const all = calGrid([['calib_goal', 'Anytime goal'], ['calib_point', '1+ point'], ['calib_assist', '1+ assist'], ['calib_ppp', '1+ power-play point (from Dec 3)']]);
+    if (all) out.push(card('Are the probabilities honest?', 'Players are grouped by the chance the sim gave them. If the sim is well calibrated, "Happened" is close to "Avg sim %". Small groups swing a lot, so wait for more nights.', all));
+    // change 136: the same tables for nights simmed with today's model only
+    const since = rows(R, 'calib_since')[0];
+    if (since) {
+      const day = new Date(since.text + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const grid = calGrid([['since_goal', 'Anytime goal'], ['since_point', '1+ point'], ['since_assist', '1+ assist'], ['since_ppp', '1+ power-play point']]);
+      const count = since.v1 ? since.v1 + (since.v1 === 1 ? ' night, ' : ' nights, ') + Number(since.n).toLocaleString() + ' player-games so far.' : 'No nights scored yet; the tables fill in after the first morning run.';
+      out.push(card('Are the probabilities honest? Since ' + day, 'Only nights since the ' + day + ' changes to assists and power-play points, so older versions of the model are not mixed in. ' + count, ...(grid ? [grid] : [])));
     }
 
     // Dec 4 (change 51): the PPP write-up and replay live on the "Power play" tab (ppptest.js; the background test was stopped Dec 15, change 103); only the 1+ PPP grid table stays here
