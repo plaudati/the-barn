@@ -160,8 +160,10 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
   // ---------- Sim vs Books tab ----------
   const MIN = { all: -Infinity, pos: 0.001, bar: 1.5001, e3: 3, e5: 5 };
   // change 128: a bet must clear the bar AND its final % must cover the price's break-even (totals are never bet)
+  // change 134: point bets priced +100 to +149 are not bet either (same rule as betlog.skips_price)
   const breakEven = (a) => (a > 0 ? 10000 / (a + 100) : -100 * a / (100 - a));
-  const passes = (x) => x.edge > 1.5 && x.market !== 'Total' && x.final_pct >= breakEven(x.best_odds);
+  const passes = (x) => x.edge > 1.5 && x.market !== 'Total' && x.final_pct >= breakEven(x.best_odds)
+    && !(x.market === 'Points' && x.best_odds >= 100 && x.best_odds < 150);
   const eRows = () => {
     const r = ok('sim_odds'); if (!r) return null; const s = window.nbSim;
     return r.filter((x) => (s.eGame === 'all' || x.game === s.eGame) && (s.eMkt === 'all' || x.market === s.eMkt) && (s.eMin === 'bar' ? passes(x) : x.edge >= MIN[s.eMin]));
