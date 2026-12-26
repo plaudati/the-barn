@@ -1,7 +1,23 @@
 {
  "date": "2026-12-26",
- "generated_at": "2026-12-26T17:39:15Z",
+ "generated_at": "2026-12-26T20:33:35Z",
  "bets": [
+  {
+   "date": "2026-12-26",
+   "game": "WPG@MIN",
+   "away": "WPG",
+   "home": "MIN",
+   "start_utc": "2026-12-27T00:00:00Z",
+   "market": "PPP",
+   "bet": "1+ PPP · Ryan Hartman",
+   "player": "Ryan Hartman",
+   "team": "MIN",
+   "edge": 5.5,
+   "book": "DK",
+   "odds": 300,
+   "stake": 1.0,
+   "result": "Pending"
+  },
   {
    "date": "2026-12-26",
    "game": "DET@NSH",
@@ -132,6 +148,22 @@
   },
   {
    "date": "2026-12-26",
+   "game": "VAN@CGY",
+   "away": "VAN",
+   "home": "CGY",
+   "start_utc": "2026-12-27T03:00:00Z",
+   "market": "PPP",
+   "bet": "1+ PPP · Simon Nemec",
+   "player": "Simon Nemec",
+   "team": "CGY",
+   "edge": 2.4,
+   "book": "DK",
+   "odds": 280,
+   "stake": 1.0,
+   "result": "Pending"
+  },
+  {
+   "date": "2026-12-26",
    "game": "WPG@MIN",
    "away": "WPG",
    "home": "MIN",
@@ -191,6 +223,22 @@
    "edge": 1.9,
    "book": "FD",
    "odds": 200,
+   "stake": 1.0,
+   "result": "Pending"
+  },
+  {
+   "date": "2026-12-26",
+   "game": "NJD@BUF",
+   "away": "NJD",
+   "home": "BUF",
+   "start_utc": "2026-12-27T00:00:00Z",
+   "market": "PPP",
+   "bet": "1+ PPP · Nico Hischier",
+   "player": "Nico Hischier",
+   "team": "NJD",
+   "edge": 1.9,
+   "book": "DK",
+   "odds": 310,
    "stake": 1.0,
    "result": "Pending"
   },
