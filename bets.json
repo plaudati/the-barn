@@ -1,6 +1,6 @@
 {
  "date": "2026-12-27",
- "generated_at": "2026-12-27T19:15:48Z",
+ "generated_at": "2026-12-27T19:22:20Z",
  "bets": [
   {
    "date": "2026-12-27",
@@ -160,6 +160,22 @@
    "book": "FD",
    "odds": 650,
    "stake": 0.25,
+   "result": "Pending"
+  },
+  {
+   "date": "2026-12-27",
+   "game": "DAL@MTL",
+   "away": "DAL",
+   "home": "MTL",
+   "start_utc": "2026-12-28T00:00:00Z",
+   "market": "PPP",
+   "bet": "1+ PPP · Jamie Benn",
+   "player": "Jamie Benn",
+   "team": "DAL",
+   "edge": 2.0,
+   "book": "MGM",
+   "odds": 230,
+   "stake": 1.0,
    "result": "Pending"
   },
   {
