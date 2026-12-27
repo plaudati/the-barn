@@ -1,23 +1,7 @@
 {
  "date": "2026-12-27",
- "generated_at": "2026-12-27T19:22:20Z",
+ "generated_at": "2026-12-27T19:27:42Z",
  "bets": [
-  {
-   "date": "2026-12-27",
-   "game": "PHI@CHI",
-   "away": "PHI",
-   "home": "CHI",
-   "start_utc": "2026-12-27T20:00:00Z",
-   "market": "Goal",
-   "bet": "Anytime goal · Oliver Moore",
-   "player": "Oliver Moore",
-   "team": "CHI",
-   "edge": 3.6,
-   "book": "FD",
-   "odds": 650,
-   "stake": 0.25,
-   "result": "Pending"
-  },
   {
    "date": "2026-12-27",
    "game": "COL@ANA",
@@ -31,6 +15,22 @@
    "edge": 3.5,
    "book": "DK",
    "odds": 205,
+   "stake": 0.25,
+   "result": "Pending"
+  },
+  {
+   "date": "2026-12-27",
+   "game": "PHI@CHI",
+   "away": "PHI",
+   "home": "CHI",
+   "start_utc": "2026-12-27T20:00:00Z",
+   "market": "Goal",
+   "bet": "Anytime goal · Oliver Moore",
+   "player": "Oliver Moore",
+   "team": "CHI",
+   "edge": 3.5,
+   "book": "FD",
+   "odds": 625,
    "stake": 0.25,
    "result": "Pending"
   },
