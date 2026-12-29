@@ -1,6 +1,6 @@
 {
  "date": "2026-12-29",
- "generated_at": "2026-12-29T16:18:25Z",
+ "generated_at": "2026-12-29T19:55:22Z",
  "bets": [
   {
    "date": "2026-12-29",
@@ -260,6 +260,22 @@
   },
   {
    "date": "2026-12-29",
+   "game": "CAR@PIT",
+   "away": "CAR",
+   "home": "PIT",
+   "start_utc": "2026-12-30T00:00:00Z",
+   "market": "PPP",
+   "bet": "1+ PPP · Jackson Blake",
+   "player": "Jackson Blake",
+   "team": "CAR",
+   "edge": 1.8,
+   "book": "MGM",
+   "odds": 310,
+   "stake": 1.0,
+   "result": "Pending"
+  },
+  {
+   "date": "2026-12-29",
    "game": "NJD@UTA",
    "away": "NJD",
    "home": "UTA",
@@ -286,6 +302,38 @@
    "team": "TOR",
    "edge": 1.7,
    "book": "DK",
+   "odds": 250,
+   "stake": 1.0,
+   "result": "Pending"
+  },
+  {
+   "date": "2026-12-29",
+   "game": "CAR@PIT",
+   "away": "CAR",
+   "home": "PIT",
+   "start_utc": "2026-12-30T00:00:00Z",
+   "market": "PPP",
+   "bet": "1+ PPP · Shayne Gostisbehere",
+   "player": "Shayne Gostisbehere",
+   "team": "CAR",
+   "edge": 1.7,
+   "book": "DK",
+   "odds": 285,
+   "stake": 1.0,
+   "result": "Pending"
+  },
+  {
+   "date": "2026-12-29",
+   "game": "CAR@PIT",
+   "away": "CAR",
+   "home": "PIT",
+   "start_utc": "2026-12-30T00:00:00Z",
+   "market": "PPP",
+   "bet": "1+ PPP · Sebastian Aho",
+   "player": "Sebastian Aho",
+   "team": "CAR",
+   "edge": 1.6,
+   "book": "MGM",
    "odds": 250,
    "stake": 1.0,
    "result": "Pending"
