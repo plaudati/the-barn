@@ -129,7 +129,7 @@
     r.sort((a, b) => { const p = a[F.key], q = b[F.key]; if (p == null && q == null) return 0; if (p == null) return 1; if (q == null) return -1;
       return (p > q ? 1 : p < q ? -1 : String(a.player).localeCompare(String(b.player)) * F.dir) * F.dir; });
     const t = tally(r);
-    const price = (x, k) => (x[k] == null ? '<span class="ar-mut">·</span>' : x.odds === x[k] ? `<span class="ar-best">${am(x[k])}</span>` : am(x[k]));
+    const price = (x, k) => (x[k] == null ? '<span class="ar-mut">·</span>' : x.odds === x[k] && !(k === 'bally' && x.set === 'rule') ? `<span class="ar-best">${am(x[k])}</span>` : am(x[k]));
     const res = (x) => ({ W: '<span class="ar-pos">✓ Won</span>', L: '<span class="ar-neg">✗ Lost</span>', Void: '<span class="ar-mut">Void</span>' }[x.result] || '<span class="ar-mut">Pending</span>');
     return `<h2 class="pp-h">Every power-play pick</h2>
       <div class="ar-filters">${range([...new Set(ALL.map((x) => x.date))].sort().reverse())}${sel('set', 'Way', SETS.map((s) => s.id), (s) => byId[s].name)}${sel('side', 'Side', ['home', 'road'], (v) => ({ home: 'Home', road: 'Road' }[v]))}${sel('result', 'Result', pub() ? ['W', 'L', 'Void'] : ['W', 'L', 'Pending', 'Void'])}
