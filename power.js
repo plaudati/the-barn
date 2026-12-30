@@ -12,10 +12,10 @@
   const st = document.createElement('style'); st.textContent = '.pp-bt{margin-top:10px;padding:8px 10px;border:1px dashed #3a4a68;border-radius:8px;opacity:.82}.pp-bt>summary{cursor:pointer;list-style-position:inside}.pp-bt[open]>summary{margin-bottom:6px}.pp-bt-h{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#8fa0bd;margin-bottom:4px}.pp-bt .ar-mini b{font-size:15px}.pp-side{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:99px;margin-left:8px;vertical-align:3px}.pp-side.h{background:#163d2c;color:#3ddc84;border:1px solid #2c7a55}.pp-side.r{background:#1a263b;color:#8fa0bd;border:1px solid #33425f}.pp-both{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.06em;padding:2px 7px;border-radius:99px;background:#3a2414;color:#ff9a62!important;border:1px solid #d95926;margin-left:6px}.ar-table .pp-side{margin-left:0}.pp-split{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid #25324a}.pp-split div{background:#0f1726;border:1px solid #25324a;border-radius:10px;padding:7px 9px}.pp-split b{display:block;font-size:16px}.pp-split small{color:#8fa0bd;font-size:11px}.pp-key{display:inline-block;width:18px;height:8px;margin-right:6px;vertical-align:middle}.nb .pp-scores,.nb .pp-decks{grid-template-columns:repeat(2,minmax(0,1fr))}@media (max-width:620px){.nb .pp-scores,.nb .pp-decks{grid-template-columns:1fr}}'; document.head.append(st);
   const SETS = [
     { id: 'model', name: 'Model', color: '#3987e5', how: 'The normal sim. These are real tracker bets: edge over +1.5 after shrinking and, from Dec 22, high enough to break even at the price.' },
-    { id: 'rule', name: 'Trend rule', color: '#199e70', how: 'Test: a home team\u2019s top-3 power-play scorer against one of the 8 teams that allow the most power-play goals per minute shorthanded, priced +350 or shorter (cap from Dec 15).' }];
+    { id: 'rule', name: 'Trend rule', color: '#199e70', how: 'Test: a home team’s top-3 power-play scorer against one of the 8 teams that allow the most power-play goals per minute shorthanded, priced +350 or shorter (cap from Dec 15).' }];
   // Season backtest per card (Oct 14 - Dec 3, BetMGM close prices; in-sample, so shown dimmed, collapsed and apart from the live record)
   const BT = { model: { n: 81, rec: '24-57', u: 14.75, note: 'Tracker rule; loses without its 5 biggest winners.' },
-    rule: { n: 248, rec: '94-154', u: 44.69, when: 'Oct 15\u2013Dec 7', note: 'New rule from Dec 8: the best of 610 tried, so expect less. With the +350 cap: +49.93u on 233 (cap chosen after looking).' } };
+    rule: { n: 248, rec: '94-154', u: 44.69, when: 'Oct 15–Dec 7', note: 'New rule from Dec 8: the best of 610 tried, so expect less. With the +350 cap: +49.93u on 233 (cap chosen after looking).' } };
   const byId = Object.fromEntries(SETS.map((s) => [s.id, s]));
   const F = { set: '', side: '', from: '', to: '', result: '', key: 'date', dir: -1, shown: 100 };
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -48,7 +48,7 @@
       <div class="ar-mini"><div><b>${t.w}-${t.l}</b><span class="ar-lab">Record</span></div><div><b>${t.per == null ? '—' : sg(t.per, 1) + '%'}</b><span class="ar-lab">Per bet</span></div>
         <div><b>${pub() ? t.n : t.pend}</b><span class="ar-lab">${pub() ? 'Graded' : 'Pending'}</span></div></div>
       ${(() => { const b = BT[s.id]; if (!b) return ''; const cu = t.u + b.u, cn = t.n + b.n;
-        return `<details class="pp-bt"><summary class="pp-bt-h">Backtest \u00b7 ${b.when || 'Oct 14\u2013Dec 3'} \u00b7 not a live record</summary>
+        return `<details class="pp-bt"><summary class="pp-bt-h">Backtest · ${b.when || 'Oct 14–Dec 3'} · not a live record</summary>
         <div class="ar-mini"><div><b>${sg(b.u)}u</b><span class="ar-lab">Units</span></div><div><b>${b.rec || b.n + ' bets'}</b><span class="ar-lab">${b.rec ? b.n + ' bets' : 'Record n/a'}</span></div><div><b>${sg(100 * b.u / b.n, 1)}%</b><span class="ar-lab">Per bet</span></div></div>
         <p class="ar-note">${b.note} Live + backtest: ${sg(cu)}u on ${cn} bets (${sg(100 * cu / cn, 1)}% per bet).</p></details>`; })()}
       <p class="ar-note">${s.how}${t.since ? ' Since ' + day(t.since) + '.' : ''}</p></div>`;
@@ -87,13 +87,13 @@
   const deck = (D, set) => D.filter((x) => x.set === set && x.today).sort((a, b) => String(a.start_utc).localeCompare(String(b.start_utc)) ||
     (b.edge || 0) - (a.edge || 0) || String(a.player).localeCompare(String(b.player)));
   function slip(x, also) {
-    const top = (k) => { const o = x[k], q = x[k === 'dk' ? 'mgm' : 'dk']; return o != null && (q == null || dec(o) >= dec(q)); };
+    const top = (k) => x[k] != null && ['dk', 'mgm', 'bally'].every((b) => x[b] == null || dec(x[k]) >= dec(x[b]));
     const res = { W: '<span class="sl-won">✓ Won</span>', L: '<span class="sl-lost">✗ Lost</span>', Void: 'Void' }[x.result] || 'Pending';
     const note = x.set === 'rule' || x.set === 'pk' ? `${x.opp} penalty kill #${x.opp_rank} weakest` : x.set === 'fix' ? `Fix ${pc(x.fix)} vs book ${pc(x.fair)} · edge ${sg(x.edge, 1)}` : `Edge ${sg(x.edge, 1)}`;
     const end = x.result === 'Pending' ? `<span>${x.today && x.start_utc ? et(x.start_utc) : 'To play'}</span>` : `<span class="${x.units > 0 ? 'sl-won' : x.units < 0 ? 'sl-lost' : ''}">${sg(x.units)}u</span>`;
     return `<article class="sl-slip r${x.result}"><header><span>${esc(x.game.replace('@', ' @ '))} · ${day(x.date)}</span><span>${res}</span></header>
       <div class="sl-who">${esc(x.player)}${sideChip(x)}</div><div class="sl-what">1+ PPP</div>
-      <div class="sl-books">${[['dk', 'DraftKings'], ['mgm', 'BetMGM']].map(([k, n]) => `<div class="${top(k) ? 'top' : ''}">${n}<b>${am(x[k])}</b></div>`).join('')}</div>
+      <div class="sl-books">${[['dk', 'DraftKings'], ['mgm', 'BetMGM'], ['bally', 'Bally Bet']].map(([k, n]) => `<div class="${top(k) ? 'top' : ''}">${n}<b>${am(x[k])}</b></div>`).join('')}</div>
       <div class="sl-foot"><span>${esc(note)}</span><span>Stake 1u</span>${end}</div>
       <div class="pp-also">${also.length ? 'Also picked by ' + also.map((s) => `<span>${dot(s)}${byId[s].name}</span>`).join('') + (both(x) ? '<span class="pp-both">BOTH</span>' : '') : 'Only this way picked it'}</div></article>`;
   }
@@ -110,7 +110,7 @@
   function decks(D) {
     if (pub()) return '';   // today's picks stay off the public page
     const T = D.filter((x) => x.today), players = new Set(T.map((x) => x.player)).size;
-    const head = T.length ? `Today's picks \u00b7 ${players} players (${day(T[0].date)})` : "Today's picks";
+    const head = T.length ? `Today's picks · ${players} players (${day(T[0].date)})` : "Today's picks";
     return `<h2 class="pp-h">${head}</h2><p class="ar-note">Use the arrows to move through each way's picks for today. The better price is highlighted.</p>
       <div class="pp-decks">${SETS.map((s) => `<div class="pp-deck" data-pdeck="${s.id}">${holder(D, s)}</div>`).join('')}</div>`;
   }
@@ -134,10 +134,10 @@
     return `<h2 class="pp-h">Every power-play pick</h2>
       <div class="ar-filters">${range([...new Set(ALL.map((x) => x.date))].sort().reverse())}${sel('set', 'Way', SETS.map((s) => s.id), (s) => byId[s].name)}${sel('side', 'Side', ['home', 'road'], (v) => ({ home: 'Home', road: 'Road' }[v]))}${sel('result', 'Result', pub() ? ['W', 'L', 'Void'] : ['W', 'L', 'Pending', 'Void'])}
         <span class="ar-mut">${r.length} picks · ${t.w}-${t.l} · ${sg(t.u)}u</span></div>
-      <div class="ar-card" style="padding:6px"><div class="ar-scroll"><table class="ar-table"><thead><tr>${th('date', 'Date', 1)}${th('set', 'Way', 1)}${th('player', 'Player', 1)}${th('game', 'Game', 1)}<th class="l"><span class="ar-lab">Side</span></th>${th('dk', 'DraftKings')}${th('mgm', 'BetMGM')}${th('edge', 'Edge')}${th('result', 'Result')}${th('units', 'Units')}</tr></thead><tbody>` +
+      <div class="ar-card" style="padding:6px"><div class="ar-scroll"><table class="ar-table"><thead><tr>${th('date', 'Date', 1)}${th('set', 'Way', 1)}${th('player', 'Player', 1)}${th('game', 'Game', 1)}<th class="l"><span class="ar-lab">Side</span></th>${th('dk', 'DraftKings')}${th('mgm', 'BetMGM')}${th('bally', 'Bally Bet')}${th('edge', 'Edge')}${th('result', 'Result')}${th('units', 'Units')}</tr></thead><tbody>` +
       (r.slice(0, F.shown).map((x) => `<tr><td class="l ar-mut">${day(x.date)}</td><td class="l">${dot(x.set)}${byId[x.set].name}</td><td class="l"><b>${esc(x.player)}</b></td><td class="l ar-mut">${esc(x.game.replace('@', ' @ '))}</td><td class="l">${sideChip(x)}${both(x) ? '<span class="pp-both">BOTH</span>' : ''}</td>
-        <td>${price(x, 'dk')}</td><td>${price(x, 'mgm')}</td><td>${x.edge == null ? '<span class="ar-mut">·</span>' : sg(x.edge, 1)}</td><td>${res(x)}</td>
-        <td class="${x.units > 0 ? 'ar-pos' : x.units < 0 ? 'ar-neg' : 'ar-mut'}">${sg(x.units)}</td></tr>`).join('') || '<tr><td class="l" colspan="10">No picks match.</td></tr>') +
+        <td>${price(x, 'dk')}</td><td>${price(x, 'mgm')}</td><td>${price(x, 'bally')}</td><td>${x.edge == null ? '<span class="ar-mut">·</span>' : sg(x.edge, 1)}</td><td>${res(x)}</td>
+        <td class="${x.units > 0 ? 'ar-pos' : x.units < 0 ? 'ar-neg' : 'ar-mut'}">${sg(x.units)}</td></tr>`).join('') || '<tr><td class="l" colspan="11">No picks match.</td></tr>') +
       `</tbody></table></div>${r.length > F.shown ? `<button type="button" class="ar-more" data-pmore>Show more (${r.length - F.shown} left)</button>` : ''}</div>
       <p class="ar-note">1 unit a pick for both, so they compare fairly. The highlighted price is the one the pick is scored at. The trend rule has no edge number: it does not use the sim. Side: HOME or ROAD for the player's team.</p>`;
   }

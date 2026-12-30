@@ -1,5 +1,5 @@
 // Change 62 (Dec 5, 2026; user): the Tracker tab ("Arena": every logged bet, sortable and filterable) and the Tonight's bets tab
-// ("Bet slips"). Datasets tracker / tonight come from tracker_data.py. PPP rows carry the DraftKings and BetMGM prices.
+// ("Bet slips"). Datasets tracker / tonight come from tracker_data.py. PPP rows carry the DraftKings, BetMGM and Bally Bet prices.
 (function () {
   // Change 83 (Dec 10; user): From / To date range replaces the one-date filter (totals, chart and table all follow it).
   const S = { from: '', to: '', market: '', result: '', book: '', key: 'date', dir: -1, shown: 150 };
@@ -12,7 +12,7 @@
   const et = (iso) => (iso ? new Date(iso).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) + ' ET' : '');
   const uniq = (r, k) => [...new Set(r.map((x) => x[k]))];
   const get = (id) => { const d = dash.data(id); return d.status === 'ok' && Array.isArray(d.data) ? d.data : null; };
-  const best = (x, k) => { const o = x[k], q = x[k === 'dk' ? 'mgm' : 'dk']; return o != null && (q == null || dec(o) >= dec(q)); };
+  const best = (x, k) => x[k] != null && ['dk', 'mgm', 'bally'].every((b) => x[b] == null || dec(x[k]) >= dec(x[b]));
   const tot = (r) => {
     const g = r.filter((x) => x.result === 'W' || x.result === 'L'), w = g.filter((x) => x.result === 'W').length;
     const u = g.reduce((a, x) => a + (x.units || 0), 0), st = g.reduce((a, x) => a + (x.stake || 0), 0);
@@ -55,10 +55,10 @@
         <div class="ar-mini"><div><b>${t.w}-${t.l}</b><span class="ar-lab">Record</span></div><div><b>${sg(t.roi, 1)}%</b><span class="ar-lab">Return</span></div><div><b>${t.pend}</b><span class="ar-lab">Pending</span></div></div></div>
       <div class="ar-card"><div class="ar-lab">Running total by day</div>${curve(r)}</div></div>
       <div class="ar-filters">${range(uniq(D, 'date').sort().reverse())}${sel('market', 'Market', uniq(D, 'market').sort())}${sel('result', 'Result', ['W', 'L', 'Pending', 'Void'])}${sel('book', 'Book', uniq(D, 'book').sort())}<span class="ar-mut">${r.length} bets</span></div>
-      <div class="ar-card" style="padding:6px"><div class="ar-scroll"><table class="ar-table"><thead><tr>${th('date', 'Date', 1)}${th('game', 'Game', 1)}${th('bet', 'Bet', 1)}${th('market', 'Market', 1)}${th('edge', 'Edge')}${th('odds', 'Odds')}${th('book', 'Book')}${th('dk', 'DK PPP')}${th('mgm', 'MGM PPP')}${th('stake', 'Stake')}${th('result', 'Result')}${th('units', 'Units')}</tr></thead><tbody>` +
+      <div class="ar-card" style="padding:6px"><div class="ar-scroll"><table class="ar-table"><thead><tr>${th('date', 'Date', 1)}${th('game', 'Game', 1)}${th('bet', 'Bet', 1)}${th('market', 'Market', 1)}${th('edge', 'Edge')}${th('odds', 'Odds')}${th('book', 'Book')}${th('dk', 'DK PPP')}${th('mgm', 'MGM PPP')}${th('bally', 'Bally PPP')}${th('stake', 'Stake')}${th('result', 'Result')}${th('units', 'Units')}</tr></thead><tbody>` +
       (r.slice(0, S.shown).map((x) => `<tr><td class="l ar-mut">${day(x.date)}</td><td class="l">${esc(x.game.replace('@', ' @ '))}</td><td class="l"><b>${esc(x.bet)}</b></td><td class="l ar-mut">${esc(x.market)}</td>
-        <td>${sg(x.edge, 1)}</td><td><b>${am(x.odds)}</b></td><td class="ar-mut">${esc(x.book)}</td><td>${ppp(x, 'dk')}</td><td>${ppp(x, 'mgm')}</td><td>${x.stake == null ? '—' : x.stake + 'u'}</td><td>${resCell(x)}</td>
-        <td class="${x.units > 0 ? 'ar-pos' : x.units < 0 ? 'ar-neg' : 'ar-mut'}">${sg(x.units)}</td></tr>`).join('') || '<tr><td class="l" colspan="12">No bets match.</td></tr>') +
+        <td>${sg(x.edge, 1)}</td><td><b>${am(x.odds)}</b></td><td class="ar-mut">${esc(x.book)}</td><td>${ppp(x, 'dk')}</td><td>${ppp(x, 'mgm')}</td><td>${ppp(x, 'bally')}</td><td>${x.stake == null ? '—' : x.stake + 'u'}</td><td>${resCell(x)}</td>
+        <td class="${x.units > 0 ? 'ar-pos' : x.units < 0 ? 'ar-neg' : 'ar-mut'}">${sg(x.units)}</td></tr>`).join('') || '<tr><td class="l" colspan="13">No bets match.</td></tr>') +
       `</tbody></table></div>${r.length > S.shown ? `<button type="button" class="ar-more" data-tmore>Show more (${r.length - S.shown} left)</button>` : ''}</div>
       <p class="ar-note">Edge: before Dec 3 it is the model's raw edge; from Dec 3 it is the shrunk edge the bets are chosen on. Stakes before Dec 3 were 0.5u to 1.5u by edge.</p>`;
   });
@@ -73,8 +73,8 @@
     const card = (x) => {
       const parts = x.bet.split(' · '), who = parts.length > 1 ? parts[1] : x.bet, what = parts.length > 1 ? parts[0] : x.market;
       const price = x.market === 'PPP'
-        ? `<div class="sl-books">${[['dk', 'DraftKings'], ['mgm', 'BetMGM']].map(([k, n]) => `<div class="${x[k] != null && best(x, k) ? 'top' : ''}">${n}<b>${am(x[k])}</b></div>`).join('')}</div>`
-        : `<div class="sl-price"><span class="sl-odds">${am(x.odds)}</span><span>${x.book === 'DK' ? 'DraftKings' : x.book === 'FD' ? 'FanDuel' : esc(x.book)}</span></div>`;
+        ? `<div class="sl-books">${[['dk', 'DraftKings'], ['mgm', 'BetMGM'], ['bally', 'Bally Bet']].map(([k, n]) => `<div class="${x[k] != null && best(x, k) ? 'top' : ''}">${n}<b>${am(x[k])}</b></div>`).join('')}</div>`
+        : `<div class="sl-price"><span class="sl-odds">${am(x.odds)}</span><span>${x.book === 'DK' ? 'DraftKings' : x.book === 'FD' ? 'FanDuel' : x.book === 'BALLY' ? 'Bally Bet' : esc(x.book)}</span></div>`;
       const res = { W: '<span class="sl-won">✓ Won</span>', L: '<span class="sl-lost">✗ Lost</span>' }[x.result] || (x.result === 'Void' ? 'Void' : et(x.start_utc));
       return `<article class="sl-slip r${x.result}"><header><span>${esc(x.game.replace('@', ' @ '))}${x.team ? ' · ' + esc(x.team) : ''}</span><span>${res}</span></header>
         <div class="sl-who">${esc(who)}</div><div class="sl-what">${esc(what)}</div>${price}
