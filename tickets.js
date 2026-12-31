@@ -58,7 +58,9 @@
     const et = document.getElementById('edge-table');
     if (et) {
       const hr = et.querySelector('thead tr');
-      if (hr && !hr.querySelector('.tk-teamcol')) hr.children[0].after(el('th', 'tk-teamcol', 'Team'));
+      if (hr && !hr.querySelector('.tk-teamcol')) {
+        const th = el('th', 'tk-teamcol', 'Team'); th.setAttribute('data-esort', 'team'); hr.children[0].after(th);   // change 155: sortable
+      }
       const byKey = new Map((D.sim_odds || []).map((x) => [x.key, x.team]));
       et.querySelectorAll('tbody tr[data-key]').forEach((tr) => {
         if (tr.querySelector('.tk-teamcol') || !tr.children.length) return;

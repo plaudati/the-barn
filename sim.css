@@ -54,4 +54,4 @@
 .sv tr.sv-hit td { background:color-mix(in srgb,#137a3a 9%,transparent); }
 .sv td.sv-best { font-weight:600; }
 .sv-tag { font-size:.7rem; color:var(--sv-muted); }
-#edge-table th:nth-child(-n+3), #edge-table td:nth-child(-n+3) { text-align:left; }
+#edge-table th:nth-child(-n+4), #edge-table td:nth-child(-n+4) { text-align:left; }

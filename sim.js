@@ -1,5 +1,5 @@
 // Sim tab (game sim v1, same look as the review page) and Sim vs Books tab (FanDuel / DraftKings vs sim %).
-window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all', eMkt: 'all', eMin: 'all' }, window.nbSim || {});
+window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all', eMkt: 'all', eUnit: 'all', eMin: 'all' }, window.nbSim || {});
 (function () {
   const DASH = '—';
   const enc = (v) => String(v).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
@@ -34,11 +34,18 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
   // Home players on PP1/PP2 get 1 - (1 - p)^1.32 (shadow.py PPP_HOME, change 46); road and no-PP players keep the live %.
   // Side and PP unit come from the sim_box dataset (matched by game + player).
   const PPP_HOME = 1.32, boxIdx = new WeakMap();
-  const ppp132 = (x) => {
-    if (x.market !== 'PPP' || x.sim_pct == null) return null;
+  // the sim_box row for an odds row (matched by game + player); null for moneylines and totals
+  const boxOf = (x) => {
     const d = dash.data('sim_box'); if (d.status !== 'ok' || !Array.isArray(d.data)) return null;
     if (!boxIdx.has(d.data)) boxIdx.set(d.data, new Map(d.data.map((b) => [b.game + '|' + b.name, b])));
-    const b = boxIdx.get(d.data).get(x.game + '|' + x.player); if (!b) return null;
+    return boxIdx.get(d.data).get(x.game + '|' + x.player) || null;
+  };
+  // change 155: the player's line tonight (L1-L4, D1-D4), and its sort order
+  const unitOf = (x) => { const b = x.player ? boxOf(x) : null; return b && b.line ? b.line : null; };
+  const unitRank = (x) => { const u = unitOf(x); return u ? (u[0] === 'D' ? 10 : 0) + Number(u.slice(1)) : null; };
+  const ppp132 = (x) => {
+    if (x.market !== 'PPP' || x.sim_pct == null) return null;
+    const b = boxOf(x); if (!b) return null;
     return b.side === 'home' && (b.pp === 'PP1' || b.pp === 'PP2') ? Math.round(1000 * (1 - Math.pow(1 - x.sim_pct / 100, PPP_HOME))) / 10 : x.sim_pct;
   };
 
@@ -166,7 +173,7 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
     && !(x.market === 'Points' && x.best_odds >= 100 && x.best_odds < 150);
   const eRows = () => {
     const r = ok('sim_odds'); if (!r) return null; const s = window.nbSim;
-    return r.filter((x) => (s.eGame === 'all' || x.game === s.eGame) && (s.eMkt === 'all' || x.market === s.eMkt) && (s.eMin === 'bar' ? passes(x) : s.eMin === 'raw3' ? x.edge_model >= 3 : x.edge >= MIN[s.eMin]));
+    return r.filter((x) => (s.eGame === 'all' || x.game === s.eGame) && (s.eMkt === 'all' || x.market === s.eMkt) && (s.eUnit === 'all' || unitOf(x) === s.eUnit) && (s.eMin === 'bar' ? passes(x) : s.eMin === 'raw3' ? x.edge_model >= 3 : x.edge >= MIN[s.eMin]));
   };
   dash.draw('edge-game', (sel) => {
     const g = ok('sim_games');
@@ -190,7 +197,7 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
   dash.draw('edge-table', (tb) => {
     const r = eRows(); if (!r) { tb.replaceChildren(); return; }
     const k = window.nbSim.eSort, d = window.nbSim.eDir;
-    const v = (o) => (k === 'sim132' ? ppp132(o) : o[k]);
+    const v = (o) => (k === 'sim132' ? ppp132(o) : k === 'unit' ? unitRank(o) : o[k]);
     const rows = r.slice().sort((a, b) => { const x = v(a), y = v(b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * d; });
     tb.replaceChildren(...rows.map((x) => {
       const tr = el('tr', passes(x) ? 'sv-hit' : null); tr.setAttribute('data-key', enc(x.key));
@@ -198,7 +205,7 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
       const px = { DK: x.dk_odds, FD: x.fd_odds, MGM: x.mgm_odds, BALLY: x.bally_odds }, dec = (a) => (a == null ? -1 : a > 0 ? 1 + a / 100 : 1 + 100 / -a);
       const top = Math.max(...Object.values(px).map(dec));
       const best = (b) => (px[b] != null && dec(px[b]) === top ? 'sv-best' : null);
-      tr.append(el('td', null, x.selection), el('td', null, x.game.replace('@', ' @ ')), el('td', null, x.market), el('td', null, x.line == null ? DASH : String(x.line)),
+      tr.append(el('td', null, x.selection), el('td', null, unitOf(x) || DASH), el('td', null, x.game.replace('@', ' @ ')), el('td', null, x.market), el('td', null, x.line == null ? DASH : String(x.line)),
         el('td', null, pct(x.sim_pct)), el('td', null, simOdds(x.sim_pct)),
         el('td', best('DK'), odds(x.dk_odds)), el('td', null, pct(x.dk_fair)), el('td', best('FD'), odds(x.fd_odds)), el('td', null, pct(x.fd_fair)), el('td', best('MGM'), odds(x.mgm_odds)), el('td', null, pct(x.mgm_fair)), el('td', best('BALLY'), odds(x.bally_odds)), el('td', null, pct(x.bally_fair)),
         el('td', null, pct(x.fair_pct)), el('td', null, pct(x.final_pct)), el('td', null, (x.edge_model > 0 ? '+' : '') + x.edge_model.toFixed(1)), el('td', passes(x) ? 'sv-pos' : x.edge <= -1.5 ? 'sv-neg' : null, (x.edge > 0 ? '+' : '') + x.edge.toFixed(1)),
@@ -207,16 +214,17 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
       return tr;
     }));
   });
-  document.querySelectorAll('#edge-table th[data-esort]').forEach((th) => {
+  document.querySelectorAll('#edge-table th[data-esort]').forEach((th) => th.classList.toggle('nb-on', th.getAttribute('data-esort') === window.nbSim.eSort));
+  // change 155: one listener on the table, so a header added later (the public site's Team column) sorts too
+  const edgeTable = document.getElementById('edge-table');
+  if (edgeTable) edgeTable.addEventListener('click', (ev) => {
+    const th = ev.target.closest('th[data-esort]'); if (!th) return;
     const k = th.getAttribute('data-esort');
-    th.classList.toggle('nb-on', k === window.nbSim.eSort);
-    th.addEventListener('click', () => {
-      if (window.nbSim.eSort === k) window.nbSim.eDir *= -1; else { window.nbSim.eSort = k; window.nbSim.eDir = ['selection', 'game', 'market', 'no_vig'].includes(k) ? 1 : -1; }
-      document.querySelectorAll('#edge-table th[data-esort]').forEach((x) => x.classList.toggle('nb-on', x.getAttribute('data-esort') === window.nbSim.eSort));
-      dash.draw('edge-table');
-    });
+    if (window.nbSim.eSort === k) window.nbSim.eDir *= -1; else { window.nbSim.eSort = k; window.nbSim.eDir = ['selection', 'team', 'unit', 'game', 'market', 'no_vig'].includes(k) ? 1 : -1; }
+    edgeTable.querySelectorAll('th[data-esort]').forEach((x) => x.classList.toggle('nb-on', x.getAttribute('data-esort') === window.nbSim.eSort));
+    dash.draw('edge-table');
   });
-  [['edge-mkt', 'eMkt'], ['edge-min', 'eMin']].forEach(([id, st]) => document.querySelectorAll('#' + id).forEach((s) => {
+  [['edge-mkt', 'eMkt'], ['edge-unit', 'eUnit'], ['edge-min', 'eMin']].forEach(([id, st]) => document.querySelectorAll('#' + id).forEach((s) => {
     s.value = window.nbSim[st];
     s.addEventListener('change', () => { window.nbSim[st] = s.value; dash.draw('edge-table'); dash.draw('edge-count'); });
   }));
