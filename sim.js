@@ -1,5 +1,5 @@
 // Sim tab (game sim v1, same look as the review page) and Sim vs Books tab (FanDuel / DraftKings vs sim %).
-window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all', eMkt: 'all', eUnit: 'all', eMin: 'all' }, window.nbSim || {});
+window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all', eMkt: 'all', eUnit: 'all', eMin: 'all', eLo: '', eHi: '' }, window.nbSim || {});
 (function () {
   const DASH = '—';
   const enc = (v) => String(v).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
@@ -165,7 +165,8 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
   });
 
   // ---------- Sim vs Books tab ----------
-  const MIN = { all: -Infinity, pos: 0.001, bar: 1.5001, e3: 3, e5: 5 };
+  // change 156: the edge filter is a From / To range on the RAW edge (an empty box = no limit), both ends included
+  const inRange = (e, lo, hi) => (lo === '' || e >= +lo) && (hi === '' || e <= +hi);
   // change 128: a bet must clear the bar AND its final % must cover the price's break-even (totals are never bet)
   const breakEven = (a) => (a > 0 ? 10000 / (a + 100) : -100 * a / (100 - a));
   // change 134: point bets priced +100 to +149 are not bet either (same rule as betlog.skips_price)
@@ -173,7 +174,7 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
     && !(x.market === 'Points' && x.best_odds >= 100 && x.best_odds < 150);
   const eRows = () => {
     const r = ok('sim_odds'); if (!r) return null; const s = window.nbSim;
-    return r.filter((x) => (s.eGame === 'all' || x.game === s.eGame) && (s.eMkt === 'all' || x.market === s.eMkt) && (s.eUnit === 'all' || unitOf(x) === s.eUnit) && (s.eMin === 'bar' ? passes(x) : s.eMin === 'raw3' ? x.edge_model >= 3 : x.edge >= MIN[s.eMin]));
+    return r.filter((x) => (s.eGame === 'all' || x.game === s.eGame) && (s.eMkt === 'all' || x.market === s.eMkt) && (s.eUnit === 'all' || unitOf(x) === s.eUnit) && (s.eMin !== 'bar' || passes(x)) && inRange(x.edge_model, s.eLo, s.eHi));
   };
   dash.draw('edge-game', (sel) => {
     const g = ok('sim_games');
@@ -224,6 +225,10 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
     edgeTable.querySelectorAll('th[data-esort]').forEach((x) => x.classList.toggle('nb-on', x.getAttribute('data-esort') === window.nbSim.eSort));
     dash.draw('edge-table');
   });
+  [['edge-lo', 'eLo'], ['edge-hi', 'eHi']].forEach(([id, st]) => document.querySelectorAll('#' + id).forEach((i) => {
+    i.value = window.nbSim[st];
+    i.addEventListener('input', () => { window.nbSim[st] = i.value; dash.draw('edge-table'); dash.draw('edge-count'); });
+  }));
   [['edge-mkt', 'eMkt'], ['edge-unit', 'eUnit'], ['edge-min', 'eMin']].forEach(([id, st]) => document.querySelectorAll('#' + id).forEach((s) => {
     s.value = window.nbSim[st];
     s.addEventListener('change', () => { window.nbSim[st] = s.value; dash.draw('edge-table'); dash.draw('edge-count'); });
