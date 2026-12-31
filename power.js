@@ -86,15 +86,17 @@
   const at = { model: 0, rule: 0 };
   const deck = (D, set) => D.filter((x) => x.set === set && x.today).sort((a, b) => String(a.start_utc).localeCompare(String(b.start_utc)) ||
     (b.edge || 0) - (a.edge || 0) || String(a.player).localeCompare(String(b.player)));
+  // change 158: Bally prices are not shown, but a model pick scored at Bally (Dec 30-31) still says so
+  const atBally = (x) => (x.set === 'model' && x.odds != null && x.odds === x.bally && x.odds !== x.dk && x.odds !== x.mgm ? `Scored at Bally ${am(x.odds)}` : '');
   function slip(x, also) {
-    const top = (k) => x[k] != null && ['dk', 'mgm', 'bally'].every((b) => x[b] == null || dec(x[k]) >= dec(x[b]));
+    const top = (k) => x[k] != null && ['dk', 'mgm'].every((b) => x[b] == null || dec(x[k]) >= dec(x[b]));
     const res = { W: '<span class="sl-won">✓ Won</span>', L: '<span class="sl-lost">✗ Lost</span>', Void: 'Void' }[x.result] || 'Pending';
     const note = x.set === 'rule' || x.set === 'pk' ? `${x.opp} penalty kill #${x.opp_rank} weakest` : x.set === 'fix' ? `Fix ${pc(x.fix)} vs book ${pc(x.fair)} · edge ${sg(x.edge, 1)}` : `Edge ${sg(x.edge, 1)}`;
     const end = x.result === 'Pending' ? `<span>${x.today && x.start_utc ? et(x.start_utc) : 'To play'}</span>` : `<span class="${x.units > 0 ? 'sl-won' : x.units < 0 ? 'sl-lost' : ''}">${sg(x.units)}u</span>`;
     return `<article class="sl-slip r${x.result}"><header><span>${esc(x.game.replace('@', ' @ '))} · ${day(x.date)}</span><span>${res}</span></header>
       <div class="sl-who">${esc(x.player)}${sideChip(x)}</div><div class="sl-what">1+ PPP</div>
-      <div class="sl-books">${[['dk', 'DraftKings'], ['mgm', 'BetMGM'], ['bally', 'Bally Bet']].map(([k, n]) => `<div class="${top(k) ? 'top' : ''}">${n}<b>${am(x[k])}</b></div>`).join('')}</div>
-      <div class="sl-foot"><span>${esc(note)}</span><span>Stake 1u</span>${end}</div>
+      <div class="sl-books">${[['dk', 'DraftKings'], ['mgm', 'BetMGM']].map(([k, n]) => `<div class="${top(k) ? 'top' : ''}">${n}<b>${am(x[k])}</b></div>`).join('')}</div>
+      <div class="sl-foot"><span>${esc(note)}${atBally(x) ? ' · ' + atBally(x) : ''}</span><span>Stake 1u</span>${end}</div>
       <div class="pp-also">${also.length ? 'Also picked by ' + also.map((s) => `<span>${dot(s)}${byId[s].name}</span>`).join('') + (both(x) ? '<span class="pp-both">BOTH</span>' : '') : 'Only this way picked it'}</div></article>`;
   }
   function holder(D, s) {
@@ -129,15 +131,15 @@
     r.sort((a, b) => { const p = a[F.key], q = b[F.key]; if (p == null && q == null) return 0; if (p == null) return 1; if (q == null) return -1;
       return (p > q ? 1 : p < q ? -1 : String(a.player).localeCompare(String(b.player)) * F.dir) * F.dir; });
     const t = tally(r);
-    const price = (x, k) => (x[k] == null ? '<span class="ar-mut">·</span>' : x.odds === x[k] && !(k === 'bally' && x.set === 'rule') ? `<span class="ar-best">${am(x[k])}</span>` : am(x[k]));
+    const price = (x, k) => (x[k] == null ? '<span class="ar-mut">·</span>' : x.odds === x[k] ? `<span class="ar-best">${am(x[k])}</span>` : am(x[k]));
     const res = (x) => ({ W: '<span class="ar-pos">✓ Won</span>', L: '<span class="ar-neg">✗ Lost</span>', Void: '<span class="ar-mut">Void</span>' }[x.result] || '<span class="ar-mut">Pending</span>');
     return `<h2 class="pp-h">Every power-play pick</h2>
       <div class="ar-filters">${range([...new Set(ALL.map((x) => x.date))].sort().reverse())}${sel('set', 'Way', SETS.map((s) => s.id), (s) => byId[s].name)}${sel('side', 'Side', ['home', 'road'], (v) => ({ home: 'Home', road: 'Road' }[v]))}${sel('result', 'Result', pub() ? ['W', 'L', 'Void'] : ['W', 'L', 'Pending', 'Void'])}
         <span class="ar-mut">${r.length} picks · ${t.w}-${t.l} · ${sg(t.u)}u</span></div>
-      <div class="ar-card" style="padding:6px"><div class="ar-scroll"><table class="ar-table"><thead><tr>${th('date', 'Date', 1)}${th('set', 'Way', 1)}${th('player', 'Player', 1)}${th('game', 'Game', 1)}<th class="l"><span class="ar-lab">Side</span></th>${th('dk', 'DraftKings')}${th('mgm', 'BetMGM')}${th('bally', 'Bally Bet')}${th('edge', 'Edge')}${th('result', 'Result')}${th('units', 'Units')}</tr></thead><tbody>` +
-      (r.slice(0, F.shown).map((x) => `<tr><td class="l ar-mut">${day(x.date)}</td><td class="l">${dot(x.set)}${byId[x.set].name}</td><td class="l"><b>${esc(x.player)}</b></td><td class="l ar-mut">${esc(x.game.replace('@', ' @ '))}</td><td class="l">${sideChip(x)}${both(x) ? '<span class="pp-both">BOTH</span>' : ''}</td>
-        <td>${price(x, 'dk')}</td><td>${price(x, 'mgm')}</td><td>${price(x, 'bally')}</td><td>${x.edge == null ? '<span class="ar-mut">·</span>' : sg(x.edge, 1)}</td><td>${res(x)}</td>
-        <td class="${x.units > 0 ? 'ar-pos' : x.units < 0 ? 'ar-neg' : 'ar-mut'}">${sg(x.units)}</td></tr>`).join('') || '<tr><td class="l" colspan="11">No picks match.</td></tr>') +
+      <div class="ar-card" style="padding:6px"><div class="ar-scroll"><table class="ar-table"><thead><tr>${th('date', 'Date', 1)}${th('set', 'Way', 1)}${th('player', 'Player', 1)}${th('game', 'Game', 1)}<th class="l"><span class="ar-lab">Side</span></th>${th('dk', 'DraftKings')}${th('mgm', 'BetMGM')}${th('edge', 'Edge')}${th('result', 'Result')}${th('units', 'Units')}</tr></thead><tbody>` +
+      (r.slice(0, F.shown).map((x) => `<tr><td class="l ar-mut">${day(x.date)}</td><td class="l">${dot(x.set)}${byId[x.set].name}</td><td class="l"><b>${esc(x.player)}</b>${atBally(x) ? ` <span class="ar-mut">${atBally(x)}</span>` : ''}</td><td class="l ar-mut">${esc(x.game.replace('@', ' @ '))}</td><td class="l">${sideChip(x)}${both(x) ? '<span class="pp-both">BOTH</span>' : ''}</td>
+        <td>${price(x, 'dk')}</td><td>${price(x, 'mgm')}</td><td>${x.edge == null ? '<span class="ar-mut">·</span>' : sg(x.edge, 1)}</td><td>${res(x)}</td>
+        <td class="${x.units > 0 ? 'ar-pos' : x.units < 0 ? 'ar-neg' : 'ar-mut'}">${sg(x.units)}</td></tr>`).join('') || '<tr><td class="l" colspan="10">No picks match.</td></tr>') +
       `</tbody></table></div>${r.length > F.shown ? `<button type="button" class="ar-more" data-pmore>Show more (${r.length - F.shown} left)</button>` : ''}</div>
       <p class="ar-note">1 unit a pick for both, so they compare fairly. The highlighted price is the one the pick is scored at. The trend rule has no edge number: it does not use the sim. Side: HOME or ROAD for the player's team.</p>`;
   }

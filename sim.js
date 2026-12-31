@@ -202,13 +202,13 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
     const rows = r.slice().sort((a, b) => { const x = v(a), y = v(b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (typeof x === 'number' ? x - y : String(x).localeCompare(String(y))) * d; });
     tb.replaceChildren(...rows.map((x) => {
       const tr = el('tr', passes(x) ? 'sv-hit' : null); tr.setAttribute('data-key', enc(x.key));
-      // Dec 4 (user): bold the highest price shown among DK / FD / BetMGM (ties all bold); best_book = the tracker's pick (DK/FD; BetMGM too on PPP rows, change 62; Bally Bet, change 153).
-      const px = { DK: x.dk_odds, FD: x.fd_odds, MGM: x.mgm_odds, BALLY: x.bally_odds }, dec = (a) => (a == null ? -1 : a > 0 ? 1 + a / 100 : 1 + 100 / -a);
+      // Dec 4 (user): bold the highest price shown among DK / FD / BetMGM (ties all bold); best_book = the tracker's pick (DK/FD; BetMGM too on PPP rows, change 62). Bally Bet is not shown (change 158).
+      const px = { DK: x.dk_odds, FD: x.fd_odds, MGM: x.mgm_odds }, dec = (a) => (a == null ? -1 : a > 0 ? 1 + a / 100 : 1 + 100 / -a);
       const top = Math.max(...Object.values(px).map(dec));
       const best = (b) => (px[b] != null && dec(px[b]) === top ? 'sv-best' : null);
       tr.append(el('td', null, x.selection), el('td', null, unitOf(x) || DASH), el('td', null, x.game.replace('@', ' @ ')), el('td', null, x.market), el('td', null, x.line == null ? DASH : String(x.line)),
         el('td', null, pct(x.sim_pct)), el('td', null, simOdds(x.sim_pct)),
-        el('td', best('DK'), odds(x.dk_odds)), el('td', null, pct(x.dk_fair)), el('td', best('FD'), odds(x.fd_odds)), el('td', null, pct(x.fd_fair)), el('td', best('MGM'), odds(x.mgm_odds)), el('td', null, pct(x.mgm_fair)), el('td', best('BALLY'), odds(x.bally_odds)), el('td', null, pct(x.bally_fair)),
+        el('td', best('DK'), odds(x.dk_odds)), el('td', null, pct(x.dk_fair)), el('td', best('FD'), odds(x.fd_odds)), el('td', null, pct(x.fd_fair)), el('td', best('MGM'), odds(x.mgm_odds)), el('td', null, pct(x.mgm_fair)),
         el('td', null, pct(x.fair_pct)), el('td', null, pct(x.final_pct)), el('td', null, (x.edge_model > 0 ? '+' : '') + x.edge_model.toFixed(1)), el('td', passes(x) ? 'sv-pos' : x.edge <= -1.5 ? 'sv-neg' : null, (x.edge > 0 ? '+' : '') + x.edge.toFixed(1)),
         el('td', null, x.best_book + ' ' + odds(x.best_odds)), el('td', x.ev > 0 ? 'sv-pos' : 'sv-neg', (x.ev > 0 ? '+' : '') + x.ev.toFixed(1) + '%'),
         el('td', 'sv-tag', x.no_vig));
