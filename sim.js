@@ -166,7 +166,7 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
     && !(x.market === 'Points' && x.best_odds >= 100 && x.best_odds < 150);
   const eRows = () => {
     const r = ok('sim_odds'); if (!r) return null; const s = window.nbSim;
-    return r.filter((x) => (s.eGame === 'all' || x.game === s.eGame) && (s.eMkt === 'all' || x.market === s.eMkt) && (s.eMin === 'bar' ? passes(x) : x.edge >= MIN[s.eMin]));
+    return r.filter((x) => (s.eGame === 'all' || x.game === s.eGame) && (s.eMkt === 'all' || x.market === s.eMkt) && (s.eMin === 'bar' ? passes(x) : s.eMin === 'raw3' ? x.edge_model >= 3 : x.edge >= MIN[s.eMin]));
   };
   dash.draw('edge-game', (sel) => {
     const g = ok('sim_games');
@@ -201,7 +201,7 @@ window.nbSim = Object.assign({ boxSort: {}, eSort: 'edge', eDir: -1, eGame: 'all
       tr.append(el('td', null, x.selection), el('td', null, x.game.replace('@', ' @ ')), el('td', null, x.market), el('td', null, x.line == null ? DASH : String(x.line)),
         el('td', null, pct(x.sim_pct)), el('td', null, simOdds(x.sim_pct)),
         el('td', best('DK'), odds(x.dk_odds)), el('td', null, pct(x.dk_fair)), el('td', best('FD'), odds(x.fd_odds)), el('td', null, pct(x.fd_fair)), el('td', best('MGM'), odds(x.mgm_odds)), el('td', null, pct(x.mgm_fair)), el('td', best('BALLY'), odds(x.bally_odds)), el('td', null, pct(x.bally_fair)),
-        el('td', null, pct(x.fair_pct)), el('td', null, pct(x.final_pct)), el('td', passes(x) ? 'sv-pos' : x.edge <= -1.5 ? 'sv-neg' : null, (x.edge > 0 ? '+' : '') + x.edge.toFixed(1)),
+        el('td', null, pct(x.fair_pct)), el('td', null, pct(x.final_pct)), el('td', null, (x.edge_model > 0 ? '+' : '') + x.edge_model.toFixed(1)), el('td', passes(x) ? 'sv-pos' : x.edge <= -1.5 ? 'sv-neg' : null, (x.edge > 0 ? '+' : '') + x.edge.toFixed(1)),
         el('td', null, x.best_book + ' ' + odds(x.best_odds)), el('td', x.ev > 0 ? 'sv-pos' : 'sv-neg', (x.ev > 0 ? '+' : '') + x.ev.toFixed(1) + '%'),
         el('td', 'sv-tag', x.no_vig));
       return tr;
