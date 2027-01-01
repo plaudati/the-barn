@@ -1,6 +1,6 @@
 {
  "date": "2027-01-01",
- "generated_at": "2027-01-01T18:51:18Z",
+ "generated_at": "2027-01-01T20:01:59Z",
  "bets": [
   {
    "date": "2027-01-01",
@@ -132,6 +132,22 @@
   },
   {
    "date": "2027-01-01",
+   "game": "PHI@SJS",
+   "away": "PHI",
+   "home": "SJS",
+   "start_utc": "2027-01-01T21:00:00Z",
+   "market": "Assists",
+   "bet": "1+ assist · Denver Barkey",
+   "player": "Denver Barkey",
+   "team": "PHI",
+   "edge": 2.0,
+   "book": "DK",
+   "odds": 245,
+   "stake": 1.0,
+   "result": "Pending"
+  },
+  {
+   "date": "2027-01-01",
    "game": "NJD@ANA",
    "away": "NJD",
    "home": "ANA",
@@ -159,38 +175,6 @@
    "edge": 2.0,
    "book": "FD",
    "odds": 700,
-   "stake": 0.25,
-   "result": "Pending"
-  },
-  {
-   "date": "2027-01-01",
-   "game": "PHI@SJS",
-   "away": "PHI",
-   "home": "SJS",
-   "start_utc": "2027-01-01T21:00:00Z",
-   "market": "Assists",
-   "bet": "1+ assist · Denver Barkey",
-   "player": "Denver Barkey",
-   "team": "PHI",
-   "edge": 1.9,
-   "book": "DK",
-   "odds": 245,
-   "stake": 1.0,
-   "result": "Pending"
-  },
-  {
-   "date": "2027-01-01",
-   "game": "BOS@CHI",
-   "away": "BOS",
-   "home": "CHI",
-   "start_utc": "2027-01-01T20:00:00Z",
-   "market": "Goal",
-   "bet": "Anytime goal · Matthew Poitras",
-   "player": "Matthew Poitras",
-   "team": "BOS",
-   "edge": 1.7,
-   "book": "DK",
-   "odds": 450,
    "stake": 0.25,
    "result": "Pending"
   },
