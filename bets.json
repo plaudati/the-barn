@@ -1,6 +1,6 @@
 {
  "date": "2027-01-01",
- "generated_at": "2027-01-01T20:01:59Z",
+ "generated_at": "2027-01-01T21:11:04Z",
  "bets": [
   {
    "date": "2027-01-01",
@@ -94,8 +94,24 @@
    "team": "PIT",
    "edge": 2.3,
    "book": "FD",
-   "odds": 650,
+   "odds": 575,
    "stake": 0.25,
+   "result": "Pending"
+  },
+  {
+   "date": "2027-01-01",
+   "game": "MIN@PIT",
+   "away": "MIN",
+   "home": "PIT",
+   "start_utc": "2027-01-01T23:00:00Z",
+   "market": "PPP",
+   "bet": "1+ PPP · Joel Eriksson Ek",
+   "player": "Joel Eriksson Ek",
+   "team": "MIN",
+   "edge": 2.2,
+   "book": "MGM",
+   "odds": 333,
+   "stake": 1.0,
    "result": "Pending"
   },
   {
