@@ -8,7 +8,6 @@
     { id: 'L2 1+ point, edge 3-6', slot: 'L2', bet: '1+ point', who: 'Second line', short: 'L2 point' },
     { id: 'D1 1+ point, edge 0-3', slot: 'D1', bet: '1+ point', who: 'Top D pair', short: 'D1 point' }];
   const TEAM = { ANA: '#F47A38', BOS: '#FFB81C', BUF: '#003087', CAR: '#CC0000', CBJ: '#002654', CGY: '#C8102E', CHI: '#CF0A2C', COL: '#6F263D', DAL: '#006847', DET: '#CE1126', EDM: '#FF4C00', FLA: '#C8102E', LAK: '#2b2b2b', MIN: '#154734', MTL: '#AF1E2D', NJD: '#CE1126', NSH: '#FFB81C', NYI: '#00539B', NYR: '#0038A8', OTT: '#C52032', PHI: '#F74902', PIT: '#2b2b2b', SEA: '#001628', SJS: '#006D75', STL: '#002F87', TBL: '#002868', TOR: '#00205B', UTA: '#6CACE4', VAN: '#00205B', VGK: '#8a7335', WPG: '#041E42', WSH: '#C8102E' };
-  const JUDGE = '2026-12-31';
   const st = document.createElement('style');
   st.textContent = `
   .pg{--tk-title:"Alfa Slab One",Rockwell,Georgia,serif;--tk-head:Oswald,"Arial Narrow",sans-serif;--tk-body:"Libre Franklin",system-ui,sans-serif;--tk-navy2:#1b2540;--tk-line:#34416a;--tk-cream:#f4f0e6;--tk-dim:#aab4cf;
@@ -22,7 +21,7 @@
   .pg-top{display:grid;grid-template-columns:auto minmax(0,1fr) 132px;align-items:stretch;border-bottom:3px solid var(--tk-ink)}
   .pg-slot{background:var(--tk-red);color:var(--tk-cream);font-family:var(--tk-title);font-size:36px;line-height:1;display:flex;align-items:center;justify-content:center;width:82px}
   .pg-name{padding:12px 14px} .pg-name b{display:block;font-family:var(--tk-head);font-size:24px;line-height:1.15;text-transform:uppercase} .pg-name span{color:var(--tk-mut);font-size:13px}
-  .pg-stub{background:var(--tk-stub);border-left:2px dashed #a99a72;padding:10px 12px;text-align:center} .pg-stub b{display:block;font-family:var(--tk-head);font-size:24px;line-height:1.15} .pg-stub span{display:block;font-size:12px;color:var(--tk-mut);white-space:nowrap}
+  .pg-stub{background:var(--tk-stub);border-left:2px dashed #a99a72;padding:10px 12px;text-align:center} .pg-stub b{display:block;font-family:var(--tk-head);font-size:24px;line-height:1.15} .pg-stub span{display:block;font-size:12px;color:var(--tk-mut);white-space:nowrap} .pg-stub .pg-u{font-size:18px}
   .pg-up{color:var(--tk-ok)} .pg-dn{color:var(--tk-bad)}
   .pg-row{display:grid;grid-template-columns:44px minmax(0,1fr) 66px 66px;gap:10px;align-items:center;padding:10px 14px;border-top:1px solid var(--tk-rule)} .pg-row.done{grid-template-columns:44px minmax(0,1fr) 62px 66px 66px} .pg-row:first-child{border-top:0}
   .pg-chip{background:var(--tc);color:var(--ti);font-size:12px;font-weight:800;text-align:center;border-radius:3px;padding:5px 0}
@@ -61,20 +60,20 @@
     at = Math.max(0, Math.min(at, nights.length - 1));
     const night = nights[at] || '', isNow = night === today, now = D.filter((x) => x.date === night), t = tally(now), done = t.n > 0;
     const time = (x) => (isNow && games[x.game] ? ', ' + new Date(games[x.game]).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }) : '');
-    const pages = SETS.map((s) => { const all = D.filter((x) => x.filter === s.id), a = tally(all), j = tally(all.filter((x) => x.date >= JUDGE));
-      const rows = now.filter((x) => x.filter === s.id).sort((p, q) => q.edge - p.edge).map((x) => {
+    const pages = SETS.map((s) => { const mine = now.filter((x) => x.filter === s.id), a = tally(mine), open = mine.length - a.n;   // the corner: this filter, the night shown
+      const rows = mine.slice().sort((p, q) => q.edge - p.edge).map((x) => {
         const other = now.filter((y) => y.player === x.player && y.team === x.team && y.filter !== x.filter).map((y) => (SETS.find((z) => z.id === y.filter) || {}).short);
         const box = x.result === 'Won' ? `<div class="pg-res won">Won<small>${sg(units(x), 2)}u</small></div>` : x.result === 'Lost' ? `<div class="pg-res lost">Lost<small>−1.00u</small></div>` : '<div></div>';
         return `<div class="pg-row${done ? ' done' : ''}"><div class="pg-chip" ${chip(x.team)}>${esc(x.team)}</div><div class="pg-who"><b>${esc(x.player)} ${x.proj == null ? '' : `<i>(${(+x.proj).toFixed(1)})</i>`}</b><span>${esc(x.game.replace('@', ' @ '))}${time(x)}${other.length ? ` <em>Also ${other.join(', ')}</em>` : ''}</span></div>
           ${done ? box : ''}${book(x, 'dk')}${book(x, 'fd')}</div>`; }).join('');
       return `<section class="pg-page"><div class="pg-top"><div class="pg-slot">${s.slot}</div><div class="pg-name"><b>${s.bet}</b><span>${s.who}</span></div>
-        <div class="pg-stub"><b class="${cls(a.u)}">${sg(a.u, 1)}u</b><span>${a.w}-${a.l} overall</span><span>${j.n ? `${j.w}-${j.l}, ${sg(j.u, 1)}u` : 'none yet'}</span><span>since Dec 31</span></div></div>
+        <div class="pg-stub"><b class="${a.n ? cls(a.u) : ''}">${a.w}-${a.l}</b><b class="pg-u ${a.n ? cls(a.u) : ''}">${sg(a.u, 2)}u</b><span>${!mine.length ? 'no picks' : open ? `${open} pending` : isNow ? 'tonight' : day(night, 'short')}</span></div></div>
         <div>${rows || `<p class="pg-none">${isNow && !done ? 'Nobody fits tonight.' : 'Nobody fit that night.'}</p>`}</div></section>`; }).join('');
     el.innerHTML = `<div class="pg"><div class="pg-bar"><div><h2>${isNow && !done ? "Tonight's filter picks" : (night ? day(night, 'long') : 'No picks yet')}</h2><p>${now.length} picks${done ? `, ${t.w}-${t.l}, ${sg(t.u, 2)}u` : ''}</p></div>
       <div class="pg-nav"><button class="pp-arrow" id="mf-old" aria-label="Earlier night"${at >= nights.length - 1 ? ' disabled' : ''}>‹</button>
       <select class="dash-select" id="mf-day" aria-label="Night">${nights.map((d, i) => `<option value="${i}"${i === at ? ' selected' : ''}>${day(d, 'short')}</option>`).join('')}</select>
       <button class="pp-arrow" id="mf-new" aria-label="Later night"${at === 0 ? ' disabled' : ''}>›</button></div></div><div class="pg-grid">${pages}</div>
-      <p class="pg-note">The number in brackets is how many goals the model projects for the player's team. The gold box is the better price; a dash means that book had none. Paper bets, 1 unit each at the better price: not the model's bets and not real money. Totals start Nov 15 (Nov 15 to Dec 3 uses 5 PM ET prices bought later). The filters were chosen after seeing December results, so the fair test is the "since Dec 31" line.</p></div>`;
+      <p class="pg-note">The number in brackets is how many goals the model projects for the player's team. The gold box is the better price; a dash means that book had none. Paper bets, 1 unit each at the better price: not the model's bets and not real money. The corner of each page is that filter's record and units for the day shown.</p></div>`;
     const go = (i, id) => { at = i; dash.draw('my-filters'); const b = document.getElementById(id); if (b) b.focus(); };
     el.querySelector('#mf-old').onclick = () => go(at + 1, 'mf-old'); el.querySelector('#mf-new').onclick = () => go(at - 1, 'mf-new');
     el.querySelector('#mf-day').onchange = (e) => go(+e.target.value, 'mf-day');
