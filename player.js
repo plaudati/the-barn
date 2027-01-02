@@ -79,8 +79,8 @@
     }
 
     const games = get('gamelogs').filter((r) => r.key === team + '-' + (p ? p.name : name)).sort((x, y) => x.n - y.n)
-      .map((r) => [md(r.date), esc(r.opp), esc(r.result), r.g, r.a, r.p, r.ppp, esc(r.toi)]);
-    parts.push(`<h4>Last 4 games</h4>${table(['Date', 'Opp', 'Result', 'G', 'A', 'P', 'PPP', 'TOI'], games, 'No games logged.')}`);
+      .map((r) => [md(r.date), esc(r.opp), esc(r.result), r.g, r.a, r.p, r.sog, r.ppp, esc(r.toi)]);
+    parts.push(`<h4>Last 4 games</h4>${table(['Date', 'Opp', 'Result', 'G', 'A', 'P', 'SOG', 'PPP', 'TOI'], games, 'No games logged.')}`);
     if (p) parts.push(`<h4>Season</h4><div class="pk-g">${tile(p.gp, 'games')}${tile(p.g + '-' + p.a, 'goals-assists')}${tile(p.ppp, 'PPP')}${tile(esc(p.toi), 'ice time')}</div>`);
     const tag = [team, b && b.line, b && b.pp, opp ? 'tonight vs ' + opp : ''].filter(Boolean).map(esc).join(' · ');
     return `<div class="pk-hd"><div><h3 id="pk-title">${esc(p ? p.name : name)}</h3><div class="pk-sub" style="margin:0">${tag}</div></div>
