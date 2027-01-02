@@ -64,7 +64,7 @@
       const rows = mine.slice().sort((p, q) => q.edge - p.edge).map((x) => {
         const other = now.filter((y) => y.player === x.player && y.team === x.team && y.filter !== x.filter).map((y) => (SETS.find((z) => z.id === y.filter) || {}).short);
         const box = x.result === 'Won' ? `<div class="pg-res won">Won<small>${sg(units(x), 2)}u</small></div>` : x.result === 'Lost' ? `<div class="pg-res lost">Lost<small>−1.00u</small></div>` : '<div></div>';
-        return `<div class="pg-row${done ? ' done' : ''}"><div class="pg-chip" ${chip(x.team)}>${esc(x.team)}</div><div class="pg-who"><b>${esc(x.player)} ${x.proj == null ? '' : `<i>(${(+x.proj).toFixed(1)})</i>`}</b><span>${esc(x.game.replace('@', ' @ '))}${time(x)}${other.length ? ` <em>Also ${other.join(', ')}</em>` : ''}</span></div>
+        return `<div class="pg-row${done ? ' done' : ''}"><div class="pg-chip" ${chip(x.team)}>${esc(x.team)}</div><div class="pg-who"><b>${isNow ? nbPick.link(x.player, x.team, esc(x.player)) : esc(x.player)} ${x.proj == null ? '' : `<i>(${(+x.proj).toFixed(1)})</i>`}</b><span>${esc(x.game.replace('@', ' @ '))}${time(x)}${other.length ? ` <em>Also ${other.join(', ')}</em>` : ''}</span></div>
           ${done ? box : ''}${book(x, 'dk')}${book(x, 'fd')}</div>`; }).join('');
       return `<section class="pg-page"><div class="pg-top"><div class="pg-slot">${s.slot}</div><div class="pg-name"><b>${s.bet}</b><span>${s.who}</span></div>
         <div class="pg-stub"><b class="${a.n ? cls(a.u) : ''}">${a.w}-${a.l}</b><b class="pg-u ${a.n ? cls(a.u) : ''}">${sg(a.u, 2)}u</b><span>${!mine.length ? 'no picks' : open ? `${open} pending` : isNow ? 'tonight' : day(night, 'short')}</span></div></div>

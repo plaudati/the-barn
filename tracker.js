@@ -77,7 +77,7 @@
         : `<div class="sl-price"><span class="sl-odds">${am(x.odds)}</span><span>${x.book === 'DK' ? 'DraftKings' : x.book === 'FD' ? 'FanDuel' : x.book === 'BALLY' ? 'Bally Bet' : esc(x.book)}</span></div>`;
       const res = { W: '<span class="sl-won">✓ Won</span>', L: '<span class="sl-lost">✗ Lost</span>' }[x.result] || (x.result === 'Void' ? 'Void' : et(x.start_utc));
       return `<article class="sl-slip r${x.result}"><header><span>${esc(x.game.replace('@', ' @ '))}${x.team ? ' · ' + esc(x.team) : ''}</span><span>${res}</span></header>
-        <div class="sl-who">${esc(who)}</div><div class="sl-what">${esc(what)}</div>${price}
+        <div class="sl-who">${x.team && parts.length > 1 && !['Moneyline', 'Total'].includes(x.market) ? nbPick.link(who, x.team, esc(who)) : esc(who)}</div><div class="sl-what">${esc(what)}</div>${price}
         <div class="sl-foot"><span>Edge ${sg(x.edge, 1)}</span><span>Stake ${x.stake}u</span><span>${x.units == null ? '' : sg(x.units) + 'u'}</span></div></article>`;
     };
     e.innerHTML = `<div class="sl-stats"><div class="sl-st"><small>${day(D[0].date)}</small><b>${r.length} bets</b><small>across ${games} games</small></div>
